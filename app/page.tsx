@@ -1,27 +1,10 @@
 import CountdownTimer from './components/CountdownTimer';
+import { getSeasonData } from './api/lib/getSeasonData';
 
-async function getSeasonEndDate() {
-  try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'http://localhost:3000';
-    const res = await fetch(`${baseUrl}/api/season-end`, {
-      next: { revalidate: 300 } // Revalidar cada 5 minutos
-    });
-    
-    if (!res.ok) {
-      throw new Error('Failed to fetch season end date');
-    }
-    
-    const data = await res.json();
-    console.log('Fetched season data:', data);
-    return data;
-  } catch (error) {
-    console.error('Error fetching season data:', error);
-    throw error; // Lanzar error en lugar de fallback
-  }
-}
+export const revalidate = 300; // Revalidar cada 5 minutos
 
 export default async function Home() {
-  const { startDate, endDate, seasonName } = await getSeasonEndDate();
+  const { startDate, endDate, seasonName } = await getSeasonData();
 
   return (
     <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-slate-900 via-blue-950 to-slate-900">
