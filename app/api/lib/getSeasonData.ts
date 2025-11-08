@@ -34,17 +34,34 @@ async function fetchSeasonDataFromAI(): Promise<SeasonData> {
         model: 'sonar',
         messages: [
           {
+            role: 'system',
+            content: 'You are a League of Legends expert. Search the official Riot Games website and recent announcements for accurate ranked season dates. Today is ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+          },
+          {
             role: 'user',
-            content: `What is the current League of Legends ranked season? When did it start and when does it end? Respond ONLY with this exact JSON format and nothing else:
+            content: `Search for the COMPLETE League of Legends Season 2025 ranked season dates (NOT splits, the FULL season):
+
+IMPORTANT: I need the dates for the ENTIRE Season 2025, not individual splits.
+- Season 2025 started around January 2025
+- Season 2025 will end around November/December 2025
+
+Search these sources:
+1. Official League of Legends website (leagueoflegends.com)
+2. Riot Games official announcements
+3. Recent news about Season 2025 ranked
+
+Respond ONLY with this exact JSON format (no explanations):
 {
-  "startDate": "YYYY-MM-DDTHH:MM:SSZ",
-  "endDate": "YYYY-MM-DDTHH:MM:SSZ",
-  "seasonName": "Season YYYY"
-}`
+  "startDate": "2025-01-09T00:00:00Z",
+  "endDate": "2025-11-XX or 2025-12-XX",
+  "seasonName": "Season 2025"
+}
+
+If you find Split dates instead of Season dates, ignore them and search for the full season.`
           }
         ],
         temperature: 0.1,
-        max_tokens: 200
+        max_tokens: 300
       })
     });
 

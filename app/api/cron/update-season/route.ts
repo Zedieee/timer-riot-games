@@ -22,17 +22,34 @@ async function fetchNewSeasonDataFromAI() {
         model: 'sonar',
         messages: [
           {
+            role: 'system',
+            content: 'You are a League of Legends expert. Search the official Riot Games website and recent announcements for accurate ranked season dates. Today is ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
+          },
+          {
             role: 'user',
-            content: `What is the current League of Legends ranked season? When did it start and when does it end? Respond ONLY with this exact JSON format and nothing else:
+            content: `Search for the NEXT/UPCOMING League of Legends ranked season dates:
+
+IMPORTANT: I need the dates for the ENTIRE season, not individual splits.
+- Find when the next season starts
+- Find when the next season ends (usually 10-11 months after start)
+
+Search these sources:
+1. Official League of Legends website (leagueoflegends.com)
+2. Riot Games official announcements about next season
+3. Recent news articles about upcoming season
+
+Respond ONLY with this exact JSON format (no explanations):
 {
   "startDate": "YYYY-MM-DDTHH:MM:SSZ",
   "endDate": "YYYY-MM-DDTHH:MM:SSZ",
   "seasonName": "Season YYYY"
-}`
+}
+
+If you find Split dates, ignore them. Only provide FULL season dates.`
           }
         ],
         temperature: 0.1,
-        max_tokens: 200
+        max_tokens: 300
       })
     });
 
