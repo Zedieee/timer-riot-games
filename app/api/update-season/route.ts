@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getRedisClient } from '../lib/redis';
 
 export const runtime = 'edge';
 
@@ -50,8 +51,10 @@ export async function POST(request: NextRequest) {
       }
     }
     
-    // En desarrollo sin KV, usar variable en memoria
-    const isDev = process.env.NODE_ENV === 'development' && !process.env.KV_REST_API_URL;
+    // En desarrollo sin Redis, usar variable en memoria
+    const isDev = process.env.NODE_ENV === 'development' && 
+                  !process.env.KV_REST_API_URL && 
+                  !process.env.UPSTASH_REDIS_REST_URL;
     
     if (isDev) {
       // En modo desarrollo, solo validamos pero no guardamos
@@ -65,15 +68,15 @@ export async function POST(request: NextRequest) {
       });
     }
     
-    // En producción, actualizar en KV
-    const { kv } = await import('@vercel/kv');
+    // En producción, actualizar en Redis
+    const redis = await getRedisClient();
     
     if (start) {
-      await kv.set('lol_season_start_date', start.toISOString());
+      await redis.set('lol_season_start_date', start.toISOString());
     }
-    await kv.set('lol_season_end_date', end.toISOString());
+    await redis.set('lol_season_end_date', end.toISOString());
     if (seasonName) {
-      await kv.set('lol_season_name', seasonName);
+      await redis.set('lol_season_name', seasonName);
     }
     
     return NextResponse.json({

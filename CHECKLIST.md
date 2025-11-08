@@ -33,20 +33,21 @@ git push -u origin main
 3. Selecciona tu repositorio `timer-riot-games`
 4. **NO clicks en Deploy todavía**
 
-## Paso 3: Crear Vercel KV
+## Paso 3: Crear Base de Datos Redis
 
-1. En la vista de configuración, click en "Storage"
-2. Click en "Create Database"
-3. Selecciona "KV (Redis)"
-4. Nombre: `lol-timer-kv`
-5. Región: Elige la más cercana (ej: US East)
-6. Click en "Create"
-7. Click en "Connect to Project" y selecciona tu proyecto
+1. En la vista de configuración, antes de deployar, busca el botón **"Add Integration"** o **"Storage"**
+2. Busca **"Upstash"** en el Marketplace
+3. Click en **"Upstash"** → **"Continue"**
+4. Te pedirá conectar con Upstash (es gratis)
+5. Crea una base de datos Redis:
+   - Nombre: `lol-timer-redis`
+   - Región: Elige la más cercana (ej: US East)
+6. Click en **"Create"**
+7. Click en **"Connect to Project"** y selecciona tu proyecto
 
 ✅ Vercel añadirá automáticamente:
-- `KV_REST_API_URL`
-- `KV_REST_API_TOKEN`
-- `KV_REST_API_READ_ONLY_TOKEN`
+- `UPSTASH_REDIS_REST_URL`
+- `UPSTASH_REDIS_REST_TOKEN`
 
 ## Paso 4: Añadir Variables de Entorno
 
@@ -99,8 +100,8 @@ NEXT_PUBLIC_BASE_URL=https://tu-proyecto.vercel.app
    - Visita: `https://tu-proyecto.vercel.app/api/season-end`
    - Debe devolver JSON con startDate, endDate, seasonName
 
-3. **KV Database**:
-   - Ve a Vercel → Storage → Tu KV
+### 3. **Upstash Redis (Base de Datos)**:
+   - Ve a Vercel → Storage → Tu Redis
    - Pestaña "Data"
    - Deberías ver 3 keys: `lol_season_start_date`, `lol_season_end_date`, `lol_season_name`
 
@@ -112,7 +113,7 @@ NEXT_PUBLIC_BASE_URL=https://tu-proyecto.vercel.app
 
 - **No muestra fechas**: Ve a Logs y busca errores
 - **Error de Perplexity**: Verifica que `PERPLEXITY_API_KEY` esté bien configurada
-- **Error de KV**: Verifica que el KV store esté conectado al proyecto
+- **Error de Redis**: Verifica que Upstash Redis esté conectado al proyecto
 - **Cron no funciona**: Verifica que `CRON_SECRET` esté configurado
 
 ## 🎯 Flujo Automático
@@ -120,19 +121,19 @@ NEXT_PUBLIC_BASE_URL=https://tu-proyecto.vercel.app
 Una vez desplegado, el sistema funciona así:
 
 1. **Primera visita**: 
-   - KV está vacío
+   - Redis está vacío
    - Llama a Perplexity automáticamente
-   - Guarda datos en KV
+   - Guarda datos en Redis
    - Muestra el timer
 
 2. **Siguientes visitas**:
-   - Lee datos del KV (cache)
+   - Lee datos de Redis (cache)
    - Revalida cada 5 minutos
 
 3. **Cada día a medianoche**:
    - Cron job verifica si la temporada terminó
    - Si terminó → llama a Perplexity
-   - Actualiza KV con nueva temporada
+   - Actualiza Redis con nueva temporada
 
 ## 🎉 ¡Todo listo!
 

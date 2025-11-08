@@ -1,21 +1,5 @@
-/**
- * Vercel Cron Job para actualizar automáticamente la fecha de temporada
- * 
- * Para habilitar:
- * 1. Añadir este archivo en tu vercel.json:
- * 
- * {
- *   "crons": [{
- *     "path": "/api/cron/update-season",
- *     "schedule": "0 0 * * *"
- *   }]
- * }
- * 
- * 2. El cron se ejecutará diariamente a medianoche UTC
- */
-
-import { kv } from '@vercel/kv';
 import { NextRequest, NextResponse } from 'next/server';
+import { getRedisClient } from '../../lib/redis';
 
 export const runtime = 'edge';
 
@@ -30,8 +14,11 @@ export async function GET(request: NextRequest) {
   }
 
   try {
+    // Obtener cliente Redis
+    const redis = await getRedisClient();
+    
     // Obtener la fecha actual de finalización
-    const currentEndDate = await kv.get<string>('lol_season_end_date');
+    const currentEndDate = await redis.get<string>('lol_season_end_date');
     
     if (!currentEndDate) {
       return NextResponse.json({
@@ -79,8 +66,8 @@ export async function GET(request: NextRequest) {
             const newEndDate = new Date(now);
             newEndDate.setMonth(newEndDate.getMonth() + 3);
             
-            await kv.set('lol_season_start_date', newStartDate.toISOString());
-            await kv.set('lol_season_end_date', newEndDate.toISOString());
+            await redis.set('lol_season_start_date', newStartDate.toISOString());
+            await redis.set('lol_season_end_date', newEndDate.toISOString());
             
             return NextResponse.json({
               message: 'Season dates updated (AI failed, using default)',
@@ -98,8 +85,8 @@ export async function GET(request: NextRequest) {
           const newEndDate = new Date(now);
           newEndDate.setMonth(newEndDate.getMonth() + 3);
           
-          await kv.set('lol_season_start_date', newStartDate.toISOString());
-          await kv.set('lol_season_end_date', newEndDate.toISOString());
+          await redis.set('lol_season_start_date', newStartDate.toISOString());
+          await redis.set('lol_season_end_date', newEndDate.toISOString());
           
           return NextResponse.json({
             message: 'Season dates updated (error with AI)',
@@ -116,8 +103,8 @@ export async function GET(request: NextRequest) {
         const newEndDate = new Date(now);
         newEndDate.setMonth(newEndDate.getMonth() + 3);
         
-        await kv.set('lol_season_start_date', newStartDate.toISOString());
-        await kv.set('lol_season_end_date', newEndDate.toISOString());
+        await redis.set('lol_season_start_date', newStartDate.toISOString());
+        await redis.set('lol_season_end_date', newEndDate.toISOString());
         
         return NextResponse.json({
           message: 'Season dates updated (no AI configured)',

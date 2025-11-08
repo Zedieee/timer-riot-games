@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { getRedisClient } from '../lib/redis';
 
 export const runtime = 'edge';
 
@@ -169,22 +170,22 @@ export async function GET() {
       });
     }
     
-    // En producción, usar Vercel KV
-    const { kv } = await import('@vercel/kv');
-    let seasonStartDate = await kv.get<string>('lol_season_start_date');
-    let seasonEndDate = await kv.get<string>('lol_season_end_date');
-    let seasonName = await kv.get<string>('lol_season_name');
+    // En producción, usar Redis (Vercel KV o Upstash)
+    const redis = await getRedisClient();
+    let seasonStartDate = await redis.get<string>('lol_season_start_date');
+    let seasonEndDate = await redis.get<string>('lol_season_end_date');
+    let seasonName = await redis.get<string>('lol_season_name');
     
-    // Si no hay datos en KV, obtenerlos de Perplexity
+    // Si no hay datos en Redis, obtenerlos de Perplexity
     if (!seasonStartDate || !seasonEndDate) {
-      console.log('No season data in KV, fetching from AI...');
+      console.log('No season data in Redis, fetching from AI...');
       
       const aiData = await fetchSeasonDataFromAI();
       
       if (aiData) {
-        await kv.set('lol_season_start_date', aiData.startDate);
-        await kv.set('lol_season_end_date', aiData.endDate);
-        await kv.set('lol_season_name', aiData.seasonName);
+        await redis.set('lol_season_start_date', aiData.startDate);
+        await redis.set('lol_season_end_date', aiData.endDate);
+        await redis.set('lol_season_name', aiData.seasonName);
         
         seasonStartDate = aiData.startDate;
         seasonEndDate = aiData.endDate;

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { getRedisClient } from '../lib/redis';
 
 export const runtime = 'edge';
 
@@ -190,13 +191,15 @@ NO agregues explicaciones, SOLO el JSON.`
     }
 
     // Guardar en la base de datos
-    const isDev = process.env.NODE_ENV === 'development' && !process.env.KV_REST_API_URL;
+    const isDev = process.env.NODE_ENV === 'development' && 
+                  !process.env.KV_REST_API_URL && 
+                  !process.env.UPSTASH_REDIS_REST_URL;
     
     if (!isDev) {
-      const { kv } = await import('@vercel/kv');
-      await kv.set('lol_season_start_date', startDate.toISOString());
-      await kv.set('lol_season_end_date', endDate.toISOString());
-      await kv.set('lol_season_name', seasonData.seasonName || 'Season 2025');
+      const redis = await getRedisClient();
+      await redis.set('lol_season_start_date', startDate.toISOString());
+      await redis.set('lol_season_end_date', endDate.toISOString());
+      await redis.set('lol_season_name', seasonData.seasonName || 'Season 2025');
     }
 
     return NextResponse.json({
