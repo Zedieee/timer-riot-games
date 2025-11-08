@@ -3,6 +3,79 @@ import { getRedisClient } from '../../lib/redis';
 
 export const runtime = 'edge';
 
+async function fetchNewSeasonDataFromAI() {
+  const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY;
+
+  if (!PERPLEXITY_API_KEY) {
+    console.warn('⚠️ PERPLEXITY_API_KEY no configurada');
+    return null;
+  }
+
+  try {
+    const response = await fetch('https://api.perplexity.ai/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${PERPLEXITY_API_KEY}`
+      },
+      body: JSON.stringify({
+        model: 'sonar',
+        messages: [
+          {
+            role: 'user',
+            content: `What is the current League of Legends ranked season? When did it start and when does it end? Respond ONLY with this exact JSON format and nothing else:
+{
+  "startDate": "YYYY-MM-DDTHH:MM:SSZ",
+  "endDate": "YYYY-MM-DDTHH:MM:SSZ",
+  "seasonName": "Season YYYY"
+}`
+          }
+        ],
+        temperature: 0.1,
+        max_tokens: 200
+      })
+    });
+
+    if (!response.ok) {
+      throw new Error(`Perplexity API error: ${response.status}`);
+    }
+
+    const data = await response.json();
+    const content = data.choices?.[0]?.message?.content || '';
+
+    // Intentar parsear JSON directamente
+    try {
+      const jsonMatch = content.match(/\{[\s\S]*\}/);
+      if (jsonMatch) {
+        const parsed = JSON.parse(jsonMatch[0]);
+        if (parsed.startDate && parsed.endDate && parsed.seasonName) {
+          return parsed;
+        }
+      }
+    } catch {
+      console.warn('⚠️ Error parseando JSON de Perplexity');
+    }
+
+    // Fallback: extraer con regex
+    const startMatch = content.match(/startDate["\s:]+([0-9T:\-Z]+)/i);
+    const endMatch = content.match(/endDate["\s:]+([0-9T:\-Z]+)/i);
+    const seasonMatch = content.match(/seasonName["\s:]+([^",\n]+)/i);
+
+    if (startMatch && endMatch && seasonMatch) {
+      return {
+        startDate: startMatch[1],
+        endDate: endMatch[1],
+        seasonName: seasonMatch[1].trim()
+      };
+    }
+
+    return null;
+  } catch (error) {
+    console.error('❌ Error obteniendo datos de Perplexity:', error);
+    return null;
+  }
+}
+
 export async function GET(request: NextRequest) {
   // Verificar que la petición viene de Vercel Cron
   const authHeader = request.headers.get('authorization');
@@ -18,7 +91,7 @@ export async function GET(request: NextRequest) {
     const redis = await getRedisClient();
     
     // Obtener la fecha actual de finalización
-    const currentEndDate = await redis.get<string>('lol_season_end_date');
+    const currentEndDate = await redis.get<string>('lol_season_end');
     
     if (!currentEndDate) {
       return NextResponse.json({
@@ -32,89 +105,45 @@ export async function GET(request: NextRequest) {
 
     // Si la temporada ya terminó, consultar Perplexity para la nueva fecha
     if (now >= endDate) {
-      // Verificar si Perplexity está configurado (preferido) o DeepSeek como fallback
-      const apiKey = process.env.PERPLEXITY_API_KEY || process.env.DEEPSEEK_API_KEY;
+      console.log('🔄 Temporada terminada, obteniendo nueva...');
       
-      if (apiKey) {
-        try {
-          // Consultar a Perplexity/DeepSeek para obtener la nueva fecha
-          const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://your-domain.vercel.app';
-          const aiResponse = await fetch(`${baseUrl}/api/ai-update-season`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-              apiKey: process.env.PERPLEXITY_API_KEY
-            })
-          });
-
-          if (aiResponse.ok) {
-            const data = await aiResponse.json();
-            return NextResponse.json({
-              message: 'Season data updated from AI',
-              oldDate: currentEndDate,
-              newStartDate: data.startDate,
-              newEndDate: data.endDate,
-              newSeasonName: data.seasonName,
-              source: data.source,
-              action: 'updated'
-            });
-          } else {
-            // Si falla, usar fecha por defecto (+3 meses)
-            const newStartDate = new Date(now);
-            const newEndDate = new Date(now);
-            newEndDate.setMonth(newEndDate.getMonth() + 3);
-            
-            await redis.set('lol_season_start_date', newStartDate.toISOString());
-            await redis.set('lol_season_end_date', newEndDate.toISOString());
-            
-            return NextResponse.json({
-              message: 'Season dates updated (AI failed, using default)',
-              oldDate: currentEndDate,
-              newStartDate: newStartDate.toISOString(),
-              newEndDate: newEndDate.toISOString(),
-              action: 'updated',
-              note: 'AI unavailable, added 3 months as fallback'
-            });
-          }
-        } catch (error) {
-          console.error('Error querying AI:', error);
-          // Fallback: añadir 3 meses
-          const newStartDate = new Date(now);
-          const newEndDate = new Date(now);
-          newEndDate.setMonth(newEndDate.getMonth() + 3);
-          
-          await redis.set('lol_season_start_date', newStartDate.toISOString());
-          await redis.set('lol_season_end_date', newEndDate.toISOString());
-          
-          return NextResponse.json({
-            message: 'Season dates updated (error with AI)',
-            oldDate: currentEndDate,
-            newStartDate: newStartDate.toISOString(),
-            newEndDate: newEndDate.toISOString(),
-            action: 'updated',
-            error: 'AI query failed, using fallback'
-          });
-        }
-      } else {
-        // Si no hay API configurada, añadir 3 meses
-        const newStartDate = new Date(now);
-        const newEndDate = new Date(now);
-        newEndDate.setMonth(newEndDate.getMonth() + 3);
-        
-        await redis.set('lol_season_start_date', newStartDate.toISOString());
-        await redis.set('lol_season_end_date', newEndDate.toISOString());
+      const newSeasonData = await fetchNewSeasonDataFromAI();
+      
+      if (newSeasonData) {
+        // Actualizar Redis con los nuevos datos
+        await redis.set('lol_season_start', newSeasonData.startDate);
+        await redis.set('lol_season_end', newSeasonData.endDate);
+        await redis.set('lol_season_name', newSeasonData.seasonName);
         
         return NextResponse.json({
-          message: 'Season dates updated (no AI configured)',
+          message: 'Season data updated from Perplexity AI',
           oldDate: currentEndDate,
-          newStartDate: newStartDate.toISOString(),
-          newEndDate: newEndDate.toISOString(),
-          action: 'updated',
-          note: 'Configure PERPLEXITY_API_KEY or DEEPSEEK_API_KEY for automatic updates'
+          newStartDate: newSeasonData.startDate,
+          newEndDate: newSeasonData.endDate,
+          newSeasonName: newSeasonData.seasonName,
+          source: 'Perplexity AI',
+          action: 'updated'
         });
       }
+      
+      // Fallback: añadir 3 meses si falla Perplexity
+      console.warn('⚠️ Perplexity falló, usando fallback +3 meses');
+      const newStartDate = new Date(now);
+      const newEndDate = new Date(now);
+      newEndDate.setMonth(newEndDate.getMonth() + 3);
+      
+      await redis.set('lol_season_start', newStartDate.toISOString());
+      await redis.set('lol_season_end', newEndDate.toISOString());
+      await redis.set('lol_season_name', 'Season ' + now.getFullYear());
+      
+      return NextResponse.json({
+        message: 'Season dates updated (fallback)',
+        oldDate: currentEndDate,
+        newStartDate: newStartDate.toISOString(),
+        newEndDate: newEndDate.toISOString(),
+        action: 'updated',
+        note: 'Perplexity unavailable, added 3 months as fallback'
+      });
     }
 
     return NextResponse.json({
