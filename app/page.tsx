@@ -8,7 +8,7 @@ export default async function Home() {
   const { startDate, endDate, seasonName } = await getSeasonData();
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-linear-to-br from-slate-900 via-blue-950 to-slate-900">
+    <div className="relative h-screen overflow-hidden bg-linear-to-br from-slate-900 via-blue-950 to-slate-900 flex flex-col">
       {/* Patrón de fondo animado */}
       <div className="absolute inset-0 opacity-10">
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,rgba(59,130,246,0.3),transparent_50%)]" />
@@ -39,7 +39,7 @@ export default async function Home() {
       </aside>
       
       {/* Navegación superior */}
-      <nav className="relative z-10 flex justify-between items-center px-8 py-6">
+      <nav className="relative z-10 flex justify-between items-center px-8 py-4">
         <h1 className="text-2xl font-bold text-white tracking-wider">LoL Timer</h1>
         <div className="flex gap-6 text-sm text-gray-300">
           <a href="https://www.leagueoflegends.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors">
@@ -55,14 +55,14 @@ export default async function Home() {
       </nav>
 
       {/* Contenido principal */}
-      <main className="relative z-10 flex flex-col items-center justify-center min-h-[calc(100vh-88px)] px-4 md:px-8">
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 md:px-8">
         <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} />
       </main>
 
       {/* Footer */}
-      <footer className="relative z-10 text-center py-6 text-gray-400 text-sm">
+      <footer className="relative z-10 text-center py-4 text-gray-400 text-xs">
         <p>Track when the current League of Legends season ends with our live countdown timer</p>
-        <p className="mt-2">© {new Date().getFullYear()} LoL Timer. All rights reserved.</p>
+        <p className="mt-1">© {new Date().getFullYear()} LoL Timer. All rights reserved.</p>
       </footer>
     </div>
   );
