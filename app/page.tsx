@@ -1,4 +1,5 @@
 import CountdownTimer from './components/CountdownTimer';
+import AdSense from './components/AdSense';
 import { getSeasonData } from './api/lib/getSeasonData';
 
 export const revalidate = 300; // Revalidar cada 5 minutos
@@ -14,6 +15,28 @@ export default async function Home() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_80%_20%,rgba(168,85,247,0.3),transparent_50%)]" />
       </div>
       <div className="absolute inset-0 bg-linear-to-t from-slate-900 via-transparent to-transparent" />
+      
+      {/* Banner izquierdo - Desktop only */}
+      <aside className="hidden xl:block fixed left-4 top-1/2 -translate-y-1/2 z-20 w-40">
+        <div className="bg-slate-800/30 backdrop-blur-sm rounded-lg p-2 border border-slate-700/50">
+          <AdSense 
+            adSlot="1234567890"
+            adFormat="vertical"
+            style={{ display: 'block', minHeight: '600px' }}
+          />
+        </div>
+      </aside>
+
+      {/* Banner derecho - Desktop only */}
+      <aside className="hidden xl:block fixed right-4 top-1/2 -translate-y-1/2 z-20 w-40">
+        <div className="bg-slate-800/30 backdrop-blur-sm rounded-lg p-2 border border-slate-700/50">
+          <AdSense 
+            adSlot="0987654321"
+            adFormat="vertical"
+            style={{ display: 'block', minHeight: '600px' }}
+          />
+        </div>
+      </aside>
       
       {/* Navegación superior */}
       <nav className="relative z-10 flex justify-between items-center px-8 py-6">
