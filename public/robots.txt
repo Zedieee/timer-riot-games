@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+
+# Sitemaps
+Sitemap: https://timer-riot-games.vercel.app/sitemap.xml
+
+# Google AdSense
+User-agent: Mediapartners-Google
+Allow: /
