@@ -64,27 +64,27 @@ export default function SimpleTimer({ endDate, transparent = false }: SimpleTime
   return (
     <div className="flex justify-center gap-2 md:gap-4">
       <div className="text-center">
-        <div className="text-4xl md:text-6xl font-bold text-white">
+        <div className={`text-4xl md:text-6xl font-bold ${transparent ? 'text-gray-900' : 'text-white'}`}>
           {timeLeft.days}
-          <span className="text-xl md:text-2xl text-gray-400">d</span>
+          <span className={`text-xl md:text-2xl ${transparent ? 'text-gray-600' : 'text-gray-400'}`}>d</span>
         </div>
       </div>
       <div className="text-center">
-        <div className="text-4xl md:text-6xl font-bold text-white">
+        <div className={`text-4xl md:text-6xl font-bold ${transparent ? 'text-gray-900' : 'text-white'}`}>
           {timeLeft.hours}
-          <span className="text-xl md:text-2xl text-gray-400">h</span>
+          <span className={`text-xl md:text-2xl ${transparent ? 'text-gray-600' : 'text-gray-400'}`}>h</span>
         </div>
       </div>
       <div className="text-center">
-        <div className="text-4xl md:text-6xl font-bold text-white">
+        <div className={`text-4xl md:text-6xl font-bold ${transparent ? 'text-gray-900' : 'text-white'}`}>
           {timeLeft.minutes}
-          <span className="text-xl md:text-2xl text-gray-400">m</span>
+          <span className={`text-xl md:text-2xl ${transparent ? 'text-gray-600' : 'text-gray-400'}`}>m</span>
         </div>
       </div>
       <div className="text-center">
-        <div className="text-4xl md:text-6xl font-bold text-white">
+        <div className={`text-4xl md:text-6xl font-bold ${transparent ? 'text-gray-900' : 'text-white'}`}>
           {timeLeft.seconds}
-          <span className="text-xl md:text-2xl text-gray-400">s</span>
+          <span className={`text-xl md:text-2xl ${transparent ? 'text-gray-600' : 'text-gray-400'}`}>s</span>
         </div>
       </div>
     </div>

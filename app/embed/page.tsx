@@ -14,12 +14,22 @@ export default async function EmbedPage(props: {
   const transparent = transparentParam === '1' || transparentParam === 'true';
 
   return (
-    <div 
-      className={`flex items-center justify-center min-h-screen ${
-        transparent ? 'bg-transparent' : 'bg-slate-900'
-      }`}
-    >
-      <SimpleTimer endDate={endDate} />
-    </div>
+    <>
+      <style>{`
+        html, body {
+          background: ${transparent ? 'transparent' : '#0f172a'} !important;
+          margin: 0;
+          padding: 0;
+        }
+      `}</style>
+      <div 
+        className="flex items-center justify-center min-h-screen"
+        style={{ 
+          background: transparent ? 'transparent' : '#0f172a',
+        }}
+      >
+        <SimpleTimer endDate={endDate} transparent={transparent} />
+      </div>
+    </>
   );
 }
