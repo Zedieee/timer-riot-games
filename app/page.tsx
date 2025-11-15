@@ -44,6 +44,9 @@ export default async function Home() {
       <nav className="relative z-10 flex justify-between items-center px-8 py-4" role="navigation" aria-label="Main navigation">
         <h1 className="text-2xl font-bold text-white tracking-wider">LoL Season Timer</h1>
         <div className="flex gap-6 text-sm text-gray-300">
+          <a href="/embed/config" className="hover:text-white transition-colors" aria-label="Embed Configuration">
+            Embed
+          </a>
           <a href="https://www.leagueoflegends.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" aria-label="League of Legends Ranked">
             Ranked
           </a>
