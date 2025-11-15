@@ -8,8 +8,10 @@ export default async function EmbedPage(props: {
 }) {
   const searchParams = await props.searchParams;
   const { endDate } = await getSeasonData();
-  // Soporta transparent=true, transparent=1, etc.
-  const transparent = searchParams?.transparent === 'true' || searchParams?.transparent === '1';
+  // transparent=1 o transparent=true = transparente
+  // transparent=0 o sin parámetro = con fondo
+  const transparentParam = searchParams?.transparent;
+  const transparent = transparentParam === '1' || transparentParam === 'true';
 
   return (
     <div 
@@ -17,7 +19,7 @@ export default async function EmbedPage(props: {
         transparent ? 'bg-transparent' : 'bg-slate-900'
       }`}
     >
-      <SimpleTimer endDate={endDate} transparent={transparent} />
+      <SimpleTimer endDate={endDate} />
     </div>
   );
 }
