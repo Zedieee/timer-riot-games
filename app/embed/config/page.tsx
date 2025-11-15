@@ -7,10 +7,14 @@ export default function EmbedConfigPage() {
   const [width, setWidth] = useState(600);
   const [height, setHeight] = useState(400);
   const [transparent, setTransparent] = useState(false);
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  const baseUrl = 'https://timer-riot-games.vercel.app';
-  const embedUrl = `${baseUrl}/embed${transparent ? '?transparent=true' : ''}`;
-  const embedCode = `<iframe src="${embedUrl}" width="${width}" height="${height}" frameborder="0" ${transparent ? 'style="background: transparent;"' : ''}></iframe>`;
+  const baseUrl = typeof window !== 'undefined' 
+    ? window.location.origin 
+    : 'https://timer-riot-games.vercel.app';
+  const embedUrl = `${baseUrl}/embed?transparent=${transparent ? '1' : '0'}`;
+  const previewUrl = `${embedUrl}&_t=${refreshKey}`;
+  const embedCode = `<iframe src="${embedUrl}" width="${width}" height="${height}" frameborder="0"></iframe>`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(embedCode);
@@ -55,16 +59,18 @@ export default function EmbedConfigPage() {
           {/* Preview */}
           <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-4 mb-6 border border-slate-700">
             <h2 className="text-lg font-semibold mb-3">Preview</h2>
-            <div className="bg-slate-900 rounded-lg p-3 flex items-center justify-center" style={{ minHeight: '150px' }}>
-              <iframe
-                src={embedUrl}
-                width={Math.min(width, 500)}
-                height={Math.min(height, 200)}
-                className="border-2 border-slate-600 rounded-lg"
-                style={{ background: transparent ? 'transparent' : undefined }}
-                title="Timer Preview"
-                loading="lazy"
-              />
+            <div className="flex items-center justify-center">
+              <div className="bg-slate-900 rounded-lg overflow-hidden inline-block p-4">
+                <iframe
+                  key={refreshKey}
+                  src={previewUrl}
+                  width="400"
+                  height="100"
+                  className="border-0 block"
+                  style={{ background: transparent ? 'transparent' : undefined }}
+                  title="Timer Preview"
+                />
+              </div>
             </div>
           </div>
 
@@ -110,11 +116,14 @@ export default function EmbedConfigPage() {
                 type="checkbox"
                 id="transparent"
                 checked={transparent}
-                onChange={(e) => setTransparent(e.target.checked)}
+                onChange={(e) => {
+                  setTransparent(e.target.checked);
+                  setRefreshKey(prev => prev + 1);
+                }}
                 className="w-5 h-5 rounded border-slate-700 bg-slate-900 text-blue-600 focus:ring-2 focus:ring-blue-500"
               />
               <label htmlFor="transparent" className="text-sm font-medium cursor-pointer">
-                Transparent Background (for OBS overlays)
+                Transparent Background
               </label>
             </div>
           </div>
