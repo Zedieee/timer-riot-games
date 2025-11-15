@@ -60,14 +60,15 @@ export default function EmbedConfigPage() {
           <div className="bg-slate-800/50 backdrop-blur-sm rounded-xl p-4 mb-6 border border-slate-700">
             <h2 className="text-lg font-semibold mb-3">Preview</h2>
             <div className="flex items-center justify-center">
-              <div className="bg-slate-900 rounded-lg overflow-hidden inline-block p-4">
+              <div className={`rounded-lg overflow-hidden inline-block p-4 ${
+                transparent ? 'bg-gradient-to-br from-gray-100 to-gray-200' : 'bg-slate-900'
+              }`}>
                 <iframe
                   key={refreshKey}
                   src={previewUrl}
                   width="400"
                   height="100"
                   className="border-0 block"
-                  style={{ background: transparent ? 'transparent' : undefined }}
                   title="Timer Preview"
                 />
               </div>
