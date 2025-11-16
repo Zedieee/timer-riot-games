@@ -50,7 +50,7 @@ export const metadata: Metadata = {
     },
   },
   verification: {
-    google: "your-google-verification-code", // Agregar después en Search Console
+    google: "15pqlJ7KuslI5DiqJ76-SHPaJMJaKHom_SS6O6cZems",
   },
 };
 
