@@ -64,6 +64,7 @@ export default function RootLayout({
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#0f172a" />
+        <link rel="icon" href="/logo.png" />
         <link rel="canonical" href="https://timer-riot-games.vercel.app/" />
         <script 
           async 
