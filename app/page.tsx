@@ -9,7 +9,7 @@ export default async function Home() {
   const { startDate, endDate, seasonName } = await getSeasonData();
 
   return (
-    <div className="relative h-screen overflow-hidden bg-linear-to-br from-slate-900 via-blue-950 to-slate-900 flex flex-col">
+    <div className="relative min-h-screen overflow-y-auto bg-linear-to-br from-slate-900 via-blue-950 to-slate-900 flex flex-col">
       <JsonLd />
       {/* Patrón de fondo animado */}
       <div className="absolute inset-0 opacity-10">
@@ -44,43 +44,73 @@ export default async function Home() {
       <nav className="relative z-10 flex justify-between items-center px-8 py-4" role="navigation" aria-label="Main navigation">
         <h1 className="text-2xl font-bold text-white tracking-wider">LoL Season Timer</h1>
         <div className="flex gap-6 text-sm text-gray-300">
+          <a href="/about" className="hover:text-white transition-colors">
+            About
+          </a>
+          <a href="/contact" className="hover:text-white transition-colors">
+            Contact
+          </a>
+          <a href="/privacy" className="hover:text-white transition-colors">
+            Privacy
+          </a>
           <a href="/embed/config" className="hover:text-white transition-colors" aria-label="Embed Configuration">
             Embed
-          </a>
-          <a href="https://www.leagueoflegends.com" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" aria-label="League of Legends Ranked">
-            Ranked
-          </a>
-          <a href="https://twitter.com/leagueoflegends" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" aria-label="League of Legends Twitter">
-            Twitter
-          </a>
-          <a href="https://discord.gg/leagueoflegends" target="_blank" rel="noopener noreferrer" className="hover:text-white transition-colors" aria-label="League of Legends Discord">
-            Discord
           </a>
         </div>
       </nav>
 
       {/* Contenido principal */}
-      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 md:px-8" role="main">
+      <main className="relative z-10 flex-1 flex flex-col items-center justify-center px-4 md:px-8 py-8" role="main">
         <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} />
         
-        {/* SEO Content - Hidden visually but readable by search engines */}
-        <div className="sr-only">
-          <h2>When Does League of Legends Season 2025 End?</h2>
-          <p>
-            The League of Legends Season 2025 ranked season is currently active. 
-            This live countdown timer shows exactly when the season ends so you can 
-            plan your ranked climb and secure your end-of-season rewards.
-          </p>
-          <h3>Season End Rewards</h3>
-          <p>
-            Make sure to complete your ranked placement matches and maintain your 
-            rank before the season ends to earn exclusive skins, borders, and icons.
-          </p>
-          <h3>Real-Time Season Tracker</h3>
-          <p>
-            Our timer automatically updates to show days, hours, minutes, and seconds 
-            remaining in the current League of Legends season. Never miss the deadline!
-          </p>
+        {/* Content Sections - VISIBLE */}
+        <div className="max-w-4xl mx-auto mt-12 space-y-8 text-sm">
+          <section className="bg-slate-800/20 backdrop-blur-sm border border-slate-700/30 rounded-lg p-6">
+            <h2 className="text-xl font-bold text-white mb-3">What is LoL Season Timer?</h2>
+            <p className="text-gray-300 leading-relaxed text-sm">
+              LoL Season Timer is a tool created to help League of Legends players know exactly how much time is left in the current season. The duration of each season changes every year and the official date often goes unnoticed. This counter updates the remaining time in real-time and shows the total progress of the season from its start to its completion.
+            </p>
+          </section>
+
+          <div className="grid md:grid-cols-2 gap-6">
+            <section className="bg-slate-800/20 backdrop-blur-sm border border-slate-700/30 rounded-lg p-6">
+              <h3 className="text-lg font-bold text-white mb-3">Season 2025 Dates</h3>
+              <p className="text-gray-300 text-sm mb-2">
+                League of Legends seasons start and end on specific dates defined by Riot Games. For 2025, the season started on January 8, 2025 and ends on December 9, 2025.
+              </p>
+              <p className="text-gray-300 text-sm">
+                These dates were confirmed by official announcements and may vary slightly by region.
+              </p>
+            </section>
+
+            <section className="bg-slate-800/20 backdrop-blur-sm border border-slate-700/30 rounded-lg p-6">
+              <h3 className="text-lg font-bold text-white mb-3">Why Season End Matters?</h3>
+              <ul className="space-y-2 text-gray-300 text-sm">
+                <li>• Deadline to climb ranks</li>
+                <li>• Distribution of ranked rewards</li>
+                <li>• Rank resets</li>
+                <li>• Major patch changes</li>
+              </ul>
+            </section>
+          </div>
+
+          <section className="bg-slate-800/20 backdrop-blur-sm border border-slate-700/30 rounded-lg p-6">
+            <h3 className="text-lg font-bold text-white mb-4">Frequently Asked Questions</h3>
+            <div className="space-y-4 text-sm">
+              <div>
+                <p className="font-semibold text-white mb-1">Does the timer update automatically?</p>
+                <p className="text-gray-300">Yes, the timer updates every second to show the exact time remaining until the end of the season.</p>
+              </div>
+              <div>
+                <p className="font-semibold text-white mb-1">Do the dates apply to all regions?</p>
+                <p className="text-gray-300">The dates are generally the same for all major regions, although there may be small hour variations depending on the time zone.</p>
+              </div>
+              <div>
+                <p className="font-semibold text-white mb-1">Is this page affiliated with Riot Games?</p>
+                <p className="text-gray-300">No, LoL Season Timer is an independent site created by fans. We are not affiliated with Riot Games, Inc.</p>
+              </div>
+            </div>
+          </section>
         </div>
       </main>
 
