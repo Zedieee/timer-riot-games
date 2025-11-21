@@ -84,7 +84,7 @@ export default function PrivacyPage() {
               <li>
                 <strong className="text-white">Advertising:</strong> Google AdSense may use cookies for ads. You can opt out at{' '}
                 <a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="text-blue-400 hover:underline">
-                  Google's Ads Settings
+                  Google&#39;s Ad Settings
                 </a>
               </li>
             </ul>
@@ -118,7 +118,7 @@ export default function PrivacyPage() {
           </section>
 
           <section className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-xl p-6">
-            <h2 className="text-2xl font-bold text-white mb-3">Children's Privacy</h2>
+            <h2 className="text-2xl font-bold text-white mb-3">Children&#39;s Privacy</h2>
             <p className="text-gray-300 leading-relaxed">
               LoL Season Timer is not intended for children under 13. We do not knowingly collect information from children under 13.
             </p>

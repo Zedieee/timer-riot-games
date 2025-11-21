@@ -36,7 +36,7 @@ export default function ContactPage() {
 
         <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-xl p-8">
           <p className="text-gray-300 leading-relaxed mb-6">
-            We'd love to hear from you! Whether you have questions, suggestions, or found a bug, feel free to reach out.
+            We&#39;d love to hear from you! Whether you have questions, suggestions, or found a bug, feel free to reach out.
           </p>
 
           <div className="space-y-4">
@@ -65,14 +65,14 @@ export default function ContactPage() {
             <div>
               <h2 className="text-xl font-bold text-white mb-2">Feature Requests</h2>
               <p className="text-gray-300">
-                Have an idea to improve LoL Season Timer? We're always looking for ways to make the tool more useful for the League of Legends community.
+                Have an idea to improve LoL Season Timer? We&#39;re always looking for ways to make the tool more useful for the League of Legends community.
               </p>
             </div>
           </div>
 
           <div className="mt-8 pt-6 border-t border-slate-700/50">
             <p className="text-gray-400 text-sm">
-              We typically respond within 24-48 hours. Please note that we're a small team and may take longer during busy periods.
+              We typically respond within 24-48 hours. Please note that we&#39;re a small team and may take longer during busy periods.
             </p>
           </div>
         </div>
