@@ -48,7 +48,7 @@ export default function AboutPage() {
               <li>• Ranked players who need to track season end dates</li>
               <li>• Content creators who want season countdown overlays</li>
               <li>• LoL communities keeping members informed</li>
-              <li>• Casual players who don't want to miss rewards</li>
+              <li>• Casual players who don&#39;t want to miss rewards</li>
             </ul>
           </section>
 
