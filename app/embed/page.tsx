@@ -20,7 +20,9 @@ export default async function EmbedPage(props: {
           background: ${transparent ? 'transparent' : '#000000'} !important;
           margin: 0;
           padding: 0;
+          overflow: hidden;
         }
+        ${transparent ? 'body { background: transparent !important; }' : ''}
       `}</style>
       <div 
         className="flex items-center justify-center min-h-screen"

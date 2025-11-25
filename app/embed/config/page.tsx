@@ -147,9 +147,9 @@ export default function EmbedConfigPage() {
             <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-6">
               <h2 className="text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Live Preview</h2>
               <div className="flex items-center justify-center min-h-[200px]">
-                <div className={`rounded-lg overflow-hidden shadow-xl ${
-                  transparent ? 'bg-gradient-to-br from-gray-100 to-gray-200' : 'bg-black'
-                }`}>
+                <div className="rounded-lg overflow-hidden shadow-xl" style={{
+                  background: transparent ? '#111318' : 'linear-gradient(to bottom, #000000, #0A0E12)'
+                }}>
                   <iframe
                     key={refreshKey}
                     src={previewUrl}
