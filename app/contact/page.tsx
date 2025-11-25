@@ -7,31 +7,33 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-blue-950 to-slate-900">
-      <nav className="border-b border-slate-700/50 px-8 py-4 flex justify-between items-center">
-        <Link href="/" className="text-2xl font-bold text-white hover:text-blue-400 transition-colors">
-          LoL Season Timer
-        </Link>
-        <div className="flex gap-6 text-sm text-gray-300">
-          <Link href="/" className="hover:text-white transition-colors">
-            Home
+    <div className="min-h-screen bg-gradient-to-b from-black to-[#0A0E12]">
+      <nav className="sticky top-0 z-50 border-b border-[rgba(200,170,110,0.12)] bg-black/80 backdrop-blur-xl">
+        <div className="max-w-[1200px] mx-auto px-8 py-6 flex justify-between items-center">
+          <Link href="/" className="text-lg font-extrabold tracking-tight text-[#C8AA6E] hover:opacity-80 transition-opacity">
+            LoL Season Timer
           </Link>
-          <Link href="/about" className="hover:text-white transition-colors">
-            About
-          </Link>
-          <Link href="/contact" className="text-white">
-            Contact
-          </Link>
-          <Link href="/privacy" className="hover:text-white transition-colors">
-            Privacy
-          </Link>
-          <Link href="/embed/config" className="hover:text-white transition-colors">
-            Embed
-          </Link>
+          <div className="flex gap-8">
+            <Link href="/" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
+              Home
+            </Link>
+            <Link href="/about" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
+              About
+            </Link>
+            <Link href="/contact" className="text-sm font-semibold text-[#F0E6D2]">
+              Contact
+            </Link>
+            <Link href="/privacy" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
+              Privacy
+            </Link>
+            <Link href="/embed/config" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
+              Embed
+            </Link>
+          </div>
         </div>
       </nav>
 
-      <main className="max-w-2xl mx-auto px-4 py-12">
+      <main className="max-w-[1200px] mx-auto px-8 py-16">
         <h1 className="text-4xl font-bold text-white mb-8">Contact Us</h1>
 
         <div className="bg-slate-800/30 backdrop-blur-sm border border-slate-700/50 rounded-xl p-8">
@@ -78,7 +80,7 @@ export default function ContactPage() {
         </div>
       </main>
 
-      <footer className="text-center py-8 text-gray-400 text-sm border-t border-slate-700/50 mt-16">
+      <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
         <p>© {new Date().getFullYear()} LoL Season Timer</p>
       </footer>
     </div>

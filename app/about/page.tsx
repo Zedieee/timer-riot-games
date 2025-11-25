@@ -61,7 +61,7 @@ export default function AboutPage() {
         </div>
       </main>
 
-      <footer className="text-center py-8 text-gray-400 text-sm border-t border-slate-700/50 mt-16">
+      <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
         <p>© {new Date().getFullYear()} LoL Season Timer</p>
       </footer>
     </div>
