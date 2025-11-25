@@ -17,7 +17,7 @@ export default async function EmbedPage(props: {
     <>
       <style>{`
         html, body {
-          background: ${transparent ? 'transparent' : '#0f172a'} !important;
+          background: ${transparent ? 'transparent' : '#000000'} !important;
           margin: 0;
           padding: 0;
         }
@@ -25,7 +25,7 @@ export default async function EmbedPage(props: {
       <div 
         className="flex items-center justify-center min-h-screen"
         style={{ 
-          background: transparent ? 'transparent' : '#0f172a',
+          background: transparent ? 'transparent' : 'linear-gradient(to bottom, #000000, #0A0E12)',
         }}
       >
         <SimpleTimer endDate={endDate} transparent={transparent} />
