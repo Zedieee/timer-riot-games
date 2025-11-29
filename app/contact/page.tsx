@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Navigation from '../components/Navigation';
 
 export const metadata = {
   title: "Contact - LoL Season Timer",
@@ -7,31 +7,8 @@ export const metadata = {
 
 export default function ContactPage() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black to-[#0A0E12]">
-      <nav className="sticky top-0 z-50 border-b border-[rgba(200,170,110,0.12)] bg-black/80 backdrop-blur-xl">
-        <div className="max-w-[1200px] mx-auto px-8 py-6 flex justify-between items-center">
-          <Link href="/" className="text-lg font-extrabold tracking-tight text-[#C8AA6E] hover:opacity-80 transition-opacity">
-            LoL Season Timer
-          </Link>
-          <div className="flex gap-8">
-            <Link href="/" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
-              Home
-            </Link>
-            <Link href="/about" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
-              About
-            </Link>
-            <Link href="/contact" className="text-sm font-semibold text-[#F0E6D2]">
-              Contact
-            </Link>
-            <Link href="/privacy" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
-              Privacy
-            </Link>
-            <Link href="/embed/config" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
-              Embed
-            </Link>
-          </div>
-        </div>
-      </nav>
+    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
+      <Navigation />
 
       <main className="max-w-[1200px] mx-auto px-8 py-16">
         <h1 className="text-4xl font-bold text-white mb-8">Contact Us</h1>

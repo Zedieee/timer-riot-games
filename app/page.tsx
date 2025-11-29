@@ -1,5 +1,5 @@
 import CountdownTimer from './components/CountdownTimer';
-import AdSense from './components/AdSense';
+import Navigation from './components/Navigation';
 import JsonLd from './components/JsonLd';
 import { getSeasonData } from './api/lib/getSeasonData';
 
@@ -9,51 +9,9 @@ export default async function Home() {
   const { startDate, endDate, seasonName } = await getSeasonData();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
       <JsonLd />
-      
-      {/* Banner izquierdo - Desktop only */}
-      <aside className="hidden xl:block fixed left-4 top-1/2 -translate-y-1/2 z-20 w-40">
-        <div className="bg-slate-800/30 backdrop-blur-sm rounded-lg p-2 border border-slate-700/50">
-          <AdSense 
-            adSlot="1234567890"
-            adFormat="vertical"
-            style={{ display: 'block', minHeight: '600px' }}
-          />
-        </div>
-      </aside>
-
-      {/* Banner derecho - Desktop only */}
-      <aside className="hidden xl:block fixed right-4 top-1/2 -translate-y-1/2 z-20 w-40">
-        <div className="bg-slate-800/30 backdrop-blur-sm rounded-lg p-2 border border-slate-700/50">
-          <AdSense 
-            adSlot="0987654321"
-            adFormat="vertical"
-            style={{ display: 'block', minHeight: '600px' }}
-          />
-        </div>
-      </aside>
-      
-      {/* Navegación superior */}
-      <nav className="sticky top-0 z-50 border-b border-[rgba(200,170,110,0.12)] bg-black/80 backdrop-blur-xl" role="navigation" aria-label="Main navigation">
-        <div className="max-w-[1200px] mx-auto px-8 py-6 flex justify-between items-center">
-          <h1 className="text-lg font-extrabold tracking-tight text-[#C8AA6E]">LoL Season Timer</h1>
-          <div className="flex gap-8">
-            <a href="/about" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
-              About
-            </a>
-            <a href="/contact" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
-              Contact
-            </a>
-            <a href="/privacy" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors">
-              Privacy
-            </a>
-            <a href="/embed/config" className="text-sm font-semibold text-[#A09B8C] hover:text-[#F0E6D2] transition-colors" aria-label="Embed Configuration">
-              Embed
-            </a>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       {/* Contenido principal */}
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">

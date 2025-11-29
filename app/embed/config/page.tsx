@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
+import Navigation from '../../components/Navigation';
 
 export default function EmbedConfigPage() {
   const [width, setWidth] = useState(600);
@@ -23,30 +23,7 @@ export default function EmbedConfigPage() {
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] text-[#F0E6D2]">
-      {/* Navbar */}
-      <nav className="sticky top-0 z-50 backdrop-blur-xl bg-black/40 border-b border-[rgba(200,170,110,0.12)]">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 py-4">
-          <div className="flex justify-between items-center">
-            <Link href="/" className="text-2xl font-bold text-[#C8AA6E] tracking-wider hover:text-[#F0E6D2] transition-colors">
-              LoL Timer
-            </Link>
-            <div className="flex gap-8 text-sm">
-              <Link href="/" className="text-[#A09B8C] hover:text-[#F0E6D2] transition-colors font-semibold">
-                Home
-              </Link>
-              <Link href="/about" className="text-[#A09B8C] hover:text-[#F0E6D2] transition-colors font-semibold">
-                About
-              </Link>
-              <Link href="/contact" className="text-[#A09B8C] hover:text-[#F0E6D2] transition-colors font-semibold">
-                Contact
-              </Link>
-              <Link href="/embed/config" className="text-[#C8AA6E] hover:text-[#F0E6D2] transition-colors font-semibold">
-                Embed
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       <div className="max-w-5xl mx-auto px-6 sm:px-8 py-16">
         {/* Título */}

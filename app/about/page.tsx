@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import Navigation from '../components/Navigation';
 
 export const metadata = {
   title: "About LoL Season Timer",
@@ -8,29 +8,7 @@ export const metadata = {
 export default function AboutPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
-      <nav className="sticky top-0 z-50 backdrop-blur-xl bg-black/40 border-b border-[rgba(200,170,110,0.12)]">
-        <div className="max-w-7xl mx-auto px-6 sm:px-8 py-4">
-          <div className="flex justify-between items-center">
-            <Link href="/" className="text-2xl font-bold text-[#C8AA6E] tracking-wider hover:text-[#F0E6D2] transition-colors">
-              LoL Timer
-            </Link>
-            <div className="flex gap-8 text-sm">
-              <Link href="/" className="text-[#A09B8C] hover:text-[#F0E6D2] transition-colors font-semibold">
-                Home
-              </Link>
-              <Link href="/about" className="text-[#C8AA6E] hover:text-[#F0E6D2] transition-colors font-semibold">
-                About
-              </Link>
-              <Link href="/contact" className="text-[#A09B8C] hover:text-[#F0E6D2] transition-colors font-semibold">
-                Contact
-              </Link>
-              <Link href="/embed/config" className="text-[#A09B8C] hover:text-[#F0E6D2] transition-colors font-semibold">
-                Embed
-              </Link>
-            </div>
-          </div>
-        </div>
-      </nav>
+      <Navigation />
 
       <main className="max-w-4xl mx-auto px-6 sm:px-8 py-16">
         <h1 className="text-3xl font-bold text-[#F0E6D2] mb-10 tracking-tight">About LoL Season Timer</h1>
