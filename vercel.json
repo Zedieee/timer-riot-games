@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/update-season",
       "schedule": "0 0 * * *"
+    },
+    {
+      "path": "/api/news/generate",
+      "schedule": "0 8 * * *"
     }
   ]
 }
