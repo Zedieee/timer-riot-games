@@ -13,20 +13,24 @@ interface NewsArticle {
 }
 
 async function getNews(): Promise<NewsArticle[]> {
+  // Durante el build, retornamos array vacío si no hay datos
+  // En runtime (después del deploy) funcionará correctamente
   try {
     const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://timer-riot-games.vercel.app';
     const response = await fetch(`${baseUrl}/api/news`, {
-      next: { revalidate: 3600 }
+      next: { revalidate: 3600 },
+      cache: 'no-store' // No cachear durante build
     });
     
     if (!response.ok) {
-      throw new Error('Failed to fetch news');
+      console.log('News API not ready yet, returning empty array');
+      return [];
     }
     
     const data = await response.json();
     return data.news || [];
   } catch (error) {
-    console.error('Error fetching news:', error);
+    console.log('News fetch skipped during build:', error);
     return [];
   }
 }

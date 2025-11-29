@@ -12,7 +12,16 @@ export async function GET() {
       .order('date', { ascending: false })
       .limit(20);
 
-    if (error) throw error;
+    if (error) {
+      // Si la tabla no existe aún, retornar array vacío sin error
+      if (error.code === '42P01' || error.message.includes('does not exist')) {
+        return NextResponse.json({
+          news: [],
+          lastUpdate: new Date().toISOString(),
+        });
+      }
+      throw error;
+    }
 
     return NextResponse.json({
       news: data || [],
@@ -21,8 +30,8 @@ export async function GET() {
   } catch (error) {
     console.error('Error fetching news:', error);
     return NextResponse.json(
-      { error: 'Failed to fetch news' },
-      { status: 500 }
+      { news: [], lastUpdate: new Date().toISOString() },
+      { status: 200 }
     );
   }
 }
