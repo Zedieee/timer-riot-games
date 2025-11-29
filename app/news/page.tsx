@@ -1,7 +1,8 @@
 import Navigation from '../components/Navigation';
 import { supabase } from '@/lib/supabase';
 
-export const revalidate = 3600; // Revalidar cada hora
+export const revalidate = 0; // No cachear, siempre fresh
+export const dynamic = 'force-dynamic'; // Forzar dynamic rendering
 
 interface NewsArticle {
   id: string;
