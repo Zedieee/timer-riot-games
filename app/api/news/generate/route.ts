@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 
-export const runtime = 'edge';
+export const runtime = 'nodejs';
 export const maxDuration = 60;
 
 interface GeneratedArticle {
@@ -12,21 +12,20 @@ interface GeneratedArticle {
   source: string;
 }
 
-async function generateNewsWithAI(topic: string): Promise<GeneratedArticle[]> {
+async function generateNewsWithAI(): Promise<GeneratedArticle[]> {
   const apiKey = process.env.DEEPSEEK_API_KEY;
   
   if (!apiKey) {
     throw new Error('DeepSeek API key not configured');
   }
 
-  const prompt = `Generate 3-5 recent League of Legends news articles about: ${topic}
+    const prompt = `Generate 4 diverse League of Legends news articles (November 2025).
 
-IMPORTANT: Generate realistic, current news (November 2025) about:
-- Riot Games updates and announcements
-- Esports tournaments (Worlds, LCS, LEC, LCK, LPL)
-- Popular streamers and content creators
-- Game patches and champion updates
-- Professional player moves and team changes
+Include one article from each category:
+1. Riot Games official announcement
+2. Esports tournament/match update (Worlds, LCS, LEC, LCK, LPL)
+3. Popular streamer or content creator news
+4. Game patch or champion update
 
 Return ONLY a valid JSON array with this exact structure:
 [
@@ -60,8 +59,8 @@ Make it engaging and realistic. Focus on content that would interest LoL players
             content: prompt
           }
         ],
-        temperature: 0.8,
-        max_tokens: 2000,
+        temperature: 0.7,
+        max_tokens: 1500,
       }),
     });
 
@@ -98,17 +97,8 @@ export async function POST(request: Request) {
 
     console.log('🗞️ Generating news articles...');
 
-    // Generar noticias para diferentes categorías
-    const topics = [
-      'Riot Games announcements and game updates',
-      'League of Legends esports tournaments and matches',
-      'Popular LoL streamers and content creators',
-      'New patches and champion updates'
-    ];
-
-    const allNewsPromises = topics.map(topic => generateNewsWithAI(topic));
-    const newsResults = await Promise.all(allNewsPromises);
-    const newArticles = newsResults.flat();
+    // Generar UN solo batch de noticias (más rápido)
+    const newArticles = await generateNewsWithAI();
 
     if (newArticles.length === 0) {
       throw new Error('No articles generated');
