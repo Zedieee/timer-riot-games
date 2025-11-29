@@ -84,16 +84,20 @@ Make it engaging and realistic. Focus on content that would interest LoL players
 
 export async function POST(request: Request) {
   try {
-    // Verificar cron secret para seguridad
+    // Verificar si es un cron de Vercel o una llamada manual
     const authHeader = request.headers.get('authorization');
     const cronSecret = process.env.CRON_SECRET;
+    const isVercelCron = request.headers.get('user-agent')?.includes('vercel-cron');
     
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
+    // Permitir: Vercel Cron automático O requests con el secret correcto
+    if (!isVercelCron && cronSecret && authHeader !== `Bearer ${cronSecret}`) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
+
+    console.log(`🤖 News generation triggered by: ${isVercelCron ? 'Vercel Cron' : 'Manual'} at ${new Date().toISOString()}`);
 
     console.log('🗞️ Generating news articles...');
 

@@ -2,11 +2,22 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useState } from 'react';
 
 export default function Navigation() {
   const pathname = usePathname();
+  const [isOpen, setIsOpen] = useState(false);
   
   const isActive = (path: string) => pathname === path;
+  
+  const links = [
+    { href: '/', label: 'Home' },
+    { href: '/news', label: 'News' },
+    { href: '/about', label: 'About' },
+    { href: '/contact', label: 'Contact' },
+    { href: '/privacy', label: 'Privacy' },
+    { href: '/embed/config', label: 'Embed' },
+  ];
   
   return (
     <nav className="sticky top-0 z-50 backdrop-blur-xl bg-black/40 border-b border-[rgba(200,170,110,0.12)]">
@@ -15,69 +26,69 @@ export default function Navigation() {
           <Link href="/" className="text-lg font-extrabold tracking-tight text-[#C8AA6E]">
             LoL Season Timer
           </Link>
-          <div className="flex gap-8 text-sm">
-            <Link 
-              href="/" 
-              className={`font-semibold transition-colors ${
-                isActive('/') 
-                  ? 'text-[#C8AA6E]' 
-                  : 'text-[#A09B8C] hover:text-[#F0E6D2]'
-              }`}
-            >
-              Home
-            </Link>
-            <Link 
-              href="/news" 
-              className={`font-semibold transition-colors ${
-                isActive('/news') 
-                  ? 'text-[#C8AA6E]' 
-                  : 'text-[#A09B8C] hover:text-[#F0E6D2]'
-              }`}
-            >
-              News
-            </Link>
-            <Link 
-              href="/about" 
-              className={`font-semibold transition-colors ${
-                isActive('/about') 
-                  ? 'text-[#C8AA6E]' 
-                  : 'text-[#A09B8C] hover:text-[#F0E6D2]'
-              }`}
-            >
-              About
-            </Link>
-            <Link 
-              href="/contact" 
-              className={`font-semibold transition-colors ${
-                isActive('/contact') 
-                  ? 'text-[#C8AA6E]' 
-                  : 'text-[#A09B8C] hover:text-[#F0E6D2]'
-              }`}
-            >
-              Contact
-            </Link>
-            <Link 
-              href="/privacy" 
-              className={`font-semibold transition-colors ${
-                isActive('/privacy') 
-                  ? 'text-[#C8AA6E]' 
-                  : 'text-[#A09B8C] hover:text-[#F0E6D2]'
-              }`}
-            >
-              Privacy
-            </Link>
-            <Link 
-              href="/embed/config" 
-              className={`font-semibold transition-colors ${
-                isActive('/embed/config') 
-                  ? 'text-[#C8AA6E]' 
-                  : 'text-[#A09B8C] hover:text-[#F0E6D2]'
-              }`}
-            >
-              Embed
-            </Link>
+          
+          {/* Desktop Navigation */}
+          <div className="hidden md:flex gap-8 text-sm">
+            {links.map((link) => (
+              <Link 
+                key={link.href}
+                href={link.href}
+                className={`font-semibold transition-colors ${
+                  isActive(link.href) 
+                    ? 'text-[#C8AA6E]' 
+                    : 'text-[#A09B8C] hover:text-[#F0E6D2]'
+                }`}
+              >
+                {link.label}
+              </Link>
+            ))}
           </div>
+
+          {/* Mobile Menu Button */}
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            className="md:hidden text-[#C8AA6E] hover:text-[#F0E6D2] transition-colors"
+            aria-label="Toggle menu"
+          >
+            <svg
+              className="w-6 h-6"
+              fill="none"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="2"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              {isOpen ? (
+                <path d="M6 18L18 6M6 6l12 12" />
+              ) : (
+                <path d="M4 6h16M4 12h16M4 18h16" />
+              )}
+            </svg>
+          </button>
         </div>
+
+        {/* Mobile Menu */}
+        {isOpen && (
+          <div className="md:hidden mt-4 pb-4 border-t border-[rgba(200,170,110,0.12)] pt-4">
+            <div className="flex flex-col gap-4">
+              {links.map((link) => (
+                <Link
+                  key={link.href}
+                  href={link.href}
+                  onClick={() => setIsOpen(false)}
+                  className={`font-semibold transition-colors text-sm ${
+                    isActive(link.href)
+                      ? 'text-[#C8AA6E]'
+                      : 'text-[#A09B8C] hover:text-[#F0E6D2]'
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
     </nav>
   );

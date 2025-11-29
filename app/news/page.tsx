@@ -1,4 +1,5 @@
 import Navigation from '../components/Navigation';
+import { supabase } from '@/lib/supabase';
 
 export const revalidate = 3600; // Revalidar cada hora
 
@@ -13,24 +14,21 @@ interface NewsArticle {
 }
 
 async function getNews(): Promise<NewsArticle[]> {
-  // Durante el build, retornamos array vacío si no hay datos
-  // En runtime (después del deploy) funcionará correctamente
   try {
-    const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://timer-riot-games.vercel.app';
-    const response = await fetch(`${baseUrl}/api/news`, {
-      next: { revalidate: 3600 },
-      cache: 'no-store' // No cachear durante build
-    });
-    
-    if (!response.ok) {
-      console.log('News API not ready yet, returning empty array');
+    const { data, error } = await supabase
+      .from('news')
+      .select('*')
+      .order('date', { ascending: false })
+      .limit(20);
+
+    if (error) {
+      console.log('Supabase error:', error);
       return [];
     }
-    
-    const data = await response.json();
-    return data.news || [];
+
+    return data || [];
   } catch (error) {
-    console.log('News fetch skipped during build:', error);
+    console.log('Error fetching news:', error);
     return [];
   }
 }
