@@ -39,7 +39,8 @@ async function searchRealNews(query: string, category: string): Promise<Generate
             content: `Search for the latest 2 real League of Legends news articles about: ${query}
 
 IMPORTANT: 
-- Search for REAL news from the last 7 days
+- Search ONLY for news published TODAY (${new Date().toISOString().split('T')[0]})
+- If no news from today, search for yesterday's news
 - Include the ACTUAL source URL where the news was published
 - Return ONLY a valid JSON array with this structure:
 
