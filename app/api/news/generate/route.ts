@@ -10,62 +10,62 @@ interface GeneratedArticle {
   content: string;
   category: 'riot' | 'esports' | 'streamers' | 'patches';
   source: string;
+  sourceUrl: string;
 }
 
-async function generateNewsWithAI(): Promise<GeneratedArticle[]> {
-  const apiKey = process.env.DEEPSEEK_API_KEY;
+async function searchRealNews(query: string, category: string): Promise<GeneratedArticle[]> {
+  const apiKey = process.env.PERPLEXITY_API_KEY;
   
   if (!apiKey) {
-    throw new Error('DeepSeek API key not configured');
+    throw new Error('Perplexity API key not configured');
   }
-
-    const prompt = `Generate 4 diverse League of Legends news articles (November 2025).
-
-Include one article from each category:
-1. Riot Games official announcement
-2. Esports tournament/match update (Worlds, LCS, LEC, LCK, LPL)
-3. Popular streamer or content creator news
-4. Game patch or champion update
-
-Return ONLY a valid JSON array with this exact structure:
-[
-  {
-    "title": "Article Title",
-    "summary": "Brief 1-2 sentence summary",
-    "content": "Full article content (200-300 words with multiple paragraphs separated by \\n\\n)",
-    "category": "riot|esports|streamers|patches",
-    "source": "Official source name"
-  }
-]
-
-Make it engaging and realistic. Focus on content that would interest LoL players.`;
 
   try {
-    const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
+    const response = await fetch('https://api.perplexity.ai/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`,
       },
       body: JSON.stringify({
-        model: 'deepseek-chat',
+        model: 'sonar',
         messages: [
           {
             role: 'system',
-            content: 'You are a League of Legends news writer. Generate realistic, engaging news articles in JSON format only. Be current and factual.'
+            content: 'You are a League of Legends news aggregator. Search for REAL, RECENT news and return them in JSON format with actual source URLs.'
           },
           {
             role: 'user',
-            content: prompt
+            content: `Search for the latest 2 real League of Legends news articles about: ${query}
+
+IMPORTANT: 
+- Search for REAL news from the last 7 days
+- Include the ACTUAL source URL where the news was published
+- Return ONLY a valid JSON array with this structure:
+
+[
+  {
+    "title": "Exact article title from the source",
+    "summary": "Brief summary in 1-2 sentences",
+    "content": "Detailed content (150-250 words) based on the real article",
+    "category": "${category}",
+    "source": "Source name (e.g., Riot Games, Lolesports, Dexerto, Dot Esports)",
+    "sourceUrl": "https://actual-url-of-the-article.com"
+  }
+]
+
+If no recent news found, return an empty array [].`
           }
         ],
-        temperature: 0.7,
+        temperature: 0.2,
         max_tokens: 1500,
+        return_citations: true,
       }),
     });
 
     if (!response.ok) {
-      throw new Error(`DeepSeek API error: ${response.statusText}`);
+      console.error(`Perplexity API error: ${response.statusText}`);
+      return [];
     }
 
     const data = await response.json();
@@ -77,12 +77,10 @@ Make it engaging and realistic. Focus on content that would interest LoL players
 
     return articles;
   } catch (error) {
-    console.error('AI generation error:', error);
+    console.error('Perplexity search error:', error);
     return [];
   }
-}
-
-export async function POST(request: Request) {
+}export async function POST(request: Request) {
   try {
     // Verificar si es un cron de Vercel o una llamada manual
     const authHeader = request.headers.get('authorization');
@@ -99,23 +97,48 @@ export async function POST(request: Request) {
 
     console.log(`🤖 News generation triggered by: ${isVercelCron ? 'Vercel Cron' : 'Manual'} at ${new Date().toISOString()}`);
 
-    console.log('🗞️ Generating news articles...');
+    console.log('🗞️ Searching for real League of Legends news...');
 
-    // Generar UN solo batch de noticias (más rápido)
-    const newArticles = await generateNewsWithAI();
+    // Buscar noticias reales por categoría
+    const categories = [
+      { query: 'Riot Games official announcements and updates', category: 'riot' },
+      { query: 'League of Legends esports tournaments matches LCS LEC Worlds', category: 'esports' },
+      { query: 'League of Legends streamers content creators', category: 'streamers' },
+      { query: 'League of Legends patch notes champion updates', category: 'patches' },
+    ];
+
+    const newsPromises = categories.map(({ query, category }) => 
+      searchRealNews(query, category)
+    );
+    
+    const newsResults = await Promise.all(newsPromises);
+    const newArticles = newsResults.flat().filter(article => article && article.title);
 
     if (newArticles.length === 0) {
       throw new Error('No articles generated');
     }
 
-    // Insertar en Supabase
-    const articlesToInsert = newArticles.map(article => ({
-      id: `${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+    // Eliminar noticias antiguas (más de 30 días)
+    const thirtyDaysAgo = new Date();
+    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    
+    await supabase
+      .from('news')
+      .delete()
+      .lt('date', thirtyDaysAgo.toISOString());
+
+    console.log('🗑️ Cleaned up old news');
+
+    // Insertar en Supabase con ID único basado en timestamp
+    const timestamp = Date.now();
+    const articlesToInsert = newArticles.map((article, index) => ({
+      id: `${timestamp}-${index}`,
       title: article.title,
       summary: article.summary,
       content: article.content,
       category: article.category,
       source: article.source,
+      source_url: article.sourceUrl,
       date: new Date().toISOString(),
     }));
 
@@ -126,7 +149,7 @@ export async function POST(request: Request) {
 
     if (error) throw error;
 
-    console.log(`✅ Generated ${newArticles.length} new articles`);
+    console.log(`✅ Generated and inserted ${newArticles.length} new articles`);
 
     return NextResponse.json({
       success: true,

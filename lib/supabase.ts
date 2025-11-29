@@ -13,5 +13,6 @@ export interface NewsArticle {
   category: 'riot' | 'esports' | 'streamers' | 'patches';
   date: string;
   source: string;
+  source_url: string;
   created_at: string;
 }

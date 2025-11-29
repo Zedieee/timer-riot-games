@@ -11,6 +11,7 @@ interface NewsArticle {
   category: 'riot' | 'esports' | 'streamers' | 'patches';
   date: string;
   source: string;
+  source_url: string;
 }
 
 async function getNews(): Promise<NewsArticle[]> {
@@ -109,9 +110,17 @@ export default async function NewsPage() {
                 </div>
 
                 <div className="mt-6 pt-4 border-t border-[rgba(200,170,110,0.12)]">
-                  <span className="text-[#5B5A56] text-xs">
+                  <a 
+                    href={article.source_url} 
+                    target="_blank" 
+                    rel="noopener noreferrer"
+                    className="text-[#C8AA6E] hover:text-[#0BC6E3] text-xs transition-colors inline-flex items-center gap-1"
+                  >
                     Source: {article.source}
-                  </span>
+                    <svg className="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                    </svg>
+                  </a>
                 </div>
               </article>
             ))}
