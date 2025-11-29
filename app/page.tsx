@@ -30,7 +30,7 @@ export default async function Home() {
             <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
               <h3 className="text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Season 2025 Dates</h3>
               <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
-                Season 2025 runs from January 8, 2025 to December 9, 2025. Dates are confirmed by Riot Games and may vary slightly by region.
+                Season 2025 runs from January 8, 2025 to January 8, 2026. Dates are confirmed by Riot Games and may vary slightly by region.
               </p>
             </section>
 
