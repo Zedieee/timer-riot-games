@@ -15,45 +15,69 @@ jobs:
         id: get_articles
         run: |
           echo "Fetching article list from Riot Games..."
-          RESPONSE=$(curl -s -X GET https://timer-riot-games.vercel.app/api/news/scrape-riot/list \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}")
+          curl -s -X GET https://timer-riot-games.vercel.app/api/news/scrape-riot/list \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -o articles.json
           
-          echo "Response: $RESPONSE"
-          echo "articles=$RESPONSE" >> $GITHUB_OUTPUT
+          echo "Articles saved to articles.json"
+          cat articles.json
       
       - name: Process articles
         run: |
           echo "Processing articles one by one..."
           
-          # Parse article URLs from response
-          ARTICLES=$(echo '${{ steps.get_articles.outputs.articles }}' | jq -r '.articles[]')
-          COUNT=$(echo '${{ steps.get_articles.outputs.articles }}' | jq -r '.count')
-          
+          # Check if we got articles
+          COUNT=$(jq -r '.count // 0' articles.json)
           echo "Found $COUNT articles to process"
           
+          if [ "$COUNT" -eq 0 ]; then
+            echo "No articles to process"
+            exit 0
+          fi
+          
           # Process each article
-          echo '${{ steps.get_articles.outputs.articles }}' | jq -c '.articles[]' | while read article; do
-            URL=$(echo $article | jq -r '.url')
-            TITLE=$(echo $article | jq -r '.title')
-            IMAGE=$(echo $article | jq -r '.image // empty')
-            CATEGORY=$(echo $article | jq -r '.category // empty')
+          jq -c '.articles[]' articles.json | while read -r article; do
+            URL=$(echo "$article" | jq -r '.url')
+            TITLE=$(echo "$article" | jq -r '.title')
+            IMAGE=$(echo "$article" | jq -r '.image // ""')
+            CATEGORY=$(echo "$article" | jq -r '.category // ""')
             
             echo ""
             echo "================================================"
-            echo "Processing: $TITLE"
+            echo "Processing: ${TITLE:0:80}"
             echo "URL: $URL"
             echo "================================================"
             
+            # Create JSON payload safely
+            PAYLOAD=$(jq -n \
+              --arg url "$URL" \
+              --arg title "$TITLE" \
+              --arg image "$IMAGE" \
+              --arg category "$CATEGORY" \
+              '{url: $url, title: $title, image: $image, category: $category}')
+            
             # Call process endpoint for this article
-            curl -X POST https://timer-riot-games.vercel.app/api/news/scrape-riot/process \
+            RESULT=$(curl -X POST https://timer-riot-games.vercel.app/api/news/scrape-riot/process \
               -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
               -H "Content-Type: application/json" \
-              -d "{\"url\":\"$URL\",\"title\":\"$TITLE\",\"image\":\"$IMAGE\",\"category\":\"$CATEGORY\"}" \
-              -w "\nHTTP Status: %{http_code}\n" \
-              -s
+              -d "$PAYLOAD" \
+              -w "\nHTTP_STATUS:%{http_code}" \
+              -s)
             
-            # Wait 2 seconds between requests to avoid rate limiting
-            echo "Waiting 2 seconds before next article..."
+            HTTP_CODE=$(echo "$RESULT" | grep "HTTP_STATUS" | cut -d':' -f2)
+            RESPONSE=$(echo "$RESULT" | grep -v "HTTP_STATUS")
+            
+            echo "Response: $RESPONSE"
+            echo "HTTP Status: $HTTP_CODE"
+            
+            if [ "$HTTP_CODE" = "200" ]; then
+              echo "✅ Success"
+            else
+              echo "❌ Failed"
+            fi
+            
+            # Wait 2 seconds between requests
+            echo "Waiting 2 seconds..."
             sleep 2
           done
           
