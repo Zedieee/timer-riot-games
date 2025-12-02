@@ -11,8 +11,53 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      - name: Scrape Riot News
+      - name: Get article list
+        id: get_articles
         run: |
-          curl -X POST https://timer-riot-games.vercel.app/api/news/scrape-riot \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            -H "Content-Type: application/json"
+          echo "Fetching article list from Riot Games..."
+          RESPONSE=$(curl -s -X GET https://timer-riot-games.vercel.app/api/news/scrape-riot/list \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}")
+          
+          echo "Response: $RESPONSE"
+          echo "articles=$RESPONSE" >> $GITHUB_OUTPUT
+      
+      - name: Process articles
+        run: |
+          echo "Processing articles one by one..."
+          
+          # Parse article URLs from response
+          ARTICLES=$(echo '${{ steps.get_articles.outputs.articles }}' | jq -r '.articles[]')
+          COUNT=$(echo '${{ steps.get_articles.outputs.articles }}' | jq -r '.count')
+          
+          echo "Found $COUNT articles to process"
+          
+          # Process each article
+          echo '${{ steps.get_articles.outputs.articles }}' | jq -c '.articles[]' | while read article; do
+            URL=$(echo $article | jq -r '.url')
+            TITLE=$(echo $article | jq -r '.title')
+            IMAGE=$(echo $article | jq -r '.image // empty')
+            CATEGORY=$(echo $article | jq -r '.category // empty')
+            
+            echo ""
+            echo "================================================"
+            echo "Processing: $TITLE"
+            echo "URL: $URL"
+            echo "================================================"
+            
+            # Call process endpoint for this article
+            curl -X POST https://timer-riot-games.vercel.app/api/news/scrape-riot/process \
+              -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+              -H "Content-Type: application/json" \
+              -d "{\"url\":\"$URL\",\"title\":\"$TITLE\",\"image\":\"$IMAGE\",\"category\":\"$CATEGORY\"}" \
+              -w "\nHTTP Status: %{http_code}\n" \
+              -s
+            
+            # Wait 2 seconds between requests to avoid rate limiting
+            echo "Waiting 2 seconds before next article..."
+            sleep 2
+          done
+          
+          echo ""
+          echo "================================================"
+          echo "All articles processed!"
+          echo "================================================"
