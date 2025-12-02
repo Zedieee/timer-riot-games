@@ -1,5 +1,7 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
+import { scrapeArticle, enhanceArticleWithAI } from '@/lib/scraper';
+import { generateSlug } from '@/lib/utils';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -113,7 +115,46 @@ If no recent news found, return an empty array [].`
     );
     
     const newsResults = await Promise.all(newsPromises);
-    const newArticles = newsResults.flat().filter(article => article && article.title);
+    let newArticles = newsResults.flat().filter(article => article && article.title);
+
+    console.log(`📰 Found ${newArticles.length} articles, starting scraping...`);
+
+    // Scraping y mejora con IA
+    const enhancedArticles = await Promise.all(
+      newArticles.map(async (article) => {
+        try {
+          // Scrape el contenido real del artículo
+          const scraped = await scrapeArticle(article.sourceUrl);
+          
+          if (!scraped || scraped.content.length < 100) {
+            console.log(`⚠️ Skipping ${article.title} - insufficient content`);
+            return null;
+          }
+
+          // Mejorar con IA usando el contenido scrapeado
+          const enhanced = await enhanceArticleWithAI(
+            scraped.content,
+            article.title,
+            article.category
+          );
+
+          return {
+            ...article,
+            title: enhanced.title,
+            summary: enhanced.summary,
+            content: enhanced.content,
+            image_url: scraped.image,
+            scraped_content: scraped.content.substring(0, 2000),
+          };
+        } catch (error) {
+          console.error(`Error processing ${article.title}:`, error);
+          return null;
+        }
+      })
+    );
+
+    newArticles = enhancedArticles.filter(a => a !== null) as typeof newArticles;
+    console.log(`✅ Successfully processed ${newArticles.length} articles`);
 
     if (newArticles.length === 0) {
       throw new Error('No articles generated');
@@ -132,16 +173,22 @@ If no recent news found, return an empty array [].`
 
     // Insertar en Supabase con ID único basado en timestamp
     const timestamp = Date.now();
-    const articlesToInsert = newArticles.map((article, index) => ({
-      id: `${timestamp}-${index}`,
-      title: article.title,
-      summary: article.summary,
-      content: article.content,
-      category: article.category,
-      source: article.source,
-      source_url: article.sourceUrl,
-      date: new Date().toISOString(),
-    }));
+    const articlesToInsert = newArticles.map((article, index) => {
+      const uniqueId = `${timestamp}-${index}`;
+      return {
+        id: uniqueId,
+        title: article.title,
+        summary: article.summary,
+        content: article.content,
+        category: article.category,
+        source: article.source,
+        source_url: article.sourceUrl,
+        slug: generateSlug(article.title, uniqueId),
+        image_url: article.image_url || null,
+        scraped_content: article.scraped_content || null,
+        date: new Date().toISOString(),
+      };
+    });
 
     const { data, error } = await supabase
       .from('news')

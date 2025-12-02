@@ -13,6 +13,8 @@
     "@upstash/redis": "^1.35.6",
     "@vercel/analytics": "^1.5.0",
     "@vercel/kv": "^3.0.0",
+    "axios": "^1.13.2",
+    "cheerio": "^1.1.0",
     "date-fns": "^4.1.0",
     "next": "16.0.1",
     "next-google-adsense": "^1.2.0",

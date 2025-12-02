@@ -14,5 +14,8 @@ export interface NewsArticle {
   date: string;
   source: string;
   source_url: string;
+  slug: string;
+  image_url?: string;
+  scraped_content?: string;
   created_at: string;
 }
