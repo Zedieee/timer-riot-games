@@ -226,15 +226,14 @@ export async function scrapeRiotArticle(url: string): Promise<{
       return null;
     }
 
-    // Limpiar el contenido
+    // Limpiar el contenido - limitar a 3000 chars para procesar más rápido
     content = content
       .replace(/\s+/g, ' ')
       .replace(/\n\s*\n/g, '\n\n')
       .trim()
-      .substring(0, 6000);
+      .substring(0, 3000);
 
-    console.log(`      ✓ Extracted: ${content.length} chars, Title: "${title.substring(0, 50)}..."`);
-    if (image) console.log(`      ✓ Image found: ${image.substring(0, 60)}...`);
+    console.log(`      ✓ Extracted: ${content.length} chars`);
 
     return {
       title,

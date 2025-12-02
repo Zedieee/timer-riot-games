@@ -21,13 +21,14 @@ interface ProcessedArticle {
 /**
  * Procesa UN artículo individual de Riot
  */
-async function processOneRiotArticle(article: any, index: number, total: number) {
+async function processOneRiotArticle(article: { title: string; url: string; image?: string }, index: number, total: number) {
+  const startTime = Date.now();
   try {
-    console.log(`🔄 [${index + 1}/${total}] ${article.title.substring(0, 50)}...`);
+    console.log(`🔄 [${index + 1}/${total}] Processing...`);
     
-    // Timeout individual de 10 segundos por artículo
+    // Timeout individual de 20 segundos por artículo
     const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Article timeout')), 10000)
+      setTimeout(() => reject(new Error('Timeout')), 20000)
     );
     
     const processPromise = (async () => {
@@ -68,35 +69,30 @@ async function processOneRiotArticle(article: any, index: number, total: number)
     })();
 
     await Promise.race([processPromise, timeoutPromise]);
-    console.log(`   ✅ [${index + 1}/${total}] Saved`);
+    const duration = ((Date.now() - startTime) / 1000).toFixed(1);
+    console.log(`   ✅ [${index + 1}/${total}] Done in ${duration}s`);
     return true;
   } catch (error) {
-    console.error(`   ❌ [${index + 1}/${total}] Failed:`, error instanceof Error ? error.message : 'Unknown');
+    const duration = ((Date.now() - startTime) / 1000).toFixed(1);
+    console.error(`   ❌ [${index + 1}/${total}] Failed after ${duration}s:`, error instanceof Error ? error.message : 'Unknown');
     return false;
   }
 }
 
 /**
- * Procesa artículos de Riot en segundo plano (paralelo)
+ * Procesa artículos de Riot en segundo plano (secuencial para evitar saturación)
  */
-async function processRiotArticlesInBackground(articles: any[]) {
-  console.log(`🚀 Processing ${articles.length} Riot articles in parallel`);
-  
-  // Procesar artículos en paralelo (máximo 3 a la vez para no saturar)
+async function processRiotArticlesInBackground(articles: { title: string; url: string; image?: string }[]) {
+  console.log(`🚀 Processing ${articles.length} Riot articles sequentially`);
   const results = [];
-  const batchSize = 3;
   
-  for (let i = 0; i < articles.length; i += batchSize) {
-    const batch = articles.slice(i, Math.min(i + batchSize, articles.length));
-    const batchPromises = batch.map((article, idx) => 
-      processOneRiotArticle(article, i + idx, articles.length)
-    );
-    
-    const batchResults = await Promise.allSettled(batchPromises);
-    results.push(...batchResults);
+  // Procesar uno por uno para tener mejor control
+  for (let i = 0; i < articles.length; i++) {
+    const result = await processOneRiotArticle(articles[i], i, articles.length);
+    results.push(result);
   }
   
-  const successCount = results.filter(r => r.status === 'fulfilled' && r.value === true).length;
+  const successCount = results.filter(r => r === true).length;
   const failCount = articles.length - successCount;
   
   console.log(`🎉 Complete! ✅ ${successCount} | ❌ ${failCount}`);
@@ -158,7 +154,12 @@ export async function POST(request: Request) {
       );
     }
 
-    console.log(`🔥 Riot news scraping triggered at ${new Date().toISOString()}`);
+    // Obtener parámetros de la URL para paginación
+    const url = new URL(request.url);
+    const offset = parseInt(url.searchParams.get('offset') || '0');
+    const limit = parseInt(url.searchParams.get('limit') || '2');
+
+    console.log(`🔥 Riot news scraping triggered - Offset: ${offset}, Limit: ${limit}`);
 
     // Scrapear la página de noticias de Riot
     const articles = await scrapeRiotNewsPage();
@@ -171,27 +172,76 @@ export async function POST(request: Request) {
       });
     }
 
-    console.log(`📰 Found ${articles.length} articles from Riot Games`);
+    console.log(`📰 Found ${articles.length} articles total`);
 
-    // Responder inmediatamente
-    const response = NextResponse.json({
-      success: true,
-      status: 'processing',
-      message: 'Riot articles are being processed in the background',
-      found: articles.length,
-      articles: articles.map(a => ({ 
-        title: a.title,
-        url: a.url,
-        category: a.category || 'riot'
-      })),
-    });
+    // Obtener el batch actual
+    const articlesToProcess = articles.slice(offset, offset + limit);
+    const hasMore = offset + limit < articles.length;
+    
+    if (articlesToProcess.length === 0) {
+      return NextResponse.json({
+        success: true,
+        status: 'completed',
+        message: 'All articles have been processed',
+        total: articles.length,
+        hasMore: false,
+      });
+    }
 
-    // Procesar en segundo plano
-    processRiotArticlesInBackground(articles).catch(error => {
-      console.error('Background processing error:', error);
-    });
+    console.log(`⚡ Processing articles ${offset + 1} to ${offset + articlesToProcess.length} of ${articles.length}`);
 
-    return response;
+    // Procesar el batch actual
+    try {
+      await Promise.race([
+        processRiotArticlesInBackground(articlesToProcess),
+        new Promise((_, reject) => 
+          setTimeout(() => reject(new Error('Overall timeout')), 50000)
+        )
+      ]);
+
+      console.log(`✅ Batch completed successfully`);
+
+      // Si hay más artículos, trigger the next batch
+      if (hasMore) {
+        const nextOffset = offset + limit;
+        const baseUrl = url.origin + url.pathname;
+        const nextUrl = `${baseUrl}?offset=${nextOffset}&limit=${limit}`;
+        
+        console.log(`🔄 Triggering next batch: offset=${nextOffset}`);
+        
+        // Llamar al siguiente batch en segundo plano (no esperamos respuesta)
+        fetch(nextUrl, {
+          method: 'POST',
+          headers: {
+            'Authorization': authHeader || '',
+            'Content-Type': 'application/json',
+          },
+        }).catch(err => console.error('Error triggering next batch:', err));
+      }
+
+      return NextResponse.json({
+        success: true,
+        status: hasMore ? 'processing_more' : 'completed',
+        message: `Processed ${articlesToProcess.length} articles`,
+        processed: articlesToProcess.length,
+        offset: offset,
+        total: articles.length,
+        hasMore: hasMore,
+        nextOffset: hasMore ? offset + limit : null,
+        articles: articlesToProcess.map(a => ({ 
+          title: a.title.substring(0, 80),
+          url: a.url,
+        })),
+      });
+    } catch (error) {
+      console.error('Processing error:', error);
+      return NextResponse.json({
+        success: false,
+        message: 'Timeout or processing error',
+        error: error instanceof Error ? error.message : 'Unknown',
+        offset: offset,
+      }, { status: 500 });
+    }
   } catch (error) {
     console.error('Error scraping Riot news:', error);
     return NextResponse.json(
@@ -214,6 +264,15 @@ export async function GET() {
     method: 'POST',
     auth: 'Requires CRON_SECRET in Authorization header',
     process: 'Scrapes Riot news page → Gets full article content → Enhances with AI → Saves to Supabase',
+    pagination: {
+      note: 'Processes articles in batches to avoid timeout',
+      params: {
+        offset: 'Starting position (default: 0)',
+        limit: 'Articles per batch (default: 2)',
+      },
+      example: 'POST /api/news/scrape-riot?offset=0&limit=2',
+      autoChaining: 'Automatically triggers next batch if more articles exist',
+    },
     note: 'This is separate from the Perplexity-based news generation',
   });
 }
