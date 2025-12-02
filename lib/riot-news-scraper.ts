@@ -153,7 +153,7 @@ export async function scrapeRiotArticle(url: string): Promise<{
   date?: string;
 } | null> {
   try {
-    console.log(`🔍 Scraping Riot article: ${url}`);
+    console.log(`      🔍 Fetching URL: ${url}`);
     
     const response = await axios.get(url, {
       headers: {
@@ -162,6 +162,8 @@ export async function scrapeRiotArticle(url: string): Promise<{
       timeout: 10000,
       maxRedirects: 3,
     });
+
+    console.log(`      ✓ HTTP ${response.status} - Content length: ${response.data?.length || 0} bytes`);
 
     const $ = cheerio.load(response.data);
 
@@ -220,7 +222,7 @@ export async function scrapeRiotArticle(url: string): Promise<{
     }
 
     if (!content || content.length < 200) {
-      console.log('⚠️ Insufficient content extracted from Riot article');
+      console.log(`      ⚠️ Insufficient content: ${content?.length || 0} characters (need 200+)`);
       return null;
     }
 
@@ -231,7 +233,8 @@ export async function scrapeRiotArticle(url: string): Promise<{
       .trim()
       .substring(0, 6000);
 
-    console.log(`✅ Riot article scraped successfully: ${content.length} characters`);
+    console.log(`      ✓ Extracted: ${content.length} chars, Title: "${title.substring(0, 50)}..."`);
+    if (image) console.log(`      ✓ Image found: ${image.substring(0, 60)}...`);
 
     return {
       title,
@@ -241,7 +244,7 @@ export async function scrapeRiotArticle(url: string): Promise<{
       date,
     };
   } catch (error) {
-    console.error(`❌ Error scraping Riot article ${url}:`, error);
+    console.error(`      ❌ Scraping error:`, error instanceof Error ? error.message : error);
     return null;
   }
 }

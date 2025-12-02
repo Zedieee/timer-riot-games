@@ -23,18 +23,32 @@ interface ProcessedArticle {
  */
 async function processRiotArticlesInBackground(articles: any[]) {
   console.log(`🚀 Starting background processing of ${articles.length} Riot articles`);
+  let successCount = 0;
+  let failCount = 0;
   
-  for (const article of articles) {
+  for (let i = 0; i < articles.length; i++) {
+    const article = articles[i];
     try {
-      console.log(`🔄 Processing Riot article: ${article.title.substring(0, 50)}...`);
+      console.log(`🔄 [${i + 1}/${articles.length}] Processing: ${article.title.substring(0, 50)}...`);
+      console.log(`   URL: ${article.url}`);
       
       // Scrapear el contenido completo del artículo
+      console.log('   → Scraping full article...');
       const fullArticle = await scrapeRiotArticle(article.url);
       
-      if (!fullArticle || fullArticle.content.length < 200) {
-        console.log(`⚠️ Skipping - insufficient content from ${article.url}`);
+      if (!fullArticle) {
+        console.log(`   ⚠️ Scraping returned null, skipping`);
+        failCount++;
         continue;
       }
+
+      if (fullArticle.content.length < 200) {
+        console.log(`   ⚠️ Content too short (${fullArticle.content.length} chars), skipping`);
+        failCount++;
+        continue;
+      }
+
+      console.log(`   ✓ Scraped ${fullArticle.content.length} characters`);
 
       // Determinar categoría basada en el contenido o tags
       let category: 'riot' | 'esports' | 'streamers' | 'patches' = 'riot';
@@ -49,14 +63,20 @@ async function processRiotArticlesInBackground(articles: any[]) {
         category = 'riot';
       }
 
+      console.log(`   → Category: ${category}`);
+
       // Mejorar con IA usando DeepSeek
+      console.log('   → Enhancing with AI...');
       const enhanced = await enhanceArticleWithAI(
         fullArticle.content,
         fullArticle.title,
         category
       );
 
+      console.log(`   ✓ AI enhancement complete`);
+
       // Insertar artículo en la base de datos
+      console.log('   → Saving to database...');
       await insertRiotArticle({
         title: enhanced.title,
         summary: enhanced.summary,
@@ -68,13 +88,22 @@ async function processRiotArticlesInBackground(articles: any[]) {
         scraped_content: fullArticle.content.substring(0, 2000),
       });
       
-      console.log(`✅ Riot article processed and saved: ${enhanced.title}`);
+      successCount++;
+      console.log(`   ✅ SUCCESS! Saved: ${enhanced.title.substring(0, 60)}`);
     } catch (error) {
-      console.error(`❌ Error processing Riot article:`, error);
+      failCount++;
+      console.error(`   ❌ ERROR processing article:`, error);
+      if (error instanceof Error) {
+        console.error(`   Error message: ${error.message}`);
+        console.error(`   Error stack: ${error.stack}`);
+      }
     }
   }
   
-  console.log(`🎉 Background processing of Riot articles completed`);
+  console.log(`🎉 Background processing completed!`);
+  console.log(`   ✅ Success: ${successCount}`);
+  console.log(`   ❌ Failed: ${failCount}`);
+  console.log(`   📊 Total: ${articles.length}`);
 }
 
 /**
@@ -98,14 +127,22 @@ async function insertRiotArticle(article: ProcessedArticle) {
     date: new Date().toISOString(),
   };
 
-  const { error } = await supabase
+  console.log(`      → Inserting article with ID: ${uniqueId}`);
+  console.log(`      → Slug: ${articleData.slug}`);
+
+  const { data, error } = await supabase
     .from('news')
-    .insert([articleData]);
+    .insert([articleData])
+    .select();
 
   if (error) {
-    console.error('Error inserting Riot article:', error);
+    console.error('      ❌ Supabase insert error:', error);
+    console.error('      Error details:', JSON.stringify(error, null, 2));
     throw error;
   }
+
+  console.log(`      ✓ Successfully inserted into database`);
+  return data;
 }
 
 /**
