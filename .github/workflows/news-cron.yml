@@ -11,18 +11,55 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      - name: Generate League of Legends News
+      - name: Search for news with Perplexity
+        id: search
         run: |
-          curl -X POST https://timer-riot-games.vercel.app/api/news/generate \
+          echo "🔍 Searching for League of Legends news..."
+          curl -X GET "https://timer-riot-games.vercel.app/api/news/generate/list" \
             -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            -H "Content-Type: application/json" \
+            -o articles.json \
             --fail \
             --silent \
             --show-error
+          
+          echo "articles_count=$(jq '.articles | length' articles.json)" >> $GITHUB_OUTPUT
+          echo "✅ Found $(jq '.articles | length' articles.json) articles"
+      
+      - name: Clean up old news
+        run: |
+          echo "🗑️ Cleaning up old news (30+ days)..."
+          curl -X DELETE "https://timer-riot-games.vercel.app/api/news/cleanup" \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            --silent \
+            || echo "⚠️ Cleanup endpoint not available, skipping..."
+      
+      - name: Process each article
+        if: steps.search.outputs.articles_count > 0
+        run: |
+          echo "🚀 Processing articles..."
+          
+          # Read articles and process each one
+          jq -c '.articles[]' articles.json | while read -r article; do
+            TITLE=$(echo "$article" | jq -r '.title' | head -c 60)
+            echo "📰 Processing: $TITLE..."
+            
+            curl -X POST "https://timer-riot-games.vercel.app/api/news/generate/process" \
+              -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+              -H "Content-Type: application/json" \
+              -d "$article" \
+              --silent \
+              --show-error \
+              || echo "❌ Failed to process: $TITLE"
+            
+            # Small delay between articles to avoid overwhelming the server
+            sleep 2
+          done
+          
+          echo "✅ All articles processed!"
         
       - name: Verify generation
         if: success()
-        run: echo "✅ News generated successfully at $(date)"
+        run: echo "✅ News generation completed successfully at $(date)"
         
       - name: Alert on failure
         if: failure()
