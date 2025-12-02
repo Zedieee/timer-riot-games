@@ -120,50 +120,47 @@ export async function enhanceArticleWithAI(
   }
 
   try {
+    // Timeout de 8 segundos para la llamada a DeepSeek
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 8000);
+
     const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
       headers: {
         'Content-Type': 'application/json',
         'Authorization': `Bearer ${apiKey}`,
       },
+      signal: controller.signal,
       body: JSON.stringify({
         model: 'deepseek-chat',
         messages: [
           {
             role: 'system',
-            content: 'You are a professional esports and gaming journalist. Transform scraped content into engaging blog posts.'
+            content: 'You are a professional esports journalist. Transform content into engaging blog posts. Be concise.'
           },
           {
             role: 'user',
-            content: `Based on this scraped article content, create an engaging blog post:
+            content: `Create a blog post from this:
 
-SCRAPED CONTENT:
-${scrapedContent.substring(0, 3000)}
+${scrapedContent.substring(0, 2000)}
 
-ORIGINAL TITLE: ${originalTitle}
-CATEGORY: ${category}
+Title: ${originalTitle}
+Category: ${category}
 
-Create:
-1. An engaging title (if original is generic)
-2. A 2-3 sentence summary
-3. A well-structured blog post (400-600 words) with:
-   - Clear introduction
-   - Main points organized in paragraphs
-   - Engaging conclusion
-   - Professional tone but accessible
-
-Return ONLY valid JSON:
+Return ONLY JSON:
 {
-  "title": "Engaging title here",
-  "summary": "Brief summary here",
-  "content": "Full blog post with \\n\\n between paragraphs"
+  "title": "Engaging title",
+  "summary": "2 sentence summary",
+  "content": "400-500 word blog post with \\n\\n between paragraphs"
 }`
           }
         ],
-        temperature: 0.7,
-        max_tokens: 2000,
+        temperature: 0.6,
+        max_tokens: 1500,
       }),
     });
+
+    clearTimeout(timeoutId);
 
     if (!response.ok) {
       throw new Error(`DeepSeek API error: ${response.statusText}`);

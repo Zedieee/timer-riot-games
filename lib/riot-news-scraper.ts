@@ -159,11 +159,11 @@ export async function scrapeRiotArticle(url: string): Promise<{
       headers: {
         'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
       },
-      timeout: 10000,
-      maxRedirects: 3,
+      timeout: 5000, // Reducido a 5 segundos
+      maxRedirects: 2,
     });
 
-    console.log(`      ✓ HTTP ${response.status} - Content length: ${response.data?.length || 0} bytes`);
+    console.log(`      ✓ HTTP ${response.status}`);
 
     const $ = cheerio.load(response.data);
 

@@ -19,64 +19,40 @@ interface ProcessedArticle {
 }
 
 /**
- * Procesa artículos de Riot en segundo plano
+ * Procesa UN artículo individual de Riot
  */
-async function processRiotArticlesInBackground(articles: any[]) {
-  console.log(`🚀 Starting background processing of ${articles.length} Riot articles`);
-  let successCount = 0;
-  let failCount = 0;
-  
-  for (let i = 0; i < articles.length; i++) {
-    const article = articles[i];
-    try {
-      console.log(`🔄 [${i + 1}/${articles.length}] Processing: ${article.title.substring(0, 50)}...`);
-      console.log(`   URL: ${article.url}`);
-      
-      // Scrapear el contenido completo del artículo
-      console.log('   → Scraping full article...');
+async function processOneRiotArticle(article: any, index: number, total: number) {
+  try {
+    console.log(`🔄 [${index + 1}/${total}] ${article.title.substring(0, 50)}...`);
+    
+    // Timeout individual de 10 segundos por artículo
+    const timeoutPromise = new Promise((_, reject) => 
+      setTimeout(() => reject(new Error('Article timeout')), 10000)
+    );
+    
+    const processPromise = (async () => {
+      // Scrapear el contenido completo
       const fullArticle = await scrapeRiotArticle(article.url);
       
-      if (!fullArticle) {
-        console.log(`   ⚠️ Scraping returned null, skipping`);
-        failCount++;
-        continue;
+      if (!fullArticle || fullArticle.content.length < 200) {
+        throw new Error('Insufficient content');
       }
 
-      if (fullArticle.content.length < 200) {
-        console.log(`   ⚠️ Content too short (${fullArticle.content.length} chars), skipping`);
-        failCount++;
-        continue;
-      }
-
-      console.log(`   ✓ Scraped ${fullArticle.content.length} characters`);
-
-      // Determinar categoría basada en el contenido o tags
+      // Determinar categoría
       let category: 'riot' | 'esports' | 'streamers' | 'patches' = 'riot';
-      const lowerTitle = article.title.toLowerCase();
-      const lowerContent = fullArticle.content.toLowerCase();
+      const lower = (article.title + fullArticle.content).toLowerCase();
       
-      if (lowerTitle.includes('patch') || lowerTitle.includes('update') || lowerContent.includes('patch notes')) {
-        category = 'patches';
-      } else if (lowerTitle.includes('esports') || lowerTitle.includes('worlds') || lowerTitle.includes('lcs') || lowerTitle.includes('lec')) {
-        category = 'esports';
-      } else if (lowerTitle.includes('champion') || lowerTitle.includes('skin') || lowerTitle.includes('event')) {
-        category = 'riot';
-      }
+      if (lower.includes('patch')) category = 'patches';
+      else if (lower.includes('esports') || lower.includes('worlds')) category = 'esports';
 
-      console.log(`   → Category: ${category}`);
-
-      // Mejorar con IA usando DeepSeek
-      console.log('   → Enhancing with AI...');
+      // Mejorar con IA
       const enhanced = await enhanceArticleWithAI(
         fullArticle.content,
         fullArticle.title,
         category
       );
 
-      console.log(`   ✓ AI enhancement complete`);
-
-      // Insertar artículo en la base de datos
-      console.log('   → Saving to database...');
+      // Guardar
       await insertRiotArticle({
         title: enhanced.title,
         summary: enhanced.summary,
@@ -87,23 +63,43 @@ async function processRiotArticlesInBackground(articles: any[]) {
         image_url: fullArticle.image || article.image,
         scraped_content: fullArticle.content.substring(0, 2000),
       });
-      
-      successCount++;
-      console.log(`   ✅ SUCCESS! Saved: ${enhanced.title.substring(0, 60)}`);
-    } catch (error) {
-      failCount++;
-      console.error(`   ❌ ERROR processing article:`, error);
-      if (error instanceof Error) {
-        console.error(`   Error message: ${error.message}`);
-        console.error(`   Error stack: ${error.stack}`);
-      }
-    }
+
+      return true;
+    })();
+
+    await Promise.race([processPromise, timeoutPromise]);
+    console.log(`   ✅ [${index + 1}/${total}] Saved`);
+    return true;
+  } catch (error) {
+    console.error(`   ❌ [${index + 1}/${total}] Failed:`, error instanceof Error ? error.message : 'Unknown');
+    return false;
+  }
+}
+
+/**
+ * Procesa artículos de Riot en segundo plano (paralelo)
+ */
+async function processRiotArticlesInBackground(articles: any[]) {
+  console.log(`🚀 Processing ${articles.length} Riot articles in parallel`);
+  
+  // Procesar artículos en paralelo (máximo 3 a la vez para no saturar)
+  const results = [];
+  const batchSize = 3;
+  
+  for (let i = 0; i < articles.length; i += batchSize) {
+    const batch = articles.slice(i, Math.min(i + batchSize, articles.length));
+    const batchPromises = batch.map((article, idx) => 
+      processOneRiotArticle(article, i + idx, articles.length)
+    );
+    
+    const batchResults = await Promise.allSettled(batchPromises);
+    results.push(...batchResults);
   }
   
-  console.log(`🎉 Background processing completed!`);
-  console.log(`   ✅ Success: ${successCount}`);
-  console.log(`   ❌ Failed: ${failCount}`);
-  console.log(`   📊 Total: ${articles.length}`);
+  const successCount = results.filter(r => r.status === 'fulfilled' && r.value === true).length;
+  const failCount = articles.length - successCount;
+  
+  console.log(`🎉 Complete! ✅ ${successCount} | ❌ ${failCount}`);
 }
 
 /**
