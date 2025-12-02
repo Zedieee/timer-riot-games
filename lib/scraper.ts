@@ -120,9 +120,9 @@ export async function enhanceArticleWithAI(
   }
 
   try {
-    // Timeout de 15 segundos para la llamada a DeepSeek
+    // Timeout de 20 segundos para la llamada a DeepSeek
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 15000);
+    const timeoutId = setTimeout(() => controller.abort(), 20000);
 
     const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
@@ -136,27 +136,58 @@ export async function enhanceArticleWithAI(
         messages: [
           {
             role: 'system',
-            content: 'You are a professional esports journalist. Transform content into engaging blog posts. Be concise.'
+            content: `You are an experienced League of Legends blogger and content creator who writes engaging, informative articles for a gaming audience. 
+
+Your writing style:
+- Professional yet conversational and accessible
+- Enthusiastic about League of Legends and esports
+- Detail-oriented, providing context and analysis
+- Use gaming terminology naturally
+- Structure content with clear sections
+- Include relevant details from the source material
+- Write in a way that both casual players and hardcore fans can enjoy
+
+Your goal is to transform official announcements and news into compelling blog posts that inform and engage readers.`
           },
           {
             role: 'user',
-            content: `Create a blog post from this:
+            content: `I need you to write a high-quality blog post based on this League of Legends article I scraped from the official Riot Games website.
 
-${scrapedContent.substring(0, 2000)}
+ORIGINAL ARTICLE CONTENT:
+${scrapedContent.substring(0, 4000)}
 
-Title: ${originalTitle}
-Category: ${category}
+METADATA:
+- Original Title: ${originalTitle}
+- Category: ${category}
 
-Return ONLY JSON:
+INSTRUCTIONS:
+As a professional League of Legends blogger, create an engaging blog post that:
+1. Has a catchy, SEO-friendly title (different from original if it's too generic)
+2. Opens with a compelling 2-3 sentence summary that hooks readers
+3. Expands the content into 500-700 words with:
+   - An engaging introduction that sets context
+   - Main body with 3-4 well-developed paragraphs
+   - Include all important details, stats, dates, and information from the source
+   - Use subheadings or natural section breaks
+   - Explain WHY this matters to players
+   - Add context about how it affects gameplay or the community
+   - End with a strong conclusion or forward-looking statement
+4. Maintain an enthusiastic but professional tone
+5. Use natural gaming language and terminology
+6. Make it feel like a real blog post, not a press release
+
+Return ONLY valid JSON in this format:
 {
-  "title": "Engaging title",
-  "summary": "2 sentence summary",
-  "content": "400-500 word blog post with \\n\\n between paragraphs"
-}`
+  "title": "Your engaging blog title here",
+  "summary": "A compelling 2-3 sentence summary that makes readers want to read more",
+  "content": "Your full blog post here with \\n\\n between paragraphs. Include all relevant details from the source material. Make it informative and engaging."
+}
+
+Important: The content should be substantial and well-written, using ALL the information provided in the scraped content.`
           }
         ],
-        temperature: 0.6,
-        max_tokens: 1500,
+        temperature: 0.7,
+        max_tokens: 2500,
       }),
     });
 

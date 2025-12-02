@@ -116,19 +116,22 @@ export async function POST(request: Request) {
     // 3. Mejorar con IA (con fallback)
     let enhanced;
     try {
-      console.log(`   → Enhancing with AI...`);
+      console.log(`   → Enhancing with AI (${fullArticle.content.length} chars, ${fullArticle.content.split(' ').length} words)...`);
       enhanced = await enhanceArticleWithAI(
         fullArticle.content,
         fullArticle.title,
         category
       );
-      console.log(`   ✓ AI enhancement complete`);
+      console.log(`   ✓ AI enhancement complete - Generated ${enhanced.content.length} chars`);
+      console.log(`   ✓ Title: "${enhanced.title.substring(0, 60)}..."`);
     } catch (aiError) {
       console.error(`   ⚠️ AI failed, using scraped content:`, aiError instanceof Error ? aiError.message : 'Unknown');
+      // Fallback: formatear el contenido scrapeado de forma básica
+      const paragraphs = fullArticle.content.split('\n\n').filter(p => p.length > 50);
       enhanced = {
         title: fullArticle.title,
-        summary: fullArticle.content.substring(0, 200) + '...',
-        content: fullArticle.content,
+        summary: paragraphs[0]?.substring(0, 250) + '...' || fullArticle.content.substring(0, 250) + '...',
+        content: paragraphs.join('\n\n') || fullArticle.content,
       };
     }
 
@@ -142,7 +145,7 @@ export async function POST(request: Request) {
       source: 'Riot Games',
       source_url: url,
       image_url: fullArticle.image || image,
-      scraped_content: fullArticle.content.substring(0, 2000),
+      scraped_content: fullArticle.content.substring(0, 3000), // Guardar más contenido original
     });
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);
