@@ -13,6 +13,8 @@ interface GeneratedArticle {
   category: 'riot' | 'esports' | 'streamers' | 'patches';
   source: string;
   sourceUrl: string;
+  image_url?: string;
+  scraped_content?: string;
 }
 
 async function searchRealNews(query: string, category: string): Promise<GeneratedArticle[]> {
