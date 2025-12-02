@@ -17,6 +17,85 @@ interface GeneratedArticle {
   scraped_content?: string;
 }
 
+// Función auxiliar para procesar artículos en segundo plano
+async function processArticlesInBackground(articles: GeneratedArticle[]) {
+  console.log(`🚀 Starting background processing of ${articles.length} articles`);
+  
+  for (const article of articles) {
+    try {
+      console.log(`🔄 Processing: ${article.title.substring(0, 50)}...`);
+      
+      // Scrape el contenido real del artículo
+      const scraped = await scrapeArticle(article.sourceUrl);
+      
+      if (!scraped || scraped.content.length < 100) {
+        console.log(`⚠️ Skipping - insufficient content, using original`);
+        // Insertar artículo original sin scraping
+        await insertArticle(article, null, null);
+        continue;
+      }
+
+      // Mejorar con IA usando el contenido scrapeado
+      const enhanced = await enhanceArticleWithAI(
+        scraped.content,
+        article.title,
+        article.category
+      );
+
+      // Insertar artículo mejorado
+      await insertArticle(
+        article,
+        enhanced,
+        {
+          image: scraped.image,
+          scraped_content: scraped.content.substring(0, 2000),
+        }
+      );
+      
+      console.log(`✅ Article processed and saved`);
+    } catch (error) {
+      console.error(`❌ Error processing article:`, error);
+      // Insertar el artículo original en caso de error
+      try {
+        await insertArticle(article, null, null);
+      } catch (insertError) {
+        console.error('Failed to insert fallback article:', insertError);
+      }
+    }
+  }
+  
+  console.log(`🎉 Background processing completed`);
+}
+
+async function insertArticle(
+  article: GeneratedArticle,
+  enhanced: { title: string; summary: string; content: string } | null,
+  extras: { image?: string; scraped_content?: string } | null
+) {
+  const timestamp = Date.now();
+  const uniqueId = `${timestamp}-${Math.random().toString(36).substr(2, 9)}`;
+  
+  const articleData = {
+    id: uniqueId,
+    title: enhanced?.title || article.title,
+    summary: enhanced?.summary || article.summary,
+    content: enhanced?.content || article.content,
+    category: article.category,
+    source: article.source,
+    source_url: article.sourceUrl,
+    slug: generateSlug(enhanced?.title || article.title, uniqueId),
+    image_url: extras?.image || null,
+    scraped_content: extras?.scraped_content || null,
+    date: new Date().toISOString(),
+  };
+
+  const { error } = await supabase
+    .from('news')
+    .insert([articleData]);
+
+  if (error) throw error;
+}
+
 async function searchRealNews(query: string, category: string): Promise<GeneratedArticle[]> {
   const apiKey = process.env.PERPLEXITY_API_KEY;
   
@@ -117,46 +196,9 @@ If no recent news found, return an empty array [].`
     );
     
     const newsResults = await Promise.all(newsPromises);
-    let newArticles = newsResults.flat().filter(article => article && article.title);
+    const newArticles = newsResults.flat().filter(article => article && article.title);
 
-    console.log(`📰 Found ${newArticles.length} articles, starting scraping...`);
-
-    // Scraping y mejora con IA
-    const enhancedArticles = await Promise.all(
-      newArticles.map(async (article) => {
-        try {
-          // Scrape el contenido real del artículo
-          const scraped = await scrapeArticle(article.sourceUrl);
-          
-          if (!scraped || scraped.content.length < 100) {
-            console.log(`⚠️ Skipping ${article.title} - insufficient content`);
-            return null;
-          }
-
-          // Mejorar con IA usando el contenido scrapeado
-          const enhanced = await enhanceArticleWithAI(
-            scraped.content,
-            article.title,
-            article.category
-          );
-
-          return {
-            ...article,
-            title: enhanced.title,
-            summary: enhanced.summary,
-            content: enhanced.content,
-            image_url: scraped.image,
-            scraped_content: scraped.content.substring(0, 2000),
-          };
-        } catch (error) {
-          console.error(`Error processing ${article.title}:`, error);
-          return null;
-        }
-      })
-    );
-
-    newArticles = enhancedArticles.filter(a => a !== null) as typeof newArticles;
-    console.log(`✅ Successfully processed ${newArticles.length} articles`);
+    console.log(`📰 Found ${newArticles.length} articles`);
 
     if (newArticles.length === 0) {
       throw new Error('No articles generated');
@@ -173,39 +215,25 @@ If no recent news found, return an empty array [].`
 
     console.log('🗑️ Cleaned up old news');
 
-    // Insertar en Supabase con ID único basado en timestamp
-    const timestamp = Date.now();
-    const articlesToInsert = newArticles.map((article, index) => {
-      const uniqueId = `${timestamp}-${index}`;
-      return {
-        id: uniqueId,
-        title: article.title,
-        summary: article.summary,
-        content: article.content,
-        category: article.category,
-        source: article.source,
-        source_url: article.sourceUrl,
-        slug: generateSlug(article.title, uniqueId),
-        image_url: article.image_url || null,
-        scraped_content: article.scraped_content || null,
-        date: new Date().toISOString(),
-      };
-    });
-
-    const { data, error } = await supabase
-      .from('news')
-      .insert(articlesToInsert)
-      .select();
-
-    if (error) throw error;
-
-    console.log(`✅ Generated and inserted ${newArticles.length} new articles`);
-
-    return NextResponse.json({
+    // Responder inmediatamente y procesar en segundo plano
+    const response = NextResponse.json({
       success: true,
-      generated: newArticles.length,
-      articles: data?.map(a => ({ id: a.id, title: a.title, category: a.category })),
+      status: 'processing',
+      message: 'Articles are being processed in the background',
+      found: newArticles.length,
+      articles: newArticles.map(a => ({ 
+        title: a.title, 
+        category: a.category,
+        source: a.source 
+      })),
     });
+
+    // Iniciar procesamiento en segundo plano (no await)
+    processArticlesInBackground(newArticles).catch(error => {
+      console.error('Background processing error:', error);
+    });
+
+    return response;
   } catch (error) {
     console.error('Error generating news:', error);
     return NextResponse.json(
