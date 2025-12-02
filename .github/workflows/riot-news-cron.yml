@@ -1,0 +1,18 @@
+name: Scrape Riot News Daily
+
+on:
+  schedule:
+    # Runs at 10 AM CST (4 PM UTC) every day
+    - cron: '0 16 * * *'
+  workflow_dispatch: # Permite ejecutar manualmente desde GitHub Actions
+
+jobs:
+  scrape-riot-news:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Scrape Riot News
+        run: |
+          curl -X POST https://timer-riot-games.vercel.app/api/news/scrape-riot \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -H "Content-Type: application/json"
