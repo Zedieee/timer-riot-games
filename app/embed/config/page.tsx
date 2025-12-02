@@ -25,19 +25,19 @@ export default function EmbedConfigPage() {
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] text-[#F0E6D2]">
       <Navigation />
 
-      <div className="max-w-5xl mx-auto px-6 sm:px-8 py-16">
+      <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* Título */}
-        <div className="text-center mb-12">
-          <h1 className="text-3xl font-bold text-[#F0E6D2] tracking-tight mb-3">Embed Timer Configuration</h1>
-          <p className="text-[#A09B8C] text-sm">Customize and integrate the countdown timer into your stream or website</p>
+        <div className="text-center mb-8 sm:mb-12">
+          <h1 className="text-2xl sm:text-3xl font-bold text-[#F0E6D2] tracking-tight mb-3">Embed Timer Configuration</h1>
+          <p className="text-[#A09B8C] text-sm px-4">Customize and integrate the countdown timer into your stream or website</p>
         </div>
 
-        <div className="grid lg:grid-cols-2 gap-8">
+        <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
           {/* Left Column - Configuration */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Configuration Card */}
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-6">
-              <h2 className="text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Settings</h2>
+            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-4 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Settings</h2>
               
               <div className="space-y-4">
                 {/* Width */}
@@ -49,7 +49,7 @@ export default function EmbedConfigPage() {
                     type="number"
                     value={width}
                     onChange={(e) => setWidth(Number(e.target.value))}
-                    className="w-full px-4 py-2.5 bg-black border border-[rgba(200,170,110,0.12)] rounded-lg focus:ring-2 focus:ring-[#C8AA6E] focus:border-transparent outline-none text-[#F0E6D2] text-sm"
+                    className="w-full px-3 sm:px-4 py-2.5 bg-black border border-[rgba(200,170,110,0.12)] rounded-lg focus:ring-2 focus:ring-[#C8AA6E] focus:border-transparent outline-none text-[#F0E6D2] text-sm"
                     min="300"
                     max="1200"
                   />
@@ -65,7 +65,7 @@ export default function EmbedConfigPage() {
                     type="number"
                     value={height}
                     onChange={(e) => setHeight(Number(e.target.value))}
-                    className="w-full px-4 py-2.5 bg-black border border-[rgba(200,170,110,0.12)] rounded-lg focus:ring-2 focus:ring-[#C8AA6E] focus:border-transparent outline-none text-[#F0E6D2] text-sm"
+                    className="w-full px-3 sm:px-4 py-2.5 bg-black border border-[rgba(200,170,110,0.12)] rounded-lg focus:ring-2 focus:ring-[#C8AA6E] focus:border-transparent outline-none text-[#F0E6D2] text-sm"
                     min="200"
                     max="800"
                   />
@@ -95,57 +95,57 @@ export default function EmbedConfigPage() {
             </div>
 
             {/* Instructions Card */}
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-6">
-              <h3 className="text-lg font-bold text-[#F0E6D2] mb-4 tracking-tight">Quick Setup for OBS</h3>
-              <ul className="space-y-3">
-                <li className="flex gap-3">
-                  <span className="text-[#C8AA6E] font-bold text-sm flex-shrink-0">1.</span>
-                  <span className="text-[#A09B8C] text-sm">Add a <strong className="text-[#F0E6D2]">Browser Source</strong> to your scene</span>
+            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-4 sm:p-6">
+              <h3 className="text-base sm:text-lg font-bold text-[#F0E6D2] mb-4 tracking-tight">Quick Setup for OBS</h3>
+              <ul className="space-y-2.5">
+                <li className="flex gap-2 sm:gap-3">
+                  <span className="text-[#C8AA6E] font-bold text-xs sm:text-sm flex-shrink-0">1.</span>
+                  <span className="text-[#A09B8C] text-xs sm:text-sm break-words">Add a <strong className="text-[#F0E6D2]">Browser Source</strong> to your scene</span>
                 </li>
-                <li className="flex gap-3">
-                  <span className="text-[#C8AA6E] font-bold text-sm flex-shrink-0">2.</span>
-                  <span className="text-[#A09B8C] text-sm">Copy the URL from the embed code below</span>
+                <li className="flex gap-2 sm:gap-3">
+                  <span className="text-[#C8AA6E] font-bold text-xs sm:text-sm flex-shrink-0">2.</span>
+                  <span className="text-[#A09B8C] text-xs sm:text-sm break-words">Copy the URL from the embed code below</span>
                 </li>
-                <li className="flex gap-3">
-                  <span className="text-[#C8AA6E] font-bold text-sm flex-shrink-0">3.</span>
-                  <span className="text-[#A09B8C] text-sm">Set width and height to match your configuration</span>
+                <li className="flex gap-2 sm:gap-3">
+                  <span className="text-[#C8AA6E] font-bold text-xs sm:text-sm flex-shrink-0">3.</span>
+                  <span className="text-[#A09B8C] text-xs sm:text-sm break-words">Set width and height to match your configuration</span>
                 </li>
-                <li className="flex gap-3">
-                  <span className="text-[#C8AA6E] font-bold text-sm flex-shrink-0">4.</span>
-                  <span className="text-[#A09B8C] text-sm">Enable <strong className="text-[#F0E6D2]">&quot;Shutdown source when not visible&quot;</strong></span>
+                <li className="flex gap-2 sm:gap-3">
+                  <span className="text-[#C8AA6E] font-bold text-xs sm:text-sm flex-shrink-0">4.</span>
+                  <span className="text-[#A09B8C] text-xs sm:text-sm break-words">Enable <strong className="text-[#F0E6D2]">&quot;Shutdown source when not visible&quot;</strong></span>
                 </li>
               </ul>
             </div>
           </div>
 
           {/* Right Column - Preview & Code */}
-          <div className="space-y-6">
+          <div className="space-y-4 sm:space-y-6">
             {/* Preview Card */}
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-6">
-              <h2 className="text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Live Preview</h2>
-              <div className="flex items-center justify-center min-h-[200px]">
-                <div className="rounded-lg overflow-hidden shadow-xl" style={{
+            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-4 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Live Preview</h2>
+              <div className="flex items-center justify-center min-h-[150px] sm:min-h-[200px] overflow-hidden">
+                <div className="rounded-lg overflow-hidden shadow-xl w-full max-w-[350px] sm:max-w-none" style={{
                   background: transparent ? '#111318' : 'linear-gradient(to bottom, #000000, #0A0E12)'
                 }}>
                   <iframe
                     key={refreshKey}
                     src={previewUrl}
-                    width="400"
+                    width="100%"
                     height="100"
-                    className="border-0 block"
+                    className="border-0 block max-w-full"
                     title="Timer Preview"
                   />
                 </div>
               </div>
-              <p className="text-xs text-[#5B5A56] text-center mt-4">Preview updates automatically</p>
+              <p className="text-xs text-[#5B5A56] text-center mt-3 sm:mt-4">Preview updates automatically</p>
             </div>
 
             {/* Embed Code Card */}
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-6">
-              <h2 className="text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Embed Code</h2>
+            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-4 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Embed Code</h2>
               
-              <div className="bg-black rounded-lg border border-[rgba(200,170,110,0.12)] p-4 mb-4">
-                <pre className="whitespace-pre-wrap break-words text-xs text-[#0BC6E3] font-mono">
+              <div className="bg-black rounded-lg border border-[rgba(200,170,110,0.12)] p-3 sm:p-4 mb-4 overflow-x-auto">
+                <pre className="whitespace-pre-wrap break-all text-xs text-[#0BC6E3] font-mono">
                   <code>{embedCode}</code>
                 </pre>
               </div>
