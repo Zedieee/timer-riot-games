@@ -26,9 +26,9 @@ async function processOneRiotArticle(article: { title: string; url: string; imag
   try {
     console.log(`🔄 [${index + 1}/${total}] Processing...`);
     
-    // Timeout individual de 20 segundos por artículo
+    // Timeout individual de 40 segundos por artículo (suficiente para scrape + AI + DB)
     const timeoutPromise = new Promise((_, reject) => 
-      setTimeout(() => reject(new Error('Timeout')), 20000)
+      setTimeout(() => reject(new Error('Timeout')), 40000)
     );
     
     const processPromise = (async () => {
@@ -46,14 +46,28 @@ async function processOneRiotArticle(article: { title: string; url: string; imag
       if (lower.includes('patch')) category = 'patches';
       else if (lower.includes('esports') || lower.includes('worlds')) category = 'esports';
 
-      // Mejorar con IA
-      const enhanced = await enhanceArticleWithAI(
-        fullArticle.content,
-        fullArticle.title,
-        category
-      );
+      // Mejorar con IA - con retry si falla
+      let enhanced;
+      try {
+        console.log(`   → Calling AI enhancement...`);
+        enhanced = await enhanceArticleWithAI(
+          fullArticle.content,
+          fullArticle.title,
+          category
+        );
+        console.log(`   ✓ AI enhancement successful`);
+      } catch (aiError) {
+        console.error(`   ⚠️ AI enhancement failed, using basic content:`, aiError);
+        // Fallback: usar contenido básico sin IA
+        enhanced = {
+          title: fullArticle.title,
+          summary: fullArticle.content.substring(0, 200) + '...',
+          content: fullArticle.content,
+        };
+      }
 
       // Guardar
+      console.log(`   → Saving to database...`);
       await insertRiotArticle({
         title: enhanced.title,
         summary: enhanced.summary,
@@ -157,7 +171,7 @@ export async function POST(request: Request) {
     // Obtener parámetros de la URL para paginación
     const url = new URL(request.url);
     const offset = parseInt(url.searchParams.get('offset') || '0');
-    const limit = parseInt(url.searchParams.get('limit') || '2');
+    const limit = parseInt(url.searchParams.get('limit') || '1'); // Cambiar a 1 artículo por batch
 
     console.log(`🔥 Riot news scraping triggered - Offset: ${offset}, Limit: ${limit}`);
 

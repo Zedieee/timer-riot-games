@@ -120,9 +120,9 @@ export async function enhanceArticleWithAI(
   }
 
   try {
-    // Timeout de 8 segundos para la llamada a DeepSeek
+    // Timeout de 15 segundos para la llamada a DeepSeek
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 8000);
+    const timeoutId = setTimeout(() => controller.abort(), 15000);
 
     const response = await fetch('https://api.deepseek.com/v1/chat/completions', {
       method: 'POST',
