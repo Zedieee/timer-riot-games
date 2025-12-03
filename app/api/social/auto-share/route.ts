@@ -46,34 +46,55 @@ async function postToTwitter(tweet: string): Promise<boolean> {
   
   if (!apiKey || !apiSecret || !accessToken || !accessSecret) {
     console.log('⚠️ Twitter credentials not configured, skipping auto-share');
+    console.log(`   API Key: ${apiKey ? 'SET' : 'MISSING'}`);
+    console.log(`   API Secret: ${apiSecret ? 'SET' : 'MISSING'}`);
+    console.log(`   Access Token: ${accessToken ? 'SET' : 'MISSING'}`);
+    console.log(`   Access Secret: ${accessSecret ? 'SET' : 'MISSING'}`);
     return false;
   }
 
   try {
-    // Nota: Implementación simplificada
-    // Para producción, usar librería como 'twitter-api-v2'
-    console.log('🐦 Tweet que se publicaría:');
-    console.log(tweet);
-    console.log('📊 Longitud:', tweet.length, 'caracteres');
+    console.log('🐦 Posting to Twitter/X...');
+    console.log(`📝 Tweet preview: ${tweet.substring(0, 100)}...`);
+    console.log(`📊 Length: ${tweet.length} characters`);
     
-    // TODO: Implementar OAuth 1.0a y API call real
-    // Por ahora solo logging para que veas el formato
+    // Importar dinámicamente para evitar problemas en edge runtime
+    const { TwitterApi } = await import('twitter-api-v2');
     
-    /*
-    const Twitter = require('twitter-api-v2').default;
-    const client = new Twitter({
+    // Crear cliente con OAuth 1.0a
+    const client = new TwitterApi({
       appKey: apiKey,
       appSecret: apiSecret,
       accessToken: accessToken,
       accessSecret: accessSecret,
     });
     
-    await client.v2.tweet(tweet);
-    */
+    // Postear tweet
+    const result = await client.v2.tweet(tweet);
+    
+    console.log(`✅ Tweet posted successfully! ID: ${result.data.id}`);
+    console.log(`🔗 URL: https://twitter.com/user/status/${result.data.id}`);
     
     return true;
   } catch (error) {
     console.error('❌ Error posting to Twitter:', error);
+    
+    // Mostrar detalles del error
+    if (error instanceof Error) {
+      console.error('   Error message:', error.message);
+    }
+    
+    // Errores comunes de Twitter API
+    if (typeof error === 'object' && error !== null) {
+      const twitterError = error as any;
+      if (twitterError.code) {
+        console.error('   Twitter error code:', twitterError.code);
+      }
+      if (twitterError.data) {
+        console.error('   Twitter error data:', JSON.stringify(twitterError.data, null, 2));
+      }
+    }
+    
     return false;
   }
 }

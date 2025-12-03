@@ -27,11 +27,15 @@ export async function GET(request: Request) {
     const articles = await scrapeRiotNewsPage();
 
     if (articles.length === 0) {
+      const today = new Date().toISOString().split('T')[0];
+      console.log(`ℹ️ No articles published today (${today})`);
+      
       return NextResponse.json({
-        success: false,
-        message: 'No articles found',
+        success: true,
+        message: `No articles published today (${today})`,
         articles: [],
         count: 0,
+        date: today,
       });
     }
 

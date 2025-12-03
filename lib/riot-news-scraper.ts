@@ -11,6 +11,59 @@ export interface RiotNewsArticle {
 }
 
 /**
+ * Verifica si una fecha es del día actual
+ */
+function isToday(dateString: string): boolean {
+  if (!dateString) return false;
+  
+  try {
+    const articleDate = new Date(dateString);
+    const today = new Date();
+    
+    return (
+      articleDate.getFullYear() === today.getFullYear() &&
+      articleDate.getMonth() === today.getMonth() &&
+      articleDate.getDate() === today.getDate()
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
+ * Intenta extraer fecha de diferentes formatos
+ */
+function parseArticleDate($article: cheerio.Cheerio): string | undefined {
+  // Riot Games usa <time datetime> en [data-testid="card-date"]
+  const cardDatetime = $article.find('[data-testid="card-date"] time').attr('datetime');
+  if (cardDatetime) return cardDatetime;
+  
+  // Formato ISO en <time datetime> (genérico)
+  const datetime = $article.find('time').attr('datetime');
+  if (datetime) return datetime;
+  
+  // Meta tags
+  const metaDate = $article.find('meta[property="article:published_time"]').attr('content');
+  if (metaDate) return metaDate;
+  
+  // Texto de fecha (intentar parsear)
+  const dateText = $article.find('.date, [class*="date"], .published, [class*="publish"], [data-testid*="date"]').first().text().trim();
+  if (dateText) {
+    // Buscar patrones comunes: "Dec 3, 2025", "3/12/2025", "2025-12-03"
+    try {
+      const date = new Date(dateText);
+      if (!isNaN(date.getTime())) {
+        return date.toISOString();
+      }
+    } catch {
+      // Ignorar si no se puede parsear
+    }
+  }
+  
+  return undefined;
+}
+
+/**
  * Scrapea la página oficial de noticias de League of Legends
  * https://www.leagueoflegends.com/en-us/news/
  */
@@ -34,25 +87,23 @@ export async function scrapeRiotNewsPage(): Promise<RiotNewsArticle[]> {
     // Riot Games usa diferentes estructuras dependiendo de cómo cargue el contenido
     // Vamos a intentar múltiples selectores para capturar los artículos
     
-    // Selector 1: Artículos principales
-    $('article').each((_, element) => {
-      const $article = $(element);
+    // Selector 1: Links con data-testid="articlefeaturedcard-component" (estructura principal de Riot)
+    $('a[data-testid="articlefeaturedcard-component"]').each((_, element) => {
+      const $link = $(element);
       
-      const title = $article.find('h2, h3, h4, .article-title, [class*="title"]').first().text().trim() ||
-                    $article.find('a').first().attr('title') || '';
+      const url = $link.attr('href') || '';
+      const ariaLabel = $link.attr('aria-label') || '';
       
-      const url = $article.find('a').first().attr('href') || '';
+      const title = $link.find('[data-testid="card-title"]').first().text().trim() || ariaLabel;
       
-      const description = $article.find('p, .description, [class*="description"], [class*="excerpt"]').first().text().trim() || '';
+      const description = $link.find('[data-testid="card-description"]').first().text().trim() || '';
       
-      const image = $article.find('img').first().attr('src') || 
-                    $article.find('img').first().attr('data-src') ||
-                    $article.find('[style*="background-image"]').first().css('background-image')?.match(/url\(['"]?([^'"]+)['"]?\)/)?.[1] || '';
+      const image = $link.find('[data-testid="card-image"] img').first().attr('src') || 
+                    $link.find('img').first().attr('src') || '';
       
-      const category = $article.find('.category, [class*="category"], [class*="tag"]').first().text().trim() || '';
+      const category = $link.find('[data-testid="card-category"]').first().text().trim() || '';
       
-      const date = $article.find('time').attr('datetime') ||
-                   $article.find('.date, [class*="date"]').first().text().trim() || '';
+      const date = parseArticleDate($link);
 
       if (title && url) {
         articles.push({
@@ -66,25 +117,25 @@ export async function scrapeRiotNewsPage(): Promise<RiotNewsArticle[]> {
       }
     });
 
-    // Selector 2: Cards o grid items
+    // Selector 2: Artículos genéricos (fallback)
     if (articles.length === 0) {
-      $('.card, .news-card, [class*="card"], [class*="item"]').each((_, element) => {
-        const $card = $(element);
+      $('article').each((_, element) => {
+        const $article = $(element);
         
-        const title = $card.find('h2, h3, h4, .title, [class*="title"]').first().text().trim() ||
-                      $card.find('a').first().attr('title') || '';
+        const title = $article.find('h2, h3, h4, .article-title, [class*="title"]').first().text().trim() ||
+                      $article.find('a').first().attr('title') || '';
         
-        const url = $card.find('a').first().attr('href') || '';
+        const url = $article.find('a').first().attr('href') || '';
         
-        const description = $card.find('p, .description, [class*="description"]').first().text().trim() || '';
+        const description = $article.find('p, .description, [class*="description"], [class*="excerpt"]').first().text().trim() || '';
         
-        const image = $card.find('img').first().attr('src') || 
-                      $card.find('img').first().attr('data-src') || '';
+        const image = $article.find('img').first().attr('src') || 
+                      $article.find('img').first().attr('data-src') ||
+                      $article.find('[style*="background-image"]').first().css('background-image')?.match(/url\(['"]?([^'"]+)['"]?\)/)?.[1] || '';
         
-        const category = $card.find('.category, [class*="category"]').first().text().trim() || '';
+        const category = $article.find('.category, [class*="category"], [class*="tag"]').first().text().trim() || '';
         
-        const date = $card.find('time').attr('datetime') ||
-                     $card.find('.date, [class*="date"]').first().text().trim() || '';
+        const date = parseArticleDate($article);
 
         if (title && url) {
           articles.push({
@@ -99,7 +150,47 @@ export async function scrapeRiotNewsPage(): Promise<RiotNewsArticle[]> {
       });
     }
 
-    // Selector 3: Links con imágenes (fallback)
+    // Selector 3: Cards o grid items (fallback adicional)
+    if (articles.length === 0) {
+      $('[data-testid="card"], .card, .news-card, [class*="card"], [class*="item"]').each((_, element) => {
+        const $card = $(element);
+        
+        // Buscar el link padre si existe
+        const $link = $card.closest('a').length > 0 ? $card.closest('a') : $card.find('a').first();
+        
+        const title = $card.find('[data-testid="card-title"]').first().text().trim() ||
+                      $card.find('h2, h3, h4, .title, [class*="title"]').first().text().trim() ||
+                      $link.attr('aria-label') ||
+                      $link.attr('title') || '';
+        
+        const url = $link.attr('href') || '';
+        
+        const description = $card.find('[data-testid="card-description"]').first().text().trim() ||
+                           $card.find('p, .description, [class*="description"]').first().text().trim() || '';
+        
+        const image = $card.find('[data-testid="card-image"] img').first().attr('src') ||
+                      $card.find('img').first().attr('src') || 
+                      $card.find('img').first().attr('data-src') || '';
+        
+        const category = $card.find('[data-testid="card-category"]').first().text().trim() ||
+                        $card.find('.category, [class*="category"]').first().text().trim() || '';
+        
+        const date = parseArticleDate($card);
+
+        if (title && url) {
+          articles.push({
+            title,
+            url: url.startsWith('http') ? url : `https://www.leagueoflegends.com${url}`,
+            description,
+            image: image.startsWith('http') ? image : image ? `https://www.leagueoflegends.com${image}` : undefined,
+            category,
+            date,
+          });
+        }
+      });
+    }
+
+    // Selector 4: Links con imágenes (último fallback)
     if (articles.length === 0) {
       $('a[href*="/news/"]').each((_, element) => {
         const $link = $(element);
@@ -133,9 +224,28 @@ export async function scrapeRiotNewsPage(): Promise<RiotNewsArticle[]> {
       return acc;
     }, [] as RiotNewsArticle[]);
 
-    console.log(`✅ Found ${uniqueArticles.length} articles from Riot News`);
+    console.log(`📰 Found ${uniqueArticles.length} total articles`);
     
-    return uniqueArticles.slice(0, 10); // Limitar a 10 artículos más recientes
+    // Filtrar solo noticias del día actual
+    const todayArticles = uniqueArticles.filter(article => {
+      if (!article.date) {
+        console.log(`   ⚠️ Skipping "${article.title.substring(0, 50)}..." (no date found)`);
+        return false;
+      }
+      
+      const today = isToday(article.date);
+      if (!today) {
+        console.log(`   ⏭️ Skipping "${article.title.substring(0, 50)}..." (date: ${article.date.substring(0, 10)})`);
+      } else {
+        console.log(`   ✅ Today's article: "${article.title.substring(0, 50)}..."`);
+      }
+      
+      return today;
+    });
+    
+    console.log(`✅ Filtered to ${todayArticles.length} articles from TODAY (${new Date().toISOString().split('T')[0]})`);
+    
+    return todayArticles;
   } catch (error) {
     console.error('❌ Error scraping Riot news page:', error);
     return [];
