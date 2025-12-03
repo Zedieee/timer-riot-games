@@ -33,7 +33,8 @@ function isToday(dateString: string): boolean {
 /**
  * Intenta extraer fecha de diferentes formatos
  */
-function parseArticleDate($article: cheerio.Cheerio): string | undefined {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function parseArticleDate($article: any): string | undefined {
   // Riot Games usa <time datetime> en [data-testid="card-date"]
   const cardDatetime = $article.find('[data-testid="card-date"] time').attr('datetime');
   if (cardDatetime) return cardDatetime;
