@@ -15,24 +15,65 @@ function generateTweet(article: ShareRequest): string {
   const baseUrl = 'https://timer-riot-games.vercel.app';
   const url = `${baseUrl}/news/${article.slug}`;
   
-  // Hashtags por categoría
-  const categoryHashtags: Record<string, string[]> = {
-    riot: ['#LeagueOfLegends', '#RiotGames', '#LoL'],
-    esports: ['#Esports', '#LoLEsports', '#LeagueOfLegends'],
-    streamers: ['#Twitch', '#LeagueOfLegends', '#Gaming'],
-    patches: ['#PatchNotes', '#LeagueOfLegends', '#LoL'],
+  // Emojis por categoría
+  const categoryEmojis: Record<string, string> = {
+    riot: '🎮',
+    esports: '🏆',
+    streamers: '📺',
+    patches: '⚡',
   };
   
-  const hashtags = categoryHashtags[article.category] || ['#LeagueOfLegends', '#LoL'];
+  // Hashtags por categoría
+  const categoryHashtags: Record<string, string[]> = {
+    riot: ['#LeagueOfLegends', '#RiotGames'],
+    esports: ['#LoLEsports', '#Esports'],
+    streamers: ['#LeagueOfLegends', '#Gaming'],
+    patches: ['#PatchNotes', '#LoL'],
+  };
   
-  // Limitar título a ~200 chars para dejar espacio a URL y hashtags
-  const maxTitleLength = 200;
-  const shortTitle = article.title.length > maxTitleLength 
-    ? article.title.substring(0, maxTitleLength) + '...' 
-    : article.title;
+  const emoji = categoryEmojis[article.category] || '📰';
+  const hashtags = categoryHashtags[article.category] || ['#LeagueOfLegends'];
   
-  // Construir tweet
-  const tweet = `${shortTitle}\n\n${hashtags.join(' ')}\n\n${url}`;
+  // Calcular espacio disponible: 280 (max) - URL (23 chars en Twitter) - hashtags - emojis - saltos de línea
+  const urlLength = 23; // Twitter acorta todas las URLs a 23 caracteres
+  const hashtagsText = hashtags.join(' ');
+  const overhead = urlLength + hashtagsText.length + 10; // +10 para saltos de línea y espacios
+  
+  const availableForContent = 280 - overhead;
+  
+  // Preparar título
+  let title = article.title;
+  if (title.length > 100) {
+    title = title.substring(0, 100) + '...';
+  }
+  
+  // Preparar preview del contenido (summary)
+  let preview = '';
+  if (article.summary) {
+    const maxPreviewLength = availableForContent - title.length - 5; // -5 para "\n\n"
+    preview = article.summary.length > maxPreviewLength
+      ? article.summary.substring(0, maxPreviewLength) + '...'
+      : article.summary;
+  }
+  
+  // Construir tweet con formato atractivo
+  let tweet = `${emoji} ${title}`;
+  
+  if (preview) {
+    tweet += `\n\n${preview}`;
+  }
+  
+  tweet += `\n\n${hashtagsText}\n${url}`;
+  
+  // Verificar que no exceda 280 caracteres
+  if (tweet.length > 280) {
+    // Recortar el preview si es necesario
+    const excessLength = tweet.length - 280;
+    if (preview) {
+      preview = preview.substring(0, preview.length - excessLength - 3) + '...';
+      tweet = `${emoji} ${title}\n\n${preview}\n\n${hashtagsText}\n${url}`;
+    }
+  }
   
   return tweet;
 }
