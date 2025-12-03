@@ -101,19 +101,29 @@ export async function POST(request: Request) {
 
     console.log(`   ✓ Scraped ${fullArticle.content.length} characters`);
 
-    // 2. Determinar categoría
-    let category: 'riot' | 'esports' | 'streamers' | 'patches' = suggestedCategory || 'riot';
+    // 2. Determinar categoría (validar que sea una de las permitidas)
+    const validCategories = ['riot', 'esports', 'streamers', 'patches'] as const;
+    type ValidCategory = typeof validCategories[number];
+    
+    let category: ValidCategory = 'riot'; // Default
+    
+    // Si viene una categoría sugerida, validar que sea válida
+    if (suggestedCategory && validCategories.includes(suggestedCategory as ValidCategory)) {
+      category = suggestedCategory as ValidCategory;
+    }
+    
+    // Detectar categoría automáticamente basado en contenido
     const lower = (title + fullArticle.content).toLowerCase();
     
-    if (lower.includes('patch') || lower.includes('update')) {
+    if (lower.includes('patch') || lower.includes('update') || lower.includes('balance')) {
       category = 'patches';
-    } else if (lower.includes('esports') || lower.includes('worlds') || lower.includes('lcs') || lower.includes('lec')) {
+    } else if (lower.includes('esports') || lower.includes('worlds') || lower.includes('lcs') || lower.includes('lec') || lower.includes('tournament')) {
       category = 'esports';
-    } else if (lower.includes('streamer') || lower.includes('content creator')) {
+    } else if (lower.includes('streamer') || lower.includes('content creator') || lower.includes('twitch')) {
       category = 'streamers';
     }
 
-    console.log(`   → Category: ${category}`);
+    console.log(`   → Category: ${category}${suggestedCategory && suggestedCategory !== category ? ` (suggested was: ${suggestedCategory})` : ''}`);
 
     // 3. Mejorar con IA (con fallback)
     let enhanced;

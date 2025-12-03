@@ -11,6 +11,32 @@ export interface RiotNewsArticle {
 }
 
 /**
+ * Normaliza categorías de Riot a las permitidas en la DB
+ */
+function normalizeCategory(rawCategory: string | undefined): 'riot' | 'esports' | 'streamers' | 'patches' | undefined {
+  if (!rawCategory) return undefined;
+  
+  const lower = rawCategory.toLowerCase();
+  
+  // Mapeo de categorías de Riot a nuestras categorías
+  if (lower.includes('game update') || lower.includes('announcement') || lower.includes('dev')) {
+    return 'riot';
+  }
+  if (lower.includes('esport') || lower.includes('competitive')) {
+    return 'esports';
+  }
+  if (lower.includes('patch') || lower.includes('balance')) {
+    return 'patches';
+  }
+  if (lower.includes('community') || lower.includes('creator')) {
+    return 'streamers';
+  }
+  
+  // Por defecto, artículos de Riot
+  return 'riot';
+}
+
+/**
  * Verifica si una fecha es del día actual
  */
 function isToday(dateString: string): boolean {
@@ -112,7 +138,7 @@ export async function scrapeRiotNewsPage(): Promise<RiotNewsArticle[]> {
           url: url.startsWith('http') ? url : `https://www.leagueoflegends.com${url}`,
           description,
           image: image.startsWith('http') ? image : image ? `https://www.leagueoflegends.com${image}` : undefined,
-          category,
+          category: normalizeCategory(category),
           date,
         });
       }
@@ -144,7 +170,7 @@ export async function scrapeRiotNewsPage(): Promise<RiotNewsArticle[]> {
             url: url.startsWith('http') ? url : `https://www.leagueoflegends.com${url}`,
             description,
             image: image.startsWith('http') ? image : image ? `https://www.leagueoflegends.com${image}` : undefined,
-            category,
+            category: normalizeCategory(category),
             date,
           });
         }
@@ -184,7 +210,7 @@ export async function scrapeRiotNewsPage(): Promise<RiotNewsArticle[]> {
             url: url.startsWith('http') ? url : `https://www.leagueoflegends.com${url}`,
             description,
             image: image.startsWith('http') ? image : image ? `https://www.leagueoflegends.com${image}` : undefined,
-            category,
+            category: normalizeCategory(category),
             date,
           });
         }
