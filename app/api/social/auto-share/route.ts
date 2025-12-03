@@ -42,7 +42,7 @@ async function postToTwitter(tweet: string): Promise<boolean> {
   const apiKey = process.env.TWITTER_API_KEY;
   const apiSecret = process.env.TWITTER_API_SECRET;
   const accessToken = process.env.TWITTER_ACCESS_TOKEN;
-  const accessSecret = process.env.TWITTER_ACCESS_SECRET;
+  const accessSecret = process.env.TWITTER_ACCESS_TOKEN_SECRET;
   
   if (!apiKey || !apiSecret || !accessToken || !accessSecret) {
     console.log('⚠️ Twitter credentials not configured, skipping auto-share');
