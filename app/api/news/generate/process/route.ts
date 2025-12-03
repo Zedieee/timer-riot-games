@@ -124,6 +124,23 @@ export async function POST(request: Request) {
 
     console.log(`✅ Article saved successfully!`);
 
+    // Auto-share a Twitter (sin esperar, no bloquear respuesta)
+    fetch('https://timer-riot-games.vercel.app/api/social/auto-share', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.CRON_SECRET}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title: finalArticle.title,
+        slug: articleData.slug,
+        category: article.category,
+        summary: finalArticle.summary,
+      }),
+    }).catch(error => {
+      console.error('⚠️ Auto-share failed (non-blocking):', error);
+    });
+
     return NextResponse.json({
       success: true,
       article: {

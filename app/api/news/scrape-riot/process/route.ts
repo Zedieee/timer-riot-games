@@ -49,7 +49,9 @@ async function insertRiotArticle(article: ProcessedArticle) {
   }
 
   console.log(`   ✓ Saved to database`);
-  return data;
+  
+  // Devolver datos con slug para auto-share
+  return { data, slug: articleData.slug };
 }
 
 /**
@@ -137,7 +139,7 @@ export async function POST(request: Request) {
 
     // 4. Guardar en base de datos
     console.log(`   → Saving to database...`);
-    await insertRiotArticle({
+    const { slug } = await insertRiotArticle({
       title: enhanced.title,
       summary: enhanced.summary,
       content: enhanced.content,
@@ -150,6 +152,23 @@ export async function POST(request: Request) {
 
     const duration = ((Date.now() - startTime) / 1000).toFixed(1);
     console.log(`   ✅ SUCCESS in ${duration}s`);
+
+    // Auto-share a Twitter (sin esperar, no bloquear respuesta)
+    fetch('https://timer-riot-games.vercel.app/api/social/auto-share', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${process.env.CRON_SECRET}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        title: enhanced.title,
+        slug: slug,
+        category: category,
+        summary: enhanced.summary,
+      }),
+    }).catch(error => {
+      console.error('⚠️ Auto-share failed (non-blocking):', error);
+    });
 
     return NextResponse.json({
       success: true,

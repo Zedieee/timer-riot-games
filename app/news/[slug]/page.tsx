@@ -62,13 +62,31 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     };
   }
 
+  // Imagen OG dinámica generada
+  const ogImageUrl = `https://timer-riot-games.vercel.app/api/og?title=${encodeURIComponent(article.title)}&category=${article.category}`;
+
   return {
     title: `${article.title} - LoL News`,
     description: article.summary,
     openGraph: {
       title: article.title,
       description: article.summary,
-      images: article.image_url ? [article.image_url] : [],
+      type: 'article',
+      publishedTime: article.date,
+      images: [
+        {
+          url: ogImageUrl,
+          width: 1200,
+          height: 630,
+          alt: article.title,
+        },
+      ],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: article.title,
+      description: article.summary,
+      images: [ogImageUrl],
     },
   };
 }
