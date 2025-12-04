@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { scrapeRiotArticle } from '@/lib/riot-news-scraper';
 import { enhanceArticleWithAI } from '@/lib/scraper';
 import { generateSlug } from '@/lib/utils';
+import { uploadImageToCloudinary, generateImagePublicId, isCloudinaryConfigured } from '@/lib/cloudinary';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -147,7 +148,26 @@ export async function POST(request: Request) {
       };
     }
 
-    // 4. Guardar en base de datos
+    // 4. Subir imagen a Cloudinary (si está configurado)
+    let finalImageUrl = fullArticle.image || image;
+    
+    if (finalImageUrl && isCloudinaryConfigured()) {
+      console.log(`   📸 Processing image...`);
+      const tempSlug = generateSlug(enhanced.title, `temp-${Date.now()}`);
+      const publicId = generateImagePublicId(tempSlug);
+      
+      const cloudinaryUrl = await uploadImageToCloudinary(
+        finalImageUrl,
+        'lol-news/riot',
+        publicId
+      );
+      
+      if (cloudinaryUrl) {
+        finalImageUrl = cloudinaryUrl;
+      }
+    }
+
+    // 5. Guardar en base de datos
     console.log(`   → Saving to database...`);
     const { slug } = await insertRiotArticle({
       title: enhanced.title,
@@ -156,7 +176,7 @@ export async function POST(request: Request) {
       category,
       source: 'Riot Games',
       source_url: url,
-      image_url: fullArticle.image || image,
+      image_url: finalImageUrl,
       scraped_content: fullArticle.content.substring(0, 3000), // Guardar más contenido original
     });
 

@@ -16,6 +16,7 @@
     "@vercel/og": "^0.8.5",
     "axios": "^1.13.2",
     "cheerio": "^1.1.0",
+    "cloudinary": "^2.8.0",
     "date-fns": "^4.1.0",
     "next": "^16.0.7",
     "next-google-adsense": "^1.2.0",

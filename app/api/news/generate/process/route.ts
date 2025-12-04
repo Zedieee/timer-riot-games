@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { scrapeArticle, enhanceArticleWithAI } from '@/lib/scraper';
 import { generateSlug } from '@/lib/utils';
+import { uploadImageToCloudinary, generateImagePublicId, isCloudinaryConfigured } from '@/lib/cloudinary';
 
 export const runtime = 'nodejs';
 export const maxDuration = 60;
@@ -94,6 +95,25 @@ export async function POST(request: Request) {
       console.log(`⚠️ Using original Perplexity content as fallback`);
     }
 
+    // Subir imagen a Cloudinary (si está configurado y hay imagen)
+    let cloudinaryImageUrl = finalArticle.image_url;
+    
+    if (cloudinaryImageUrl && isCloudinaryConfigured()) {
+      console.log(`📸 Uploading image to Cloudinary...`);
+      const tempSlug = generateSlug(finalArticle.title, `temp-${Date.now()}`);
+      const publicId = generateImagePublicId(tempSlug);
+      
+      const uploadedUrl = await uploadImageToCloudinary(
+        cloudinaryImageUrl,
+        'lol-news/perplexity',
+        publicId
+      );
+      
+      if (uploadedUrl) {
+        cloudinaryImageUrl = uploadedUrl;
+      }
+    }
+
     // Guardar en Supabase
     const timestamp = Date.now();
     const uniqueId = `${timestamp}-${Math.random().toString(36).substr(2, 9)}`;
@@ -107,7 +127,7 @@ export async function POST(request: Request) {
       source: article.source,
       source_url: article.sourceUrl,
       slug: generateSlug(finalArticle.title, uniqueId),
-      image_url: finalArticle.image_url,
+      image_url: cloudinaryImageUrl,
       scraped_content: finalArticle.scraped_content,
       date: new Date().toISOString(),
     };
