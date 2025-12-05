@@ -1,6 +1,7 @@
 import Navigation from '../components/Navigation';
 import { supabase } from '@/lib/supabase';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 // Revalidate every 5 minutes for better performance
 export const revalidate = 300; // 5 minutes cache
@@ -166,13 +167,13 @@ export default async function NewsPage({ searchParams }: { searchParams: { page?
             <div className="flex items-center justify-center gap-2">
               {/* Previous Button */}
               {currentPage > 1 ? (
-                <a
+                <Link
                   href={currentPage === 2 ? '/news' : `/news?page=${currentPage - 1}`}
                   className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-lg text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E] transition-colors"
                   rel="prev"
                 >
                   ← Previous
-                </a>
+                </Link>
               ) : (
                 <span className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.06)] rounded-lg text-[#5B5A56] cursor-not-allowed">
                   ← Previous
@@ -194,7 +195,7 @@ export default async function NewsPage({ searchParams }: { searchParams: { page?
                   }
 
                   return (
-                    <a
+                    <Link
                       key={pageNum}
                       href={pageNum === 1 ? '/news' : `/news?page=${pageNum}`}
                       className={`px-4 py-2 rounded-lg border transition-colors ${
@@ -204,20 +205,20 @@ export default async function NewsPage({ searchParams }: { searchParams: { page?
                       }`}
                     >
                       {pageNum}
-                    </a>
+                    </Link>
                   );
                 })}
               </div>
 
               {/* Next Button */}
               {currentPage < totalPages ? (
-                <a
+                <Link
                   href={`/news?page=${currentPage + 1}`}
                   className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-lg text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E] transition-colors"
                   rel="next"
                 >
                   Next →
-                </a>
+                </Link>
               ) : (
                 <span className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.06)] rounded-lg text-[#5B5A56] cursor-not-allowed">
                   Next →
