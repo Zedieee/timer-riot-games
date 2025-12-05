@@ -14,13 +14,25 @@ jobs:
       - name: Get article list
         id: get_articles
         run: |
-          echo "Fetching article list from Riot Games..."
-          curl -s -X GET https://timer-riot-games.vercel.app/api/news/scrape-riot/list \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            -o articles.json
+          echo "🔍 Fetching article list from Riot Games..."
           
-          echo "Articles saved to articles.json"
+          HTTP_CODE=$(curl -X GET https://endofseasontracker.com/api/news/scrape-riot/list \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            -o articles.json \
+            -w "%{http_code}" \
+            -L \
+            --silent)
+          
+          echo "📡 HTTP Status: $HTTP_CODE"
+          echo "📄 Response content:"
           cat articles.json
+          echo ""
+          
+          # Verificar que sea JSON válido
+          if ! jq empty articles.json 2>/dev/null; then
+            echo "❌ Invalid JSON response"
+            exit 1
+          fi
       
       - name: Process articles
         run: |
@@ -57,11 +69,12 @@ jobs:
               '{url: $url, title: $title, image: $image, category: $category}')
             
             # Call process endpoint for this article
-            RESULT=$(curl -X POST https://timer-riot-games.vercel.app/api/news/scrape-riot/process \
+            RESULT=$(curl -X POST https://endofseasontracker.com/api/news/scrape-riot/process \
               -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
               -H "Content-Type: application/json" \
               -d "$PAYLOAD" \
               -w "\nHTTP_STATUS:%{http_code}" \
+              -L \
               -s)
             
             HTTP_CODE=$(echo "$RESULT" | grep "HTTP_STATUS" | cut -d':' -f2)
