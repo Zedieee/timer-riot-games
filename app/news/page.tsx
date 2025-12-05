@@ -2,8 +2,9 @@ import Navigation from '../components/Navigation';
 import { supabase } from '@/lib/supabase';
 import type { Metadata } from 'next';
 
-export const revalidate = 0; // No cachear, siempre fresh
-export const dynamic = 'force-dynamic'; // Forzar dynamic rendering
+// Revalidate every 5 minutes for better performance
+export const revalidate = 300; // 5 minutes cache
+export const dynamic = 'force-dynamic'; // Keep dynamic for searchParams
 
 interface NewsArticle {
   id: string;
@@ -24,15 +25,10 @@ async function getNews(page: number): Promise<{ articles: NewsArticle[], total: 
   try {
     const offset = (page - 1) * ITEMS_PER_PAGE;
     
-    // Get total count
-    const { count } = await supabase
+    // Single optimized query: get data + count in one request
+    const { data, error, count } = await supabase
       .from('news')
-      .select('*', { count: 'exact', head: true });
-
-    // Get paginated data
-    const { data, error } = await supabase
-      .from('news')
-      .select('*')
+      .select('*', { count: 'exact' })
       .order('date', { ascending: false })
       .range(offset, offset + ITEMS_PER_PAGE - 1);
 
