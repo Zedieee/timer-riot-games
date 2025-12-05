@@ -1,0 +1,154 @@
+import type { Metadata } from 'next';
+import Navigation from '@/app/components/Navigation';
+import Link from 'next/link';
+
+export const metadata: Metadata = {
+  title: 'LoL Ranked Tools & Calculators | Season 2025',
+  description: 'Free League of Legends ranked calculators and tools. Calculate games needed to climb, estimate time to reach your target rank, and plan your Season 2025 ranked journey.',
+  keywords: [
+    'lol tools',
+    'league of legends calculator',
+    'ranked tools',
+    'lol rank calculator',
+    'league tools',
+    'lol season 2025 tools',
+    'ranked calculator',
+    'league calculators',
+  ],
+};
+
+export default function ToolsPage() {
+  const tools = [
+    {
+      title: 'Rank Climb Calculator',
+      description: 'Advanced calculator with LP tracking, daily requirements, and success probability analysis',
+      href: '/tools/rank-calculator',
+      icon: '📊',
+      features: ['Exact LP calculations', 'Daily game requirements', 'Success probability', 'Time estimates'],
+      tag: 'Most Popular',
+    },
+    {
+      title: 'Games Calculator',
+      description: 'Quick and simple estimator for games needed between any two ranks',
+      href: '/tools/games-calculator',
+      icon: '🎮',
+      features: ['Quick estimates', 'Best/worst scenarios', 'Time breakdown', 'Simple interface'],
+      tag: 'Quick & Easy',
+    },
+  ];
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
+      <Navigation />
+
+      <main className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
+        {/* Header */}
+        <div className="text-center mb-16">
+          <h1 className="text-5xl font-bold text-[#F0E6D2] mb-4 tracking-tight">
+            LoL Ranked Tools
+          </h1>
+          <p className="text-[#A09B8C] text-xl max-w-2xl mx-auto">
+            Free calculators and tools to help you climb the ranked ladder in Season 2025
+          </p>
+        </div>
+
+        {/* Tools Grid */}
+        <div className="grid md:grid-cols-2 gap-8 mb-16">
+          {tools.map((tool) => (
+            <Link
+              key={tool.href}
+              href={tool.href}
+              className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8 hover:border-[#C8AA6E] transition-all hover:scale-[1.02] group"
+            >
+              {/* Tag */}
+              <div className="flex items-start justify-between mb-4">
+                <div className="text-5xl">{tool.icon}</div>
+                <span className="bg-[#C8AA6E] text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
+                  {tool.tag}
+                </span>
+              </div>
+
+              {/* Title & Description */}
+              <h2 className="text-2xl font-bold text-[#F0E6D2] mb-3 group-hover:text-[#C8AA6E] transition-colors">
+                {tool.title}
+              </h2>
+              <p className="text-[#A09B8C] leading-relaxed mb-6">
+                {tool.description}
+              </p>
+
+              {/* Features */}
+              <div className="space-y-2">
+                {tool.features.map((feature, index) => (
+                  <div key={index} className="flex items-center text-[#A09B8C] text-sm">
+                    <span className="text-[#C8AA6E] mr-2">✓</span>
+                    {feature}
+                  </div>
+                ))}
+              </div>
+
+              {/* CTA */}
+              <div className="mt-6 text-[#C8AA6E] font-semibold group-hover:text-[#F0E6D2] transition-colors">
+                Use Calculator →
+              </div>
+            </Link>
+          ))}
+        </div>
+
+        {/* FAQ Section */}
+        <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
+          <h2 className="text-3xl font-bold text-[#F0E6D2] mb-8 tracking-tight">
+            Frequently Asked Questions
+          </h2>
+          
+          <div className="space-y-6">
+            <div>
+              <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
+                How accurate are these calculators?
+              </h3>
+              <p className="text-[#A09B8C] leading-relaxed">
+                Our calculators use the official LP system from League of Legends (100 LP per division, ~20 LP per win) 
+                and statistical models based on winrate. Actual results may vary based on your MMR, but estimates are 
+                typically within 10-15% of reality.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
+                Which calculator should I use?
+              </h3>
+              <p className="text-[#A09B8C] leading-relaxed">
+                Use the <strong className="text-[#C8AA6E]">Rank Climb Calculator</strong> if you want detailed analysis 
+                including your exact LP, daily requirements, and success probability. Use the{' '}
+                <strong className="text-[#C8AA6E]">Games Calculator</strong> for a quick estimate without specific LP tracking.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
+                Do these tools require my Riot account?
+              </h3>
+              <p className="text-[#A09B8C] leading-relaxed">
+                No! All calculators work completely offline and don&apos;t require any login or API connection. 
+                Simply input your information manually and get instant results.
+              </p>
+            </div>
+
+            <div>
+              <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
+                How is winrate calculated?
+              </h3>
+              <p className="text-[#A09B8C] leading-relaxed">
+                You can find your winrate in your League client profile, or on sites like OP.GG, U.GG, or Mobalytics. 
+                We recommend using your recent ranked winrate (last 20-50 games) for the most accurate predictions.
+              </p>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
+        <p>© {new Date().getFullYear()} LoL Season Timer</p>
+      </footer>
+    </div>
+  );
+}

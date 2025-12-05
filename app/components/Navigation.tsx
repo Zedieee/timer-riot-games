@@ -13,6 +13,7 @@ export default function Navigation() {
   const links = [
     { href: '/', label: 'Home' },
     { href: '/news', label: 'News' },
+    { href: '/tools', label: 'Tools' },
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
     { href: '/privacy', label: 'Privacy' },
