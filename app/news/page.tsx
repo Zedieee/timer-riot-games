@@ -3,9 +3,9 @@ import { supabase } from '@/lib/supabase';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-// Revalidate every 5 minutes for better performance
+// Dynamic rendering for searchParams with optimized caching
+export const dynamic = 'force-dynamic';
 export const revalidate = 300; // 5 minutes cache
-export const dynamic = 'force-dynamic'; // Keep dynamic for searchParams
 
 interface NewsArticle {
   id: string;
@@ -59,8 +59,13 @@ const categoryLabels = {
   patches: 'Patches',
 };
 
-export async function generateMetadata({ searchParams }: { searchParams: { page?: string } }): Promise<Metadata> {
-  const page = Number(searchParams.page) || 1;
+export async function generateMetadata({ 
+  searchParams 
+}: { 
+  searchParams: Promise<{ page?: string }> 
+}): Promise<Metadata> {
+  const params = await searchParams;
+  const page = Number(params.page) || 1;
   const pageTitle = page > 1 ? ` - Page ${page}` : '';
   
   return {
@@ -72,8 +77,13 @@ export async function generateMetadata({ searchParams }: { searchParams: { page?
   };
 }
 
-export default async function NewsPage({ searchParams }: { searchParams: { page?: string } }) {
-  const currentPage = Number(searchParams.page) || 1;
+export default async function NewsPage({ 
+  searchParams 
+}: { 
+  searchParams: Promise<{ page?: string }> 
+}) {
+  const params = await searchParams;
+  const currentPage = Number(params.page) || 1;
   const { articles: news, total } = await getNews(currentPage);
   const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
 
