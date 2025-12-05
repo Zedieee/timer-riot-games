@@ -1,5 +1,6 @@
 import Navigation from '../components/Navigation';
 import { supabase } from '@/lib/supabase';
+import type { Metadata } from 'next';
 
 export const revalidate = 0; // No cachear, siempre fresh
 export const dynamic = 'force-dynamic'; // Forzar dynamic rendering
@@ -17,23 +18,33 @@ interface NewsArticle {
   image_url?: string;
 }
 
-async function getNews(): Promise<NewsArticle[]> {
+const ITEMS_PER_PAGE = 12;
+
+async function getNews(page: number): Promise<{ articles: NewsArticle[], total: number }> {
   try {
+    const offset = (page - 1) * ITEMS_PER_PAGE;
+    
+    // Get total count
+    const { count } = await supabase
+      .from('news')
+      .select('*', { count: 'exact', head: true });
+
+    // Get paginated data
     const { data, error } = await supabase
       .from('news')
       .select('*')
       .order('date', { ascending: false })
-      .limit(20);
+      .range(offset, offset + ITEMS_PER_PAGE - 1);
 
     if (error) {
       console.log('Supabase error:', error);
-      return [];
+      return { articles: [], total: 0 };
     }
 
-    return data || [];
+    return { articles: data || [], total: count || 0 };
   } catch (error) {
     console.log('Error fetching news:', error);
-    return [];
+    return { articles: [], total: 0 };
   }
 }
 
@@ -51,17 +62,37 @@ const categoryLabels = {
   patches: 'Patches',
 };
 
-export const metadata = {
-  title: "LoL News - Latest League of Legends Updates",
-  description: "Stay updated with the latest League of Legends news, esports, streamers, and game updates.",
-};
+export async function generateMetadata({ searchParams }: { searchParams: { page?: string } }): Promise<Metadata> {
+  const page = Number(searchParams.page) || 1;
+  const pageTitle = page > 1 ? ` - Page ${page}` : '';
+  
+  return {
+    title: `LoL News - Latest League of Legends Updates${pageTitle}`,
+    description: "Stay updated with the latest League of Legends news, esports, streamers, and game updates.",
+    alternates: {
+      canonical: page === 1 ? '/news' : `/news?page=${page}`,
+    },
+  };
+}
 
-export default async function NewsPage() {
-  const news = await getNews();
+export default async function NewsPage({ searchParams }: { searchParams: { page?: string } }) {
+  const currentPage = Number(searchParams.page) || 1;
+  const { articles: news, total } = await getNews(currentPage);
+  const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
+
+  const prevPage = currentPage > 1 ? (currentPage === 2 ? '/news' : `/news?page=${currentPage - 1}`) : null;
+  const nextPage = currentPage < totalPages ? `/news?page=${currentPage + 1}` : null;
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
-      <Navigation />
+    <>
+      {/* SEO Pagination Tags */}
+      <head>
+        {prevPage && <link rel="prev" href={`https://endofseasontracker.com${prevPage}`} />}
+        {nextPage && <link rel="next" href={`https://endofseasontracker.com${nextPage}`} />}
+      </head>
+      
+      <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
+        <Navigation />
 
       <main className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
         <div className="mb-12">
@@ -132,11 +163,84 @@ export default async function NewsPage() {
             ))}
           </div>
         )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="mt-12">
+            <div className="flex items-center justify-center gap-2">
+              {/* Previous Button */}
+              {currentPage > 1 ? (
+                <a
+                  href={currentPage === 2 ? '/news' : `/news?page=${currentPage - 1}`}
+                  className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-lg text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E] transition-colors"
+                  rel="prev"
+                >
+                  ← Previous
+                </a>
+              ) : (
+                <span className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.06)] rounded-lg text-[#5B5A56] cursor-not-allowed">
+                  ← Previous
+                </span>
+              )}
+
+              {/* Page Numbers */}
+              <div className="flex items-center gap-2">
+                {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
+                  let pageNum;
+                  if (totalPages <= 5) {
+                    pageNum = i + 1;
+                  } else if (currentPage <= 3) {
+                    pageNum = i + 1;
+                  } else if (currentPage >= totalPages - 2) {
+                    pageNum = totalPages - 4 + i;
+                  } else {
+                    pageNum = currentPage - 2 + i;
+                  }
+
+                  return (
+                    <a
+                      key={pageNum}
+                      href={pageNum === 1 ? '/news' : `/news?page=${pageNum}`}
+                      className={`px-4 py-2 rounded-lg border transition-colors ${
+                        pageNum === currentPage
+                          ? 'bg-[#C8AA6E] border-[#C8AA6E] text-black font-bold'
+                          : 'bg-[#111318] border-[rgba(200,170,110,0.12)] text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E]'
+                      }`}
+                    >
+                      {pageNum}
+                    </a>
+                  );
+                })}
+              </div>
+
+              {/* Next Button */}
+              {currentPage < totalPages ? (
+                <a
+                  href={`/news?page=${currentPage + 1}`}
+                  className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-lg text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E] transition-colors"
+                  rel="next"
+                >
+                  Next →
+                </a>
+              ) : (
+                <span className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.06)] rounded-lg text-[#5B5A56] cursor-not-allowed">
+                  Next →
+                </span>
+              )}
+            </div>
+
+            {/* Page Info */}
+            <p className="text-center text-[#5B5A56] text-sm mt-4">
+              Page {currentPage} of {totalPages} • {total} total articles
+            </p>
+          </div>
+        )}
       </main>
 
       <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
         <p>© {new Date().getFullYear()} LoL Season Timer</p>
       </footer>
     </div>
+    </>
   );
 }
