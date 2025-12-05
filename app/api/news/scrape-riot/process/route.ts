@@ -184,7 +184,7 @@ export async function POST(request: Request) {
     console.log(`   ✅ SUCCESS in ${duration}s`);
 
     // Auto-share a Twitter (sin esperar, no bloquear respuesta)
-    fetch('https://timer-riot-games.vercel.app/api/social/auto-share', {
+    fetch('https://endofseasontracker.com/api/social/auto-share', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${process.env.CRON_SECRET}`,

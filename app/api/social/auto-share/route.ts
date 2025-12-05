@@ -12,7 +12,7 @@ interface ShareRequest {
 
 // Función para generar tweet optimizado
 function generateTweet(article: ShareRequest): string {
-  const baseUrl = 'https://timer-riot-games.vercel.app';
+  const baseUrl = 'https://endofseasontracker.com';
   const url = `${baseUrl}/news/${article.slug}`;
   
   // Emojis por categoría
