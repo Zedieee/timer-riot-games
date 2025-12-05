@@ -137,7 +137,7 @@ export async function GET(request: NextRequest) {
                 color: '#A09B8C',
               }}
             >
-              timer-riot-games.vercel.app
+              endofseasontracker.com
             </div>
             <div
               style={{

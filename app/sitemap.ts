@@ -4,7 +4,7 @@ import { supabase } from '@/lib/supabase';
 export const revalidate = 3600; // Revalidar cada hora
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://timer-riot-games.vercel.app';
+  const baseUrl = 'https://endofseasontracker.com';
 
   // URLs estáticas
   const staticRoutes = [

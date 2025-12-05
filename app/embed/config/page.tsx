@@ -11,7 +11,7 @@ export default function EmbedConfigPage() {
 
   const baseUrl = typeof window !== 'undefined' 
     ? window.location.origin 
-    : 'https://timer-riot-games.vercel.app';
+    : 'https://endofseasontracker.com';
   const embedUrl = `${baseUrl}/embed?transparent=${transparent ? '1' : '0'}`;
   const previewUrl = `${embedUrl}&_t=${refreshKey}`;
   const embedCode = `<iframe src="${embedUrl}" width="${width}" height="${height}" frameborder="0"></iframe>`;

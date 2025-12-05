@@ -63,7 +63,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   }
 
   // Imagen OG dinámica generada
-  const ogImageUrl = `https://timer-riot-games.vercel.app/api/og?title=${encodeURIComponent(article.title)}&category=${article.category}`;
+  const ogImageUrl = `https://endofseasontracker.com/api/og?title=${encodeURIComponent(article.title)}&category=${article.category}`;
 
   return {
     title: `${article.title} - LoL News`,

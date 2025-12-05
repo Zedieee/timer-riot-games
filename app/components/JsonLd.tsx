@@ -6,7 +6,7 @@ export default function JsonLd() {
       '@type': 'WebApplication',
       name: 'LoL Season Timer',
       description: 'Live countdown timer for League of Legends Season 2025. Track when the ranked season ends.',
-      url: 'https://timer-riot-games.vercel.app',
+      url: 'https://endofseasontracker.com',
       applicationCategory: 'Utility',
       operatingSystem: 'Web Browser',
       offers: {
@@ -29,8 +29,8 @@ export default function JsonLd() {
       '@context': 'https://schema.org',
       '@type': 'Organization',
       name: 'LoL Timer',
-      url: 'https://timer-riot-games.vercel.app',
-      logo: 'https://timer-riot-games.vercel.app/icon.png',
+      url: 'https://endofseasontracker.com',
+      logo: 'https://endofseasontracker.com/icon.png',
       description: 'Your source for League of Legends season information, news, and countdown timers.',
       sameAs: [
         'https://twitter.com/loltimer', // Añadir cuando tengas
@@ -41,12 +41,12 @@ export default function JsonLd() {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
       name: 'LoL Season Timer',
-      url: 'https://timer-riot-games.vercel.app',
+      url: 'https://endofseasontracker.com',
       potentialAction: {
         '@type': 'SearchAction',
         target: {
           '@type': 'EntryPoint',
-          urlTemplate: 'https://timer-riot-games.vercel.app/news?search={search_term_string}',
+          urlTemplate: 'https://endofseasontracker.com/news?search={search_term_string}',
         },
         'query-input': 'required name=search_term_string',
       },
