@@ -1,0 +1,60 @@
+name: Check and Send Newsletter
+
+on:
+  schedule:
+    # Runs every day at 9:00 AM UTC
+    - cron: '0 9 * * *'
+  workflow_dispatch:
+    # Allows manual trigger from GitHub Actions tab
+    inputs:
+      force_send:
+        description: 'Force send email (bypass 7-day check)'
+        required: false
+        type: boolean
+        default: false
+
+jobs:
+  check-and-send:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Check if newsletter should be sent
+        id: check
+        run: |
+          # Season end date: January 8, 2026
+          SEASON_END="2026-01-08"
+          TODAY=$(date -u +%Y-%m-%d)
+          
+          # Calculate days remaining
+          DAYS_REMAINING=$(( ( $(date -d "$SEASON_END" +%s) - $(date -d "$TODAY" +%s) ) / 86400 ))
+          
+          echo "Days remaining: $DAYS_REMAINING"
+          echo "days_remaining=$DAYS_REMAINING" >> $GITHUB_OUTPUT
+          
+          # Check if we should send (7 or 8 days remaining for tolerance)
+          if [ $DAYS_REMAINING -eq 7 ] || [ $DAYS_REMAINING -eq 8 ] || [ "${{ github.event.inputs.force_send }}" == "true" ]; then
+            echo "should_send=true" >> $GITHUB_OUTPUT
+            echo "✅ Will send newsletter (${DAYS_REMAINING} days remaining)"
+          else
+            echo "should_send=false" >> $GITHUB_OUTPUT
+            echo "ℹ️ Not time to send yet (${DAYS_REMAINING} days remaining, will send at 7 days)"
+          fi
+      
+      - name: Send newsletter email
+        if: steps.check.outputs.should_send == 'true'
+        run: |
+          curl -X POST ${{ secrets.VERCEL_URL }}/api/newsletter/send-reminder \
+            -H "Content-Type: application/json" \
+            -d "{\"secret\": \"${{ secrets.NEWSLETTER_SECRET }}\", \"daysRemaining\": ${{ steps.check.outputs.days_remaining }}}"
+      
+      - name: Log result
+        if: steps.check.outputs.should_send == 'true'
+        run: |
+          echo "📧 Newsletter sent successfully!"
+          echo "Recipients notified about ${{ steps.check.outputs.days_remaining }} days remaining"
+      
+      - name: Skip notification
+        if: steps.check.outputs.should_send == 'false'
+        run: |
+          echo "⏭️ Skipped - will send when 7 days remain"
+          echo "Current: ${{ steps.check.outputs.days_remaining }} days remaining"

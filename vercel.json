@@ -7,10 +7,6 @@
     {
       "path": "/api/news/generate",
       "schedule": "0 14 * * *"
-    },
-    {
-      "path": "/api/cron/newsletter-check",
-      "schedule": "0 9 * * *"
     }
   ]
 }
