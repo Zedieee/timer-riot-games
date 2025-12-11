@@ -73,7 +73,8 @@ export async function POST(request: Request) {
                 body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #F0E6D2; background-color: #0A0E12; margin: 0; padding: 0; }
                 .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
                 .header { text-align: center; margin-bottom: 40px; }
-                .logo { font-size: 24px; font-weight: bold; color: #C8AA6E; margin-bottom: 10px; }
+                .logo { font-size: 32px; margin-bottom: 10px; }
+                .logo-text { font-size: 24px; font-weight: bold; color: #C8AA6E; margin-bottom: 10px; }
                 .content { background: #111318; border: 1px solid rgba(200,170,110,0.2); border-radius: 12px; padding: 30px; }
                 .warning { font-size: 48px; text-align: center; margin-bottom: 20px; }
                 h1 { color: #F0E6D2; font-size: 28px; margin: 0 0 20px 0; text-align: center; }
@@ -91,7 +92,8 @@ export async function POST(request: Request) {
             <body>
               <div class="container">
                 <div class="header">
-                  <div class="logo">LoL Season Timer</div>
+                  <img src="https://endofseasontracker.com/icon?236053707fb2842" alt="LoL Season Timer" style="width: 64px; height: 64px; margin-bottom: 15px;" />
+                  <div class="logo-text">LoL Season Timer</div>
                 </div>
                 
                 <div class="content">
