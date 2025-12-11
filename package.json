@@ -22,6 +22,7 @@
     "next-google-adsense": "^1.2.0",
     "react": "19.2.0",
     "react-dom": "19.2.0",
+    "resend": "^6.6.0",
     "twitter-api-v2": "^1.28.0"
   },
   "devDependencies": {

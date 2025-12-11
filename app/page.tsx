@@ -1,6 +1,7 @@
 import CountdownTimer from './components/CountdownTimer';
 import Navigation from './components/Navigation';
 import JsonLd from './components/JsonLd';
+import NewsletterSignup from './components/NewsletterSignup';
 import { getSeasonData } from './api/lib/getSeasonData';
 
 export const revalidate = 300; // Revalidar cada 5 minutos
@@ -19,6 +20,9 @@ export default async function Home() {
         
         {/* Content Sections - VISIBLE */}
         <div className="mt-16 space-y-8">
+          {/* Newsletter Signup */}
+          <NewsletterSignup />
+
           <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
             <h2 className="text-3xl font-bold text-[#F0E6D2] mb-5 tracking-tight">What is LoL Season Timer?</h2>
             <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
