@@ -3,9 +3,9 @@ import { supabase } from '@/lib/supabase';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-// Dynamic rendering for searchParams with optimized caching
-export const dynamic = 'force-dynamic';
-export const revalidate = 300; // 5 minutes cache
+// Optimized: Static generation with ISR
+export const revalidate = 600; // 10 minutes cache
+// Remove force-dynamic to allow static generation
 
 interface NewsArticle {
   id: string;
@@ -26,10 +26,10 @@ async function getNews(page: number): Promise<{ articles: NewsArticle[], total: 
   try {
     const offset = (page - 1) * ITEMS_PER_PAGE;
     
-    // Single optimized query: get data + count in one request
+    // Optimized query with select only needed fields for listing
     const { data, error, count } = await supabase
       .from('news')
-      .select('*', { count: 'exact' })
+      .select('id, title, summary, category, date, slug, image_url, source, source_url, content', { count: 'exact' })
       .order('date', { ascending: false })
       .range(offset, offset + ITEMS_PER_PAGE - 1);
 
