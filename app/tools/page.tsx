@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import Navigation from '@/app/components/Navigation';
+import SupportButton from '@/app/components/SupportButton';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -147,6 +148,9 @@ export default function ToolsPage() {
       </main>
 
       <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
+        <div className="mb-4">
+          <SupportButton />
+        </div>
         <p>© {new Date().getFullYear()} LoL Season Timer</p>
       </footer>
     </div>

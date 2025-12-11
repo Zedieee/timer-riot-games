@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
+import SupportButton from './SupportButton';
 
 export default function Navigation() {
   const pathname = usePathname();
@@ -29,7 +30,7 @@ export default function Navigation() {
           </Link>
           
           {/* Desktop Navigation */}
-          <div className="hidden md:flex gap-8 text-sm">
+          <div className="hidden md:flex gap-8 items-center text-sm">
             {links.map((link) => (
               <Link 
                 key={link.href}
@@ -43,6 +44,7 @@ export default function Navigation() {
                 {link.label}
               </Link>
             ))}
+            <SupportButton variant="small" />
           </div>
 
           {/* Mobile Menu Button */}
@@ -87,6 +89,9 @@ export default function Navigation() {
                   {link.label}
                 </Link>
               ))}
+              <div className="pt-2">
+                <SupportButton variant="small" />
+              </div>
             </div>
           </div>
         )}

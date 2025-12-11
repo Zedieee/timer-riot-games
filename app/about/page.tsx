@@ -1,4 +1,5 @@
 import Navigation from '../components/Navigation';
+import SupportButton from '../components/SupportButton';
 
 export const metadata = {
   title: "About LoL Season Timer",
@@ -41,6 +42,9 @@ export default function AboutPage() {
       </main>
 
       <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
+        <div className="mb-4">
+          <SupportButton />
+        </div>
         <p>© {new Date().getFullYear()} LoL Season Timer</p>
       </footer>
     </div>
