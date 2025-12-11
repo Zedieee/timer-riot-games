@@ -37,17 +37,33 @@ export async function POST(request: Request) {
     const emails = subscribers.map(s => s.email);
     const seasonEndDate = 'January 8, 2026';
 
-    // Send emails in batches
+    // For large lists, limit to prevent timeout
+    // If more than 500 subscribers, we'll use background job approach
+    const MAX_EMAILS_PER_REQUEST = 500;
+    
+    if (emails.length > MAX_EMAILS_PER_REQUEST) {
+      return NextResponse.json(
+        { 
+          error: `Too many subscribers (${emails.length}). Use background job for large lists.`,
+          suggestion: 'Consider splitting into multiple requests or using a queue service'
+        },
+        { status: 400 }
+      );
+    }
+
+    // Send emails in batches (Resend allows up to 100 recipients per email)
     const batchSize = 100;
-    const results = [];
+    const batchPromises = [];
 
     for (let i = 0; i < emails.length; i += batchSize) {
       const batch = emails.slice(i, i + batchSize);
       
-      const { data, error } = await resend.emails.send({
-        from: 'LoL Season Timer <noreply@endofseasontracker.com>',
-        to: batch,
-        subject: `⚠️ Only ${daysRemaining} days left in League Season 2025!`,
+      // Send batches in parallel instead of sequential
+      batchPromises.push(
+        resend.emails.send({
+          from: 'LoL Season Timer <noreply@endofseasontracker.com>',
+          to: batch,
+          subject: `⚠️ Only ${daysRemaining} days left in League Season 2025!`,
         html: `
           <!DOCTYPE html>
           <html>
@@ -113,15 +129,31 @@ export async function POST(request: Request) {
             </body>
           </html>
         `,
-      });
-
-      results.push({ batch: i / batchSize + 1, success: !error, data, error });
+        })
+      );
     }
+
+    // Wait for all batches to complete in parallel
+    const results = await Promise.allSettled(batchPromises);
+    
+    const successful = results.filter(r => r.status === 'fulfilled').length;
+    const failed = results.filter(r => r.status === 'rejected').length;
 
     return NextResponse.json({
       success: true,
       message: `Sent reminders to ${emails.length} subscribers`,
-      results,
+      stats: {
+        total: emails.length,
+        batches: results.length,
+        successful,
+        failed,
+      },
+      results: results.map((r, i) => ({
+        batch: i + 1,
+        status: r.status,
+        data: r.status === 'fulfilled' ? r.value : null,
+        error: r.status === 'rejected' ? r.reason : null,
+      })),
     });
 
   } catch (error) {
