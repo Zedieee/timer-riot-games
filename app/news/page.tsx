@@ -3,9 +3,9 @@ import { supabase } from '@/lib/supabase';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
-// Optimized: Static generation with ISR
-export const revalidate = 600; // 10 minutes cache
-// Remove force-dynamic to allow static generation
+// Dynamic rendering for searchParams
+export const dynamic = 'force-dynamic';
+export const revalidate = 60; // 1 minute cache
 
 interface NewsArticle {
   id: string;
