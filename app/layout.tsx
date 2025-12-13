@@ -66,6 +66,21 @@ export default function RootLayout({
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5585795767613821"
           crossOrigin="anonymous"
         />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('/sw.js', { scope: '/' })
+                  .then(function(registration) {
+                    console.log('Monetag Service Worker registered:', registration);
+                  })
+                  .catch(function(error) {
+                    console.log('Monetag Service Worker registration failed:', error);
+                  });
+              }
+            `
+          }}
+        />
       </head>
       <body
         className={`${inter.variable} font-sans antialiased bg-black text-[#F0E6D2]`}
