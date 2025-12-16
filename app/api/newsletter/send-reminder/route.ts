@@ -61,7 +61,7 @@ export async function POST(request: Request) {
       // Send batches in parallel instead of sequential
       batchPromises.push(
         resend.emails.send({
-          from: 'LoL Season Timer <noreply@endofseasontracker.com>',
+          from: 'LoL Season Timer <newsletter@endofseasontracker.com>',
           to: batch,
           subject: `⚠️ Only ${daysRemaining} days left in League Season 2025!`,
         html: `
