@@ -158,11 +158,17 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
         {/* Content */}
         <div className="prose prose-invert prose-lg max-w-none">
-          {article.content.split('\n\n').map((paragraph, i) => (
-            <p key={i} className="text-[#A09B8C] leading-relaxed mb-6 text-base">
-              {paragraph}
-            </p>
-          ))}
+          {article.content.includes('<div') || article.content.includes('<p>') ? (
+            // Renderizar HTML si la noticia viene con HTML de DeepSeek
+            <div dangerouslySetInnerHTML={{ __html: article.content }} />
+          ) : (
+            // Renderizar texto plano para noticias antiguas
+            article.content.split('\n\n').map((paragraph, i) => (
+              <p key={i} className="text-[#A09B8C] leading-relaxed mb-6 text-base">
+                {paragraph}
+              </p>
+            ))
+          )}
         </div>
 
         {/* Source Link */}

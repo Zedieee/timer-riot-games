@@ -136,54 +136,67 @@ export async function enhanceArticleWithAI(
         messages: [
           {
             role: 'system',
-            content: `You are an experienced League of Legends blogger and content creator who writes engaging, informative articles for a gaming audience. 
+            content: `You are an experienced League of Legends blogger who writes engaging, well-formatted HTML articles for a gaming blog.
 
 Your writing style:
-- Professional yet conversational and accessible
-- Enthusiastic about League of Legends and esports
-- Detail-oriented, providing context and analysis
-- Use gaming terminology naturally
-- Structure content with clear sections
-- Include relevant details from the source material
-- Write in a way that both casual players and hardcore fans can enjoy
+- Professional yet conversational
+- Enthusiastic about League of Legends
+- Detail-oriented with proper HTML formatting
+- Use inline styles for beautiful presentation
+- Structure content clearly with semantic HTML
 
-Your goal is to transform official announcements and news into compelling blog posts that inform and engage readers.`
+Your goal is to create visually appealing, SEO-optimized blog posts in HTML format.`
           },
           {
             role: 'user',
-            content: `I need you to write a high-quality blog post based on this League of Legends article I scraped from the official Riot Games website.
+            content: `Write a professional blog post about this League of Legends news:
 
-ORIGINAL ARTICLE CONTENT:
+SOURCE CONTENT:
 ${scrapedContent.substring(0, 4000)}
 
 METADATA:
 - Original Title: ${originalTitle}
 - Category: ${category}
 
-INSTRUCTIONS:
-As a professional League of Legends blogger, create an engaging blog post that:
-1. Has a catchy, SEO-friendly title (different from original if it's too generic)
-2. Opens with a compelling 2-3 sentence summary that hooks readers
-3. Expands the content into 500-700 words with:
-   - An engaging introduction that sets context
-   - Main body with 3-4 well-developed paragraphs
-   - Include all important details, stats, dates, and information from the source
-   - Use subheadings or natural section breaks
-   - Explain WHY this matters to players
-   - Add context about how it affects gameplay or the community
-   - End with a strong conclusion or forward-looking statement
-4. Maintain an enthusiastic but professional tone
-5. Use natural gaming language and terminology
-6. Make it feel like a real blog post, not a press release
+CREATE:
+1. **SEO-Friendly Title**: Catchy and engaging
+2. **Summary**: 2-3 compelling sentences
+3. **HTML Content (500-800 words)** with inline styles:
 
-Return ONLY valid JSON in this format:
+USE THIS HTML STRUCTURE WITH INLINE STYLES:
+
+<div style="color: #A09B8C; line-height: 1.75;">
+  <p style="margin-bottom: 1.5rem; font-size: 1rem;">Opening paragraph with context...</p>
+  
+  <h2 style="color: #F0E6D2; font-size: 1.75rem; font-weight: 700; margin-top: 2.5rem; margin-bottom: 1rem; letter-spacing: -0.025em;">Section Title</h2>
+  
+  <p style="margin-bottom: 1.5rem;">Content with <strong style="color: #F0E6D2; font-weight: 600;">important emphasis</strong> and <em style="color: #C8AA6E; font-style: italic;">game terms</em>.</p>
+  
+  <ul style="list-style-type: disc; margin-bottom: 1.5rem; padding-left: 2rem;">
+    <li style="margin-bottom: 0.5rem;">Feature or change</li>
+    <li style="margin-bottom: 0.5rem;">Another point</li>
+  </ul>
+  
+  <p style="margin-bottom: 1.5rem;">More paragraphs...</p>
+</div>
+
+REQUIREMENTS:
+✅ Use inline styles (style="...") on EVERY element
+✅ Color scheme: text #A09B8C, headings #F0E6D2, emphasis #C8AA6E
+✅ Well-structured with h2 headings for sections
+✅ Use <strong> for key points, <em> for game terms
+✅ Include <ul>/<li> for lists when appropriate
+✅ 500-800 words, informative and engaging
+✅ Professional tone, blog-style (not press release)
+
+Return ONLY valid JSON:
 {
-  "title": "Your engaging blog title here",
-  "summary": "A compelling 2-3 sentence summary that makes readers want to read more",
-  "content": "Your full blog post here with \\n\\n between paragraphs. Include all relevant details from the source material. Make it informative and engaging."
+  "title": "SEO-optimized title",
+  "summary": "2-3 sentence hook",
+  "content": "<div style=\"...\">Full HTML with inline styles</div>"
 }
 
-Important: The content should be substantial and well-written, using ALL the information provided in the scraped content.`
+IMPORTANT: The 'content' field must be a complete HTML string with ALL inline styles applied.`
           }
         ],
         temperature: 0.7,
