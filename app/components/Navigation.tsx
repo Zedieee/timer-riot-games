@@ -18,6 +18,7 @@ export default function Navigation() {
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
     { href: '/privacy', label: 'Privacy' },
+    { href: '/terms', label: 'Terms' },
     { href: '/embed/config', label: 'Embed' },
   ];
   

@@ -3,6 +3,7 @@ import Navigation from './components/Navigation';
 import JsonLd from './components/JsonLd';
 import NewsletterSignup from './components/NewsletterSignup';
 import { getSeasonData } from './api/lib/getSeasonData';
+import Link from 'next/link';
 
 export const revalidate = 300; // Revalidar cada 5 minutos
 
@@ -172,6 +173,11 @@ export default async function Home() {
             </svg>
             Support Us on Ko-fi
           </a>
+        </div>
+        <div className="flex justify-center gap-4 mb-2">
+          <Link href="/privacy" className="hover:text-[#C8AA6E] transition-colors">Privacy Policy</Link>
+          <span>•</span>
+          <Link href="/terms" className="hover:text-[#C8AA6E] transition-colors">Terms of Service</Link>
         </div>
         <p>Live countdown timer for League of Legends Season 2025 end date. Track ranked season progress in real-time.</p>
         <p className="mt-1">© {new Date().getFullYear()} LoL Season Timer. Real-time LoL season tracking.</p>

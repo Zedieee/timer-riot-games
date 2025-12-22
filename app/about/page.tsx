@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Navigation from '../components/Navigation';
 import SupportButton from '../components/SupportButton';
 
@@ -44,6 +45,11 @@ export default function AboutPage() {
       <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
         <div className="mb-4">
           <SupportButton />
+        </div>
+        <div className="flex justify-center gap-4 mb-2">
+          <Link href="/privacy" className="hover:text-[#C8AA6E] transition-colors">Privacy Policy</Link>
+          <span>•</span>
+          <Link href="/terms" className="hover:text-[#C8AA6E] transition-colors">Terms of Service</Link>
         </div>
         <p>© {new Date().getFullYear()} LoL Season Timer</p>
       </footer>
