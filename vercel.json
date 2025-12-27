@@ -6,7 +6,7 @@
     },
     {
       "path": "/api/news/generate",
-      "schedule": "0 14 * * *"
+      "schedule": "0 14 * * 1,4"
     }
   ]
 }

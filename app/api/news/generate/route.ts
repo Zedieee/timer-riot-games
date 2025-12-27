@@ -119,7 +119,7 @@ async function searchRealNews(query: string, category: string): Promise<Generate
           },
           {
             role: 'user',
-            content: `Search for the latest 2 real League of Legends news articles about: ${query}
+            content: `Search for the latest 1 real League of Legends news article about: ${query}
 
 IMPORTANT: 
 - Search ONLY for news published TODAY (${new Date().toISOString().split('T')[0]})
@@ -142,8 +142,7 @@ If no recent news found, return an empty array [].`
           }
         ],
         temperature: 0.2,
-        max_tokens: 1500,
-        return_citations: true,
+        max_tokens: 800,
       }),
     });
 
@@ -164,8 +163,18 @@ If no recent news found, return an empty array [].`
     console.error('Perplexity search error:', error);
     return [];
   }
-}export async function POST(request: Request) {
+}
+
+export async function POST(request: Request) {
   try {
+    // Interruptor para desactivar el cron sin desplegar
+    if (process.env.NEWS_CRON_ENABLED === 'false') {
+      return NextResponse.json({
+        success: false,
+        status: 'disabled',
+        message: 'News cron disabled via NEWS_CRON_ENABLED env var',
+      });
+    }
     // Verificar si es un cron de Vercel o una llamada manual
     const authHeader = request.headers.get('authorization');
     const cronSecret = process.env.CRON_SECRET;
@@ -183,11 +192,9 @@ If no recent news found, return an empty array [].`
 
     console.log('🗞️ Searching for real League of Legends news...');
 
-    // Buscar noticias reales por categoría
+    // Buscar noticias reales por categoría (menos categorías para ahorrar CPU)
     const categories = [
       { query: 'Riot Games official announcements and updates', category: 'riot' },
-      { query: 'League of Legends esports tournaments matches LCS LEC Worlds', category: 'esports' },
-      { query: 'League of Legends streamers content creators', category: 'streamers' },
       { query: 'League of Legends patch notes champion updates', category: 'patches' },
     ];
 
