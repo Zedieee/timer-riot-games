@@ -7,12 +7,23 @@ export default function EmbedConfigPage() {
   const [width, setWidth] = useState(600);
   const [height, setHeight] = useState(400);
   const [transparent, setTransparent] = useState(false);
+  const [targetOption, setTargetOption] = useState<'season' | 'current' | 'split1' | 'split2' | 'split3'>('season');
   const [refreshKey, setRefreshKey] = useState(0);
 
   const baseUrl = typeof window !== 'undefined' 
     ? window.location.origin 
     : 'https://endofseasontracker.com';
-  const embedUrl = `${baseUrl}/embed?transparent=${transparent ? '1' : '0'}`;
+  const splitQuery = targetOption === 'current'
+    ? '&split=current'
+    : targetOption === 'split1'
+    ? '&split=1'
+    : targetOption === 'split2'
+    ? '&split=2'
+    : targetOption === 'split3'
+    ? '&split=3'
+    : '';
+
+  const embedUrl = `${baseUrl}/embed?transparent=${transparent ? '1' : '0'}${splitQuery}`;
   const previewUrl = `${embedUrl}&_t=${refreshKey}`;
   const embedCode = `<iframe src="${embedUrl}" width="${width}" height="${height}" frameborder="0"></iframe>`;
 
@@ -90,6 +101,31 @@ export default function EmbedConfigPage() {
                     </label>
                   </div>
                   <p className="text-xs text-[#5B5A56] mt-1 ml-7">Best for OBS overlays</p>
+                </div>
+
+                {/* Target: Season vs Split */}
+                <div className="pt-4 border-t border-[rgba(200,170,110,0.12)] mt-4">
+                  <p className="block text-sm font-semibold mb-2 text-[#F0E6D2]">
+                    Countdown Target
+                  </p>
+                  <div className="space-y-2 text-sm text-[#A09B8C]">
+                    <select
+                      value={targetOption}
+                      onChange={(e) => {
+                        const value = e.target.value as typeof targetOption;
+                        setTargetOption(value);
+                        setRefreshKey(prev => prev + 1);
+                      }}
+                      className="w-full px-3 sm:px-4 py-2.5 bg-black border border-[rgba(200,170,110,0.25)] rounded-lg focus:ring-2 focus:ring-[#C8AA6E] focus:border-transparent outline-none text-[#F0E6D2] text-sm"
+                    >
+                      <option value="season">Full ranked season end</option>
+                      <option value="current">Current split end (auto-detect)</option>
+                      <option value="split1">Split 1 end</option>
+                      <option value="split2">Split 2 end</option>
+                      <option value="split3">Split 3 end</option>
+                    </select>
+                    <p className="text-xs text-[#5B5A56] mt-1">Splits are configured from Riot season data (1–3).</p>
+                  </div>
                 </div>
               </div>
             </div>
