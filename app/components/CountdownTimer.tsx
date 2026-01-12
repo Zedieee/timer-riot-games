@@ -35,6 +35,9 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
   const [mounted, setMounted] = useState(false);
   const [splitProgress, setSplitProgress] = useState<SplitProgressState[] | null>(null);
   const [currentSplitLabel, setCurrentSplitLabel] = useState<string | null>(null);
+  const [targetEndDate, setTargetEndDate] = useState<string>(endDate);
+  const [targetLabel, setTargetLabel] = useState<string>('season');
+  const [selectedSplitNumber, setSelectedSplitNumber] = useState<number | null>(null);
 
   useEffect(() => {
     // Marcar como montado de forma asíncrona
@@ -46,7 +49,7 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
 
     const calculateTimeLeft = () => {
       const now = new Date();
-      const end = new Date(endDate);
+      const end = new Date(targetEndDate);
       
       if (now >= end) {
         return { days: 0, hours: 0, minutes: 0, seconds: 0 };
@@ -146,7 +149,14 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [startDate, endDate, mounted, splits]);
+  }, [startDate, endDate, mounted, splits, targetEndDate]);
+
+  // Si cambia la fecha de fin global (nueva season), reseteamos el objetivo al final de temporada
+  useEffect(() => {
+    setTargetEndDate(endDate);
+    setTargetLabel('season');
+    setSelectedSplitNumber(null);
+  }, [endDate]);
 
   if (!mounted) {
     return null; // Evitar hidratación mismatch
@@ -198,7 +208,9 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
       </div>
       
       <p className="text-base text-[#A09B8C] font-medium mb-16">
-        until season ends
+        {selectedSplitNumber && targetLabel !== 'season'
+          ? `until ${targetLabel} ends`
+          : 'until season ends'}
       </p>
       
       {/* Progress Card */}
@@ -280,16 +292,45 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
               return (
                 <div
                   key={split.splitNumber}
-                  className="text-center font-semibold"
+                  className="text-center font-semibold cursor-pointer select-none"
                   style={{ flexBasis: `${split.widthPercent}%`, flexGrow: 0, flexShrink: 0 }}
-                  title={`${label} · Ends ${endDateShort}`}
+                  title={`${label} · Ends ${endDateShort} · Click to focus countdown on this split`}
+                  onClick={() => {
+                    if (selectedSplitNumber === split.splitNumber) {
+                      // Si clickea otra vez el mismo split, volvemos al final de temporada
+                      setSelectedSplitNumber(null);
+                      setTargetEndDate(endDate);
+                      setTargetLabel('season');
+                    } else {
+                      setSelectedSplitNumber(split.splitNumber);
+                      setTargetEndDate(split.endDate);
+                      setTargetLabel(label);
+                    }
+                  }}
                 >
-                  <span className={split.isCurrent ? 'text-[#C8AA6E]' : 'text-[#5B5A56]'}>
+                  <span
+                    className={
+                      selectedSplitNumber === split.splitNumber
+                        ? 'text-[#C8AA6E]'
+                        : split.isCurrent
+                        ? 'text-[#C8AA6E]'
+                        : 'text-[#5B5A56]'
+                    }
+                  >
                     {label.toUpperCase()}
                   </span>
                 </div>
               );
             })}
+          </div>
+        )}
+
+        {splitProgress && splitProgress.length > 0 && (
+          <div className="mt-3 flex justify-center">
+            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[rgba(200,170,110,0.06)] border border-[rgba(200,170,110,0.3)] text-[10px] font-medium text-[#A09B8C]">
+              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C8AA6E]" />
+              Tap a split name to focus the countdown on that split.
+            </span>
           </div>
         )}
       </div>
