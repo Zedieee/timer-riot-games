@@ -8,16 +8,21 @@ import Link from 'next/link';
 export const revalidate = 300; // Revalidar cada 5 minutos
 
 export default async function Home() {
-  const { startDate, endDate, seasonName } = await getSeasonData();
+  const { startDate, endDate, seasonName, splits } = await getSeasonData();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
-      <JsonLd />
+      <JsonLd seasonName={seasonName} startDate={startDate} endDate={endDate} splits={splits} />
       <Navigation />
 
       {/* Contenido principal */}
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} />
+        <CountdownTimer
+          startDate={startDate}
+          endDate={endDate}
+          seasonName={seasonName}
+          splits={splits}
+        />
         
         {/* Content Sections - VISIBLE */}
         <div className="mt-16 space-y-8">

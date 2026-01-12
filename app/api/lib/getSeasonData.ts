@@ -1,15 +1,44 @@
 import { getRedisClient } from './redis';
 
-// Variables en memoria para desarrollo
-let devSeasonStartDate = '2025-01-09T00:00:00Z';
-let devSeasonEndDate = '2025-12-09T00:00:00Z';
-let devSeasonName = 'Season 2025';
+export interface Split {
+  splitNumber: number;
+  splitName: string | null;
+  startDate: string;
+  endDate: string;
+}
 
 export interface SeasonData {
   startDate: string;
   endDate: string;
   seasonName: string;
+  splits?: Split[];
 }
+
+// Variables en memoria para desarrollo (por defecto, temporada 2026 de ejemplo con 3 splits)
+let devSeasonStartDate = '2026-01-08T00:00:00Z';
+let devSeasonEndDate = '2027-01-08T00:00:00Z';
+let devSeasonName = 'Season 15 - Trials of Twilight';
+
+const devSeasonSplits: Split[] = [
+  {
+    splitNumber: 1,
+    splitName: 'For Demacia',
+    startDate: '2026-01-08T00:00:00Z',
+    endDate: '2026-04-30T23:59:59Z',
+  },
+  {
+    splitNumber: 2,
+    splitName: null,
+    startDate: '2026-05-01T00:00:00Z',
+    endDate: '2026-08-31T23:59:59Z',
+  },
+  {
+    splitNumber: 3,
+    splitName: null,
+    startDate: '2026-09-01T00:00:00Z',
+    endDate: '2027-01-08T00:00:00Z',
+  },
+];
 
 async function fetchSeasonDataFromAI(): Promise<SeasonData> {
   const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY;
@@ -19,7 +48,8 @@ async function fetchSeasonDataFromAI(): Promise<SeasonData> {
     return {
       startDate: devSeasonStartDate,
       endDate: devSeasonEndDate,
-      seasonName: devSeasonName
+      seasonName: devSeasonName,
+      splits: devSeasonSplits,
     };
   }
 
@@ -105,7 +135,8 @@ If you find Split dates instead of Season dates, ignore them and search for the 
     return {
       startDate: devSeasonStartDate,
       endDate: devSeasonEndDate,
-      seasonName: devSeasonName
+      seasonName: devSeasonName,
+      splits: devSeasonSplits,
     };
   }
 }
@@ -118,7 +149,8 @@ export async function getSeasonData(): Promise<SeasonData> {
     return {
       startDate: devSeasonStartDate,
       endDate: devSeasonEndDate,
-      seasonName: devSeasonName
+      seasonName: devSeasonName,
+      splits: devSeasonSplits,
     };
   }
 
@@ -128,10 +160,23 @@ export async function getSeasonData(): Promise<SeasonData> {
     const startDate = await redis.get<string>('lol_season_start');
     const endDate = await redis.get<string>('lol_season_end');
     const seasonName = await redis.get<string>('lol_season_name');
+    const splitsRaw = await redis.get<string>('lol_season_splits');
+
+    let splits: Split[] | undefined;
+    if (splitsRaw) {
+      try {
+        const parsed = JSON.parse(splitsRaw);
+        if (Array.isArray(parsed)) {
+          splits = parsed as Split[];
+        }
+      } catch (e) {
+        console.warn('⚠️ No se pudieron parsear los splits desde Redis:', e);
+      }
+    }
 
     if (startDate && endDate && seasonName) {
       console.log('✅ Datos obtenidos de Redis');
-      return { startDate, endDate, seasonName };
+      return { startDate, endDate, seasonName, splits };
     }
 
     // Si no hay datos en Redis, obtener de Perplexity
@@ -142,6 +187,7 @@ export async function getSeasonData(): Promise<SeasonData> {
     await redis.set('lol_season_start', aiData.startDate);
     await redis.set('lol_season_end', aiData.endDate);
     await redis.set('lol_season_name', aiData.seasonName);
+    // Nota: los splits se gestionan aparte en la clave lol_season_splits
 
     console.log('✅ Datos guardados en Redis');
     return aiData;
@@ -153,8 +199,17 @@ export async function getSeasonData(): Promise<SeasonData> {
 }
 
 // Función para actualizar datos en desarrollo
-export function updateDevSeasonData(startDate: string, endDate: string, seasonName: string) {
+export function updateDevSeasonData(startDate: string, endDate: string, seasonName: string, splits?: Split[]) {
   devSeasonStartDate = startDate;
   devSeasonEndDate = endDate;
   devSeasonName = seasonName;
+
+  if (splits && splits.length > 0) {
+    // Actualizar el contenido del array manteniendo la misma referencia
+    devSeasonSplits.length = 0;
+    devSeasonSplits.push(...splits);
+  }
 }
+
+// Helper (ej. para scripts o panel admin) para serializar splits a Redis:
+// Clave sugerida: "lol_season_splits" con el JSON.stringify(Split[])

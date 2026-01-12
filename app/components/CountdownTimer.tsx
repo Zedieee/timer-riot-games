@@ -9,16 +9,32 @@ interface TimeLeft {
   seconds: number;
 }
 
+interface SplitDefinition {
+  splitNumber: number;
+  splitName: string | null;
+  startDate: string;
+  endDate: string;
+}
+
+interface SplitProgressState extends SplitDefinition {
+  widthPercent: number;
+  progressPercent: number;
+  isCurrent: boolean;
+}
+
 interface CountdownTimerProps {
   startDate: string;
   endDate: string;
   seasonName: string;
+  splits?: SplitDefinition[];
 }
 
-export default function CountdownTimer({ startDate, endDate, seasonName }: CountdownTimerProps) {
+export default function CountdownTimer({ startDate, endDate, seasonName, splits }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [progress, setProgress] = useState(0);
   const [mounted, setMounted] = useState(false);
+  const [splitProgress, setSplitProgress] = useState<SplitProgressState[] | null>(null);
+  const [currentSplitLabel, setCurrentSplitLabel] = useState<string | null>(null);
 
   useEffect(() => {
     // Marcar como montado de forma asíncrona
@@ -56,11 +72,66 @@ export default function CountdownTimer({ startDate, endDate, seasonName }: Count
       return Math.min(Math.max((elapsed / total) * 100, 0), 100);
     };
 
+    const calculateSplitsProgress = () => {
+      if (!splits || splits.length === 0) {
+        return { states: null as SplitProgressState[] | null, label: null as string | null };
+      }
+
+      const seasonStart = new Date(startDate);
+      const end = new Date(endDate);
+      const total = end.getTime() - seasonStart.getTime();
+
+      if (total <= 0) {
+        return { states: null as SplitProgressState[] | null, label: null as string | null };
+      }
+
+      const now = new Date();
+
+      const states: SplitProgressState[] = splits.map((split) => {
+        const splitStart = new Date(split.startDate);
+        const splitEnd = new Date(split.endDate);
+        const duration = Math.max(splitEnd.getTime() - splitStart.getTime(), 0);
+
+        const widthPercent = duration > 0 ? (duration / total) * 100 : 0;
+
+        let progressPercent = 0;
+        if (duration > 0) {
+          if (now >= splitEnd) {
+            progressPercent = 100;
+          } else if (now <= splitStart) {
+            progressPercent = 0;
+          } else {
+            progressPercent = ((now.getTime() - splitStart.getTime()) / duration) * 100;
+          }
+        }
+
+        const isCurrent = now >= splitStart && now < splitEnd;
+
+        return {
+          ...split,
+          widthPercent: Math.min(Math.max(widthPercent, 0), 100),
+          progressPercent: Math.min(Math.max(progressPercent, 0), 100),
+          isCurrent,
+        };
+      });
+
+      const current = states.find((s) => s.isCurrent) || states[states.length - 1];
+
+      const label = current
+        ? `Split ${current.splitNumber}${current.splitName ? ` · ${current.splitName}` : ''}`
+        : null;
+
+      return { states, label };
+    };
+
     // Usar Promise para evitar el warning
     const updateTime = () => {
       Promise.resolve().then(() => {
         setTimeLeft(calculateTimeLeft());
         setProgress(calculateProgress());
+        const { states, label } = calculateSplitsProgress();
+        setSplitProgress(states);
+        setCurrentSplitLabel(label);
       });
     };
 
@@ -69,10 +140,13 @@ export default function CountdownTimer({ startDate, endDate, seasonName }: Count
     const interval = setInterval(() => {
       setTimeLeft(calculateTimeLeft());
       setProgress(calculateProgress());
+      const { states, label } = calculateSplitsProgress();
+      setSplitProgress(states);
+      setCurrentSplitLabel(label);
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [startDate, endDate, mounted]);
+  }, [startDate, endDate, mounted, splits]);
 
   if (!mounted) {
     return null; // Evitar hidratación mismatch
@@ -129,7 +203,7 @@ export default function CountdownTimer({ startDate, endDate, seasonName }: Count
       
       {/* Progress Card */}
       <div className="max-w-[600px] w-full mx-auto mb-12 p-8 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl">
-        <div className="flex justify-between items-center mb-4">
+        <div className="flex justify-between items-center mb-6">
           <span className="text-sm font-semibold text-[#A09B8C] uppercase tracking-[0.05em]">
             Season Progress
           </span>
@@ -137,12 +211,87 @@ export default function CountdownTimer({ startDate, endDate, seasonName }: Count
             {progress.toFixed(1)}%
           </span>
         </div>
-        <div className="h-[6px] bg-[rgba(200,170,110,0.1)] rounded-[3px] overflow-hidden">
-          <div 
-            className="h-full bg-gradient-to-r from-[#0BC6E3] to-[#C8AA6E] rounded-[3px] transition-all duration-1000"
-            style={{ width: `${progress}%` }}
-          />
+        <div className="h-[6px] bg-[rgba(200,170,110,0.1)] rounded-[3px] overflow-visible relative">
+          {splitProgress && splitProgress.length > 0 ? (
+            <div className="absolute inset-0 flex">
+              {splitProgress.map((split, index) => {
+                const startLabel = new Date(
+                  index === 0 ? startDate : split.startDate
+                ).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                });
+
+                const endLabel = new Date(split.endDate).toLocaleDateString('en-US', {
+                  month: 'short',
+                  day: 'numeric',
+                });
+
+                return (
+                  <div
+                    key={split.splitNumber}
+                    className="relative h-full"
+                    style={{ flexBasis: `${split.widthPercent}%`, flexGrow: 0, flexShrink: 0 }}
+                  >
+                    <div className="h-full w-full bg-[rgba(200,170,110,0.15)]" />
+                    <div
+                      className={`absolute inset-y-0 left-0 bg-gradient-to-r from-[#0BC6E3] to-[#C8AA6E] transition-all duration-1000 ${
+                        split.isCurrent ? '' : 'opacity-60'
+                      }`}
+                      style={{ width: `${split.progressPercent}%` }}
+                    />
+                    {index < splitProgress.length - 1 && (
+                      <div className="absolute right-0 top-0 bottom-0 w-px bg-[rgba(200,170,110,0.35)]" />
+                    )}
+
+                    {/* Fecha de inicio al inicio del segmento (solo texto pequeño pegado a la barra) */}
+                    {index === 0 && (
+                      <div className="absolute -top-5 left-0 text-[10px] text-[#5B5A56]">
+                        {startLabel}
+                      </div>
+                    )}
+
+                    {/* Fecha de fin al final de cada segmento */}
+                    <div className="absolute -top-5 right-0 text-[10px] text-[#5B5A56] text-right">
+                      {endLabel}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          ) : (
+            <div 
+              className="h-full bg-gradient-to-r from-[#0BC6E3] to-[#C8AA6E] rounded-[3px] transition-all duration-1000"
+              style={{ width: `${progress}%` }}
+            />
+          )}
         </div>
+
+        {splitProgress && splitProgress.length > 0 && (
+          <div className="mt-3 flex text-[11px] uppercase tracking-[0.1em] text-[#5B5A56]">
+            {splitProgress.map((split) => {
+              const endDateShort = new Date(split.endDate).toLocaleDateString('en-US', {
+                month: 'short',
+                day: 'numeric',
+              });
+
+              const label = split.splitName ? split.splitName : `Split ${split.splitNumber}`;
+
+              return (
+                <div
+                  key={split.splitNumber}
+                  className="text-center font-semibold"
+                  style={{ flexBasis: `${split.widthPercent}%`, flexGrow: 0, flexShrink: 0 }}
+                  title={`${label} · Ends ${endDateShort}`}
+                >
+                  <span className={split.isCurrent ? 'text-[#C8AA6E]' : 'text-[#5B5A56]'}>
+                    {label.toUpperCase()}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+        )}
       </div>
       
       {/* Season Dates */}

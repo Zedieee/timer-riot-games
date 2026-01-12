@@ -1,11 +1,54 @@
-export default function JsonLd() {
+interface JsonLdSplit {
+  splitNumber: number;
+  splitName: string | null;
+  startDate: string;
+  endDate: string;
+}
+
+interface JsonLdProps {
+  seasonName: string;
+  startDate: string;
+  endDate: string;
+  splits?: JsonLdSplit[];
+}
+
+export default function JsonLd({ seasonName, startDate, endDate, splits }: JsonLdProps) {
+  const seasonYear = new Date(startDate).getUTCFullYear();
+
+  const formattedSeasonEnd = new Date(endDate).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+
+  const splitFaqEntities = (splits || []).map((split) => {
+    const end = new Date(split.endDate).toLocaleDateString('en-US', {
+      year: 'numeric',
+      month: 'long',
+      day: 'numeric',
+    });
+
+    const splitLabel = split.splitName
+      ? `${seasonName} Split ${split.splitNumber} (${split.splitName})`
+      : `${seasonName} Split ${split.splitNumber}`;
+
+    return {
+      '@type': 'Question',
+      name: `When does LoL ${splitLabel} end?`,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: `LoL ${splitLabel} ends on ${end}. This timer tracks the exact countdown until the split finishes so you know how long you have left for ranked rewards.`,
+      },
+    };
+  });
+
   const structuredData = [
     // WebApplication
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
       name: 'LoL Season Timer',
-      description: 'Live countdown timer for League of Legends Season 2025. Track when the ranked season ends.',
+      description: `Live countdown timer for the current League of Legends ranked season (${seasonName}). Track when the season and its splits end, including Season ${seasonYear} Split 1, Split 2, and Split 3.`,
       url: 'https://endofseasontracker.com',
       applicationCategory: 'Utility',
       operatingSystem: 'Web Browser',
@@ -22,7 +65,7 @@ export default function JsonLd() {
           name: 'Riot Games',
         },
       },
-      keywords: 'League of Legends, LoL season end, ranked timer, season countdown, LoL 2025',
+      keywords: `League of Legends, LoL season end, ranked timer, season countdown, LoL ${seasonYear}, LoL Season ${seasonYear}, LoL Season ${seasonYear} Split 1, LoL Season ${seasonYear} Split 2, LoL Season ${seasonYear} Split 3`,
     },
     // Organization
     {
@@ -31,7 +74,7 @@ export default function JsonLd() {
       name: 'LoL Timer',
       url: 'https://endofseasontracker.com',
       logo: 'https://endofseasontracker.com/icon.png',
-      description: 'Your source for League of Legends season information, news, and countdown timers.',
+      description: 'Your source for League of Legends season information, split end dates, news, and countdown timers.',
       sameAs: [
         'https://twitter.com/loltimer', // Añadir cuando tengas
       ],
@@ -50,6 +93,22 @@ export default function JsonLd() {
         },
         'query-input': 'required name=search_term_string',
       },
+    },
+    // FAQ específico de fechas de fin de temporada y splits
+    {
+      '@context': 'https://schema.org',
+      '@type': 'FAQPage',
+      mainEntity: [
+        {
+          '@type': 'Question',
+          name: `When does the LoL ${seasonName} ranked season end?`,
+          acceptedAnswer: {
+            '@type': 'Answer',
+            text: `The current League of Legends ranked season (${seasonName}) is scheduled to end on ${formattedSeasonEnd}. This site provides a live countdown so you always know exactly how much time you have left.`,
+          },
+        },
+        ...splitFaqEntities,
+      ],
     },
   ];
 
