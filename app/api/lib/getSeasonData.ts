@@ -166,11 +166,17 @@ export async function getSeasonData(): Promise<SeasonData> {
     if (splitsRaw) {
       try {
         const parsed = JSON.parse(splitsRaw);
+
+        // Formato 1: directamente un array de splits
         if (Array.isArray(parsed)) {
           splits = parsed as Split[];
         }
+        // Formato 2: objeto con propiedad "splits": { "splits": [...] }
+        else if (parsed && Array.isArray((parsed as any).splits)) {
+          splits = (parsed as any).splits as Split[];
+        }
       } catch (e) {
-        console.warn('⚠️ No se pudieron parsear los splits desde Redis:', e);
+        console.warn('⚠️ No se pudieron parsear los splits desde Redis (lol_season_splits):', e);
       }
     }
 
