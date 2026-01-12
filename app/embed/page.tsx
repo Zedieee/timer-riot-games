@@ -1,7 +1,7 @@
 import SimpleTimer from '../components/SimpleTimer';
 import { getSeasonData } from '../api/lib/getSeasonData';
 
-export const revalidate = 300; // Revalidar cada 5 minutos
+export const dynamic = 'force-dynamic';
 
 export default async function EmbedPage(props: {
   searchParams: Promise<{ transparent?: string; split?: string }>;
