@@ -160,20 +160,29 @@ export async function getSeasonData(): Promise<SeasonData> {
     const startDate = await redis.get<string>('lol_season_start');
     const endDate = await redis.get<string>('lol_season_end');
     const seasonName = await redis.get<string>('lol_season_name');
-    const splitsRaw = await redis.get<string>('lol_season_splits');
+    const splitsRaw = await redis.get('lol_season_splits');
 
     let splits: Split[] | undefined;
     if (splitsRaw) {
       try {
-        const parsed = JSON.parse(splitsRaw);
-
-        // Formato 1: directamente un array de splits
-        if (Array.isArray(parsed)) {
-          splits = parsed as Split[];
+        // Caso 1: Vercel KV / Upstash ya devuelven el JSON parseado
+        if (Array.isArray(splitsRaw)) {
+          splits = splitsRaw as Split[];
+        } else if (typeof splitsRaw === 'object' && (splitsRaw as any) !== null) {
+          const maybeSplits = (splitsRaw as any).splits;
+          if (Array.isArray(maybeSplits)) {
+            splits = maybeSplits as Split[];
+          }
         }
-        // Formato 2: objeto con propiedad "splits": { "splits": [...] }
-        else if (parsed && Array.isArray((parsed as any).splits)) {
-          splits = (parsed as any).splits as Split[];
+        // Caso 2: valor string que contiene JSON
+        else if (typeof splitsRaw === 'string') {
+          const parsed = JSON.parse(splitsRaw);
+
+          if (Array.isArray(parsed)) {
+            splits = parsed as Split[];
+          } else if (parsed && Array.isArray((parsed as any).splits)) {
+            splits = (parsed as any).splits as Split[];
+          }
         }
       } catch (e) {
         console.warn('⚠️ No se pudieron parsear los splits desde Redis (lol_season_splits):', e);
