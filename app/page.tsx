@@ -23,6 +23,19 @@ export default async function Home() {
           seasonName={seasonName}
           splits={splits}
         />
+
+        {/* Season / Splits / Acts summary */}
+        <section className="mt-6 bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-6 flex flex-col md:flex-row gap-4 md:items-center">
+          <div>
+            <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-1">
+              Current ranked season, splits & acts
+            </h2>
+            <p className="text-[#A09B8C] text-sm leading-relaxed">
+              This timer tracks the full ranked season plus every split/act announced by Riot for this year. 
+              Use the split bar below the timer to focus the countdown on a specific split, or keep it on the full season to see exactly when all ranked rewards lock in.
+            </p>
+          </div>
+        </section>
         
         {/* Content Sections - VISIBLE */}
         <div className="mt-16 space-y-8">
@@ -81,6 +94,15 @@ export default async function Home() {
                 <h4 className="text-lg font-semibold text-[#F0E6D2] mb-3">Season Rewards Explained</h4>
                 <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
                   Players who reach Gold rank or higher by the season's end receive exclusive Victorious skins, which are never available again after the season concludes. Additionally, you earn a special loading screen border that displays your achievement to other players, ranked profile icons, and Ranked Armor cosmetics. The rewards are based on your highest rank achieved during the season, not your ending rank, so even if you drop from Gold to Silver, you'll still receive Gold rewards. However, you must maintain Honor Level 2 or higher to be eligible for end-of-season rewards.
+                </p>
+              </div>
+              <div>
+                <h4 className="text-lg font-semibold text-[#F0E6D2] mb-3">How Splits and Acts Work</h4>
+                <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem] mb-3">
+                  Modern ranked seasons in League of Legends are broken into smaller segments, often called splits or acts. Each split has its own start and end date, with milestone rewards you earn as you keep playing ranked. When a split ends, your rank carries over into the next segment, but the progress bar for split rewards is reset.
+                </p>
+                <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
+                  This site tracks every official split/act for the current season. The progress bar under the main timer is divided into sections for each split, and you can click a split name to see a dedicated countdown for that part of the season. That way you always know both how long is left in the full season and how much time remains to finish your current split rewards.
                 </p>
               </div>
               <div>
