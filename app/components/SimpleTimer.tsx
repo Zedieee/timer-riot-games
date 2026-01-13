@@ -18,8 +18,6 @@ export default function SimpleTimer({ endDate, transparent = false }: SimpleTime
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
   useEffect(() => {
-    if (!mounted) return;
-
     const calculateTimeLeft = () => {
       const now = new Date();
       const end = new Date(endDate);
