@@ -18,6 +18,7 @@ interface NewsArticle {
   source_url: string;
   slug: string;
   image_url?: string;
+  views?: number;
 }
 
 const ITEMS_PER_PAGE = 12;
@@ -29,7 +30,7 @@ async function getNews(page: number): Promise<{ articles: NewsArticle[], total: 
     // Optimized query with select only needed fields for listing
     const { data, error, count } = await supabase
       .from('news')
-      .select('id, title, summary, category, date, slug, image_url, source, source_url, content', { count: 'exact' })
+      .select('id, title, summary, category, date, slug, image_url, source, source_url, content, views', { count: 'exact' })
       .order('date', { ascending: false })
       .range(offset, offset + ITEMS_PER_PAGE - 1);
 

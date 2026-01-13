@@ -18,4 +18,5 @@ export interface NewsArticle {
   image_url?: string;
   scraped_content?: string;
   created_at: string;
+  views?: number;
 }

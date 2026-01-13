@@ -17,6 +17,7 @@ interface BlogArticle {
   source_url: string;
   slug: string;
   image_url?: string;
+  views?: number;
 }
 
 async function getArticle(slug: string): Promise<BlogArticle | null> {
@@ -97,6 +98,16 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
   if (!article) {
     notFound();
+  }
+
+  try {
+    const currentViews = typeof article.views === 'number' ? article.views : 0;
+    await supabase
+      .from('news')
+      .update({ views: currentViews + 1 })
+      .eq('id', article.id);
+  } catch (error) {
+    console.error('Error incrementing article views:', error);
   }
 
   return (

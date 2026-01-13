@@ -4,11 +4,56 @@ import JsonLd from './components/JsonLd';
 import NewsletterSignup from './components/NewsletterSignup';
 import { getSeasonData } from './api/lib/getSeasonData';
 import Link from 'next/link';
+import { supabase } from '@/lib/supabase';
 
 export const revalidate = 300; // Revalidar cada 5 minutos
 
+interface FeaturedNewsArticle {
+  id: string;
+  title: string;
+  summary: string;
+  category: 'riot' | 'esports' | 'streamers' | 'patches';
+  date: string;
+  slug: string;
+  image_url?: string;
+  views?: number;
+}
+
+const featuredCategoryAccent: Record<FeaturedNewsArticle['category'], string> = {
+  riot: 'from-[#C8AA6E]/32 via-[#161822] to-[#0C0F16]',
+  esports: 'from-[#0BC6E3]/32 via-[#161822] to-[#0C0F16]',
+  streamers: 'from-purple-500/32 via-[#161822] to-[#0C0F16]',
+  patches: 'from-emerald-500/32 via-[#161822] to-[#0C0F16]',
+};
+
+async function getFeaturedNews(): Promise<FeaturedNewsArticle[]> {
+  try {
+    const sevenDaysAgo = new Date();
+    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
+
+    const { data, error } = await supabase
+      .from('news')
+      .select('id, title, summary, image_url, category, date, slug, views')
+      .gte('date', sevenDaysAgo.toISOString())
+      .order('views', { ascending: false })
+      .order('date', { ascending: false })
+      .limit(3);
+
+    if (error) {
+      console.error('Error fetching featured news:', error);
+      return [];
+    }
+
+    return data || [];
+  } catch (error) {
+    console.error('Unexpected error fetching featured news:', error);
+    return [];
+  }
+}
+
 export default async function Home() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();
+  const featuredNews = await getFeaturedNews();
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
@@ -50,10 +95,85 @@ export default async function Home() {
             <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem] mb-4">
               Our timer provides precise, second-by-second tracking of the remaining time in the current season. Unlike static date announcements that require you to calculate the time yourself, our countdown automatically updates and accounts for all time zones, ensuring you always know exactly how much time you have left to achieve your ranked goals. Whether you're pushing for Gold to get that Victorious skin, grinding to Diamond for bragging rights, or making a final push to Challenger, knowing exactly when the season ends is crucial for planning your ranked journey.
             </p>
-            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
+            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem] mb-4">
               The tool also shows your season progress as a percentage, helping you visualize how much of the season has passed and how much time remains. This is particularly useful for players who set time-based goals or want to pace their ranked climb throughout the season. With over 180 million monthly players globally, League of Legends remains one of the world's most competitive games, and missing the season deadline means waiting months for another chance at ranked rewards.
             </p>
+            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
+              Beyond the main timer, LoL Season Timer offers curated League of Legends news, free ranked calculators on the <Link href="/tools" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">Tools</Link> page, an embeddable countdown for streams and websites, and email reminders before the season ends. We are also planning future countdowns for Teamfight Tactics, Valorant ranked acts and upcoming Riot titles like 2XKO.
+            </p>
           </section>
+
+          {featuredNews.length > 0 && (
+            <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
+              <div className="flex items-center justify-between gap-4 mb-6">
+                <div>
+                  <h2 className="text-3xl font-bold text-[#F0E6D2] tracking-tight">Featured LoL News</h2>
+                  <p className="text-[#A09B8C] text-sm mt-1">
+                    Hand-picked recent articles from our news section, focusing on updates that matter for ranked players.
+                  </p>
+                </div>
+                <Link
+                  href="/news"
+                  className="hidden sm:inline-flex items-center text-sm font-semibold text-[#C8AA6E] hover:text-[#F0E6D2] transition-colors"
+                >
+                  View all news →
+                </Link>
+              </div>
+
+              <div className="grid gap-6 md:grid-cols-3">
+                {featuredNews.map((article) => {
+                  const dateLabel = new Date(article.date).toLocaleDateString('en-US', {
+                    month: 'short',
+                    day: 'numeric',
+                    year: 'numeric',
+                  });
+
+                  const summaryShort = article.summary.length > 180
+                    ? article.summary.slice(0, 177) + '...'
+                    : article.summary;
+
+                  return (
+                    <Link
+                      key={article.id}
+                      href={`/news/${article.slug}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className={`group bg-gradient-to-b ${featuredCategoryAccent[article.category]} border border-[rgba(200,170,110,0.16)] rounded-xl overflow-hidden hover:border-[rgba(200,170,110,0.35)] transition-colors flex flex-col`}
+                    >
+                      <div className="p-5 flex flex-col flex-1">
+                        <div className="flex items-center justify-between gap-3 mb-2 text-xs text-[#D4D2CE]">
+                          <span className="uppercase tracking-[0.12em] font-semibold">
+                            {article.category}
+                          </span>
+                          <span>{dateLabel}</span>
+                        </div>
+                        <h3 className="text-lg font-bold text-[#F0E6D2] mb-2 group-hover:text-[#C8AA6E] transition-colors">
+                          {article.title}
+                        </h3>
+                        <p className="text-[#A09B8C] text-sm leading-relaxed mb-3 flex-1">
+                          {summaryShort}
+                        </p>
+                        {typeof article.views === 'number' && (
+                          <span className="text-[11px] text-[#5B5A56]">
+                            {article.views} {article.views === 1 ? 'view' : 'views'}
+                          </span>
+                        )}
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+
+              <div className="mt-6 text-center sm:hidden">
+                <Link
+                  href="/news"
+                  className="inline-flex items-center text-sm font-semibold text-[#C8AA6E] hover:text-[#F0E6D2] transition-colors"
+                >
+                  View all news →
+                </Link>
+              </div>
+            </section>
+          )}
 
           <div className="grid md:grid-cols-2 gap-8">
             <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
