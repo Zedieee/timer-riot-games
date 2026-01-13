@@ -16,11 +16,6 @@ interface SimpleTimerProps {
 
 export default function SimpleTimer({ endDate, transparent = false }: SimpleTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    Promise.resolve().then(() => setMounted(true));
-  }, []);
 
   useEffect(() => {
     if (!mounted) return;
@@ -55,11 +50,7 @@ export default function SimpleTimer({ endDate, transparent = false }: SimpleTime
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [endDate, mounted]);
-
-  if (!mounted) {
-    return null;
-  }
+  }, [endDate]);
 
   return (
     <div className="flex justify-center gap-4 md:gap-6">

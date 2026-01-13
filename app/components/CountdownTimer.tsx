@@ -32,7 +32,6 @@ interface CountdownTimerProps {
 export default function CountdownTimer({ startDate, endDate, seasonName, splits }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [progress, setProgress] = useState(0);
-  const [mounted, setMounted] = useState(false);
   const [splitProgress, setSplitProgress] = useState<SplitProgressState[] | null>(null);
   const [currentSplitLabel, setCurrentSplitLabel] = useState<string | null>(null);
   const [targetEndDate, setTargetEndDate] = useState<string>(endDate);
@@ -40,13 +39,6 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
   const [selectedSplitNumber, setSelectedSplitNumber] = useState<number | null>(null);
 
   useEffect(() => {
-    // Marcar como montado de forma asíncrona
-    Promise.resolve().then(() => setMounted(true));
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
     const calculateTimeLeft = () => {
       const now = new Date();
       const end = new Date(targetEndDate);
@@ -149,7 +141,7 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
     }, 1000);
 
     return () => clearInterval(interval);
-  }, [startDate, endDate, mounted, splits, targetEndDate]);
+  }, [startDate, endDate, splits, targetEndDate]);
 
   // Si cambia la fecha de fin global (nueva season), reseteamos el objetivo al final de temporada
   useEffect(() => {
@@ -157,10 +149,6 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
     setTargetLabel('season');
     setSelectedSplitNumber(null);
   }, [endDate]);
-
-  if (!mounted) {
-    return null; // Evitar hidratación mismatch
-  }
 
   return (
     <div className="flex flex-col items-center w-full text-center mb-12">
