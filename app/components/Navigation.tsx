@@ -15,6 +15,7 @@ export default function Navigation() {
     { href: '/', label: 'Home' },
     { href: '/news', label: 'News' },
     { href: '/tools', label: 'Tools' },
+    { href: '/guides', label: 'Guides' },
     { href: '/about', label: 'About' },
     { href: '/contact', label: 'Contact' },
     { href: '/privacy', label: 'Privacy' },

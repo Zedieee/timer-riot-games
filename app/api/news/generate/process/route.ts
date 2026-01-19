@@ -29,6 +29,15 @@ export async function POST(request: Request) {
       );
     }
 
+    // Interruptor global para desactivar procesamiento de noticias generadas
+    if (process.env.NEWS_CRON_ENABLED !== 'true') {
+      return NextResponse.json({
+        success: false,
+        status: 'disabled',
+        message: 'Generated news processing disabled via NEWS_CRON_ENABLED env var (set to "true" to enable)',
+      });
+    }
+
     const article: ProcessArticleRequest = await request.json();
     
     console.log(`\n🔄 Processing article: ${article.title.substring(0, 60)}...`);

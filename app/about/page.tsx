@@ -24,6 +24,19 @@ export default function AboutPage() {
           </section>
 
           <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
+            <h2 className="text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">How to Use the Site</h2>
+            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem] mb-3">
+              The homepage shows a live countdown to the official end of the current ranked season and each individual split. You can switch the focus of the timer between full season and splits, which helps you plan when to push hardest and when to take a break.
+            </p>
+            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem] mb-3">
+              The Tools section includes free calculators that turn your current rank, LP, winrate, and available time into concrete numbers: required games, estimated hours, and a rough success probability. This is especially useful in the last weeks of the season when you need to know whether your target rank is still realistic.
+            </p>
+            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
+              If you stream or create content, the embed configuration page lets you generate a lightweight browser source for OBS or your website that always shows an up-to-date countdown without manual edits. Our goal is to make season timing information easy to understand and easy to share.
+            </p>
+          </section>
+
+          <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
             <h2 className="text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Who We Serve</h2>
             <ul className="space-y-2">
               <li className="text-[#A09B8C] text-[0.9375rem] pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Ranked players who need to track season end dates</li>

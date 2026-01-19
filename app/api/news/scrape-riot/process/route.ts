@@ -74,6 +74,15 @@ export async function POST(request: Request) {
       );
     }
 
+    // Interruptor global para desactivar scraping de noticias
+    if (process.env.NEWS_CRON_ENABLED !== 'true') {
+      return NextResponse.json({
+        success: false,
+        status: 'disabled',
+        message: 'Riot single-article processing disabled via NEWS_CRON_ENABLED env var (set to "true" to enable)',
+      });
+    }
+
     const body = await request.json();
     const { url, title, image, category: suggestedCategory } = body;
 

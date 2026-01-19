@@ -75,6 +75,10 @@ export async function generateMetadata({
     alternates: {
       canonical: page === 1 ? '/news' : `/news?page=${page}`,
     },
+    robots: {
+      index: false,
+      follow: true,
+    },
   };
 }
 

@@ -7,8 +7,12 @@ Sitemap: https://endofseasontracker.com/sitemap.xml
 
 # Google AdSense - Only allow content pages
 User-agent: Mediapartners-Google
+Disallow: /news
+Disallow: /api
+Disallow: /embed
 Allow: /
 Allow: /about
 Allow: /contact
 Allow: /privacy
-Disallow: /embed
+Allow: /terms
+Allow: /tools

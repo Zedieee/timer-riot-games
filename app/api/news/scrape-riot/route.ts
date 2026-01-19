@@ -168,6 +168,15 @@ export async function POST(request: Request) {
       );
     }
 
+    // Interruptor global para desactivar scraping de noticias
+    if (process.env.NEWS_CRON_ENABLED !== 'true') {
+      return NextResponse.json({
+        success: false,
+        status: 'disabled',
+        message: 'Riot news scraping disabled via NEWS_CRON_ENABLED env var (set to "true" to enable)',
+      });
+    }
+
     // Obtener parámetros de la URL para paginación
     const url = new URL(request.url);
     const offset = parseInt(url.searchParams.get('offset') || '0');

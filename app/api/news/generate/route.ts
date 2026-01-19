@@ -168,11 +168,11 @@ If no recent news found, return an empty array [].`
 export async function POST(request: Request) {
   try {
     // Interruptor para desactivar el cron sin desplegar
-    if (process.env.NEWS_CRON_ENABLED === 'false') {
+    if (process.env.NEWS_CRON_ENABLED !== 'true') {
       return NextResponse.json({
         success: false,
         status: 'disabled',
-        message: 'News cron disabled via NEWS_CRON_ENABLED env var',
+        message: 'News cron disabled via NEWS_CRON_ENABLED env var (set to "true" to enable)',
       });
     }
     // Verificar si es un cron de Vercel o una llamada manual

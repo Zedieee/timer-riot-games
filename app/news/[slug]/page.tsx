@@ -60,6 +60,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!article) {
     return {
       title: 'Article Not Found',
+      robots: {
+        index: false,
+        follow: true,
+      },
     };
   }
 
@@ -69,6 +73,10 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: `${article.title} - LoL News`,
     description: article.summary,
+    robots: {
+      index: false,
+      follow: true,
+    },
     openGraph: {
       title: article.title,
       description: article.summary,
