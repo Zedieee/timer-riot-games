@@ -1,9 +1,9 @@
 name: Scrape Riot News Daily
 
 on:
-  schedule:
-    # Runs at 10 AM CST (4 PM UTC) every day
-    - cron: '0 16 * * *'
+  # Automatic schedule disabled to comply with AdSense content guidelines
+  # schedule:
+  #   - cron: '0 16 * * *'
   workflow_dispatch: # Permite ejecutar manualmente desde GitHub Actions
 
 jobs:

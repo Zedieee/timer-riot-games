@@ -1,9 +1,9 @@
 name: Generate Daily News
 
 on:
-  schedule:
-    # Runs at 8:00 AM CST (2:00 PM UTC) every day
-    - cron: '0 14 * * *'
+  # Automatic schedule disabled to comply with AdSense content guidelines
+  # schedule:
+  #   - cron: '0 14 * * *'
   workflow_dispatch:  # Allows manual trigger from GitHub Actions tab
 
 jobs:
