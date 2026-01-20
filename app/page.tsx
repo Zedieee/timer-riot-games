@@ -2,6 +2,7 @@ import CountdownTimer from './components/CountdownTimer';
 import Navigation from './components/Navigation';
 import JsonLd from './components/JsonLd';
 import NewsletterSignup from './components/NewsletterSignup';
+import AdSense from './components/AdSense';
 import { getSeasonData } from './api/lib/getSeasonData';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -59,6 +60,26 @@ export default async function Home() {
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
       <JsonLd seasonName={seasonName} startDate={startDate} endDate={endDate} splits={splits} />
       <Navigation />
+
+      {/* Left Sidebar Ad - desktop only */}
+      <div className="hidden xl:block">
+        <div className="fixed left-6 top-1/2 -translate-y-1/2 z-20">
+          <AdSense
+            adSlot="2056946334"
+            style={{ display: 'block' }}
+          />
+        </div>
+      </div>
+
+      {/* Right Sidebar Ad - desktop only */}
+      <div className="hidden xl:block">
+        <div className="fixed right-6 top-1/2 -translate-y-1/2 z-20">
+          <AdSense
+            adSlot="2152315107"
+            style={{ display: 'block' }}
+          />
+        </div>
+      </div>
 
       {/* Contenido principal */}
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
