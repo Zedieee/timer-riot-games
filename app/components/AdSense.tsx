@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 
 interface AdSenseProps {
   adSlot: string;
@@ -15,7 +15,15 @@ export default function AdSense({
   fullWidthResponsive = true,
   style = { display: 'block' }
 }: AdSenseProps) {
+  const adRef = useRef<HTMLModElement | null>(null);
+
   useEffect(() => {
+    // Evitar ejecutar AdSense si el contenedor no está visible o no tiene ancho
+    const node = adRef.current as unknown as HTMLElement | null;
+    if (!node || node.offsetWidth === 0 || node.offsetHeight === 0) {
+      return;
+    }
+
     try {
       // @ts-expect-error - AdSense global object
       (window.adsbygoogle = window.adsbygoogle || []).push({});
@@ -33,6 +41,7 @@ export default function AdSense({
   return (
     <ins
       className="adsbygoogle"
+      ref={adRef as React.RefObject<any>}
       style={style}
       data-ad-client={adClient}
       data-ad-slot={adSlot}
