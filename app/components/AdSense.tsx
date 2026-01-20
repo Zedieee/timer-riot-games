@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 interface AdSenseProps {
   adSlot: string;
@@ -15,9 +15,17 @@ export default function AdSense({
   fullWidthResponsive = true,
   style = { display: 'block' }
 }: AdSenseProps) {
+  const [showFallback, setShowFallback] = useState(false);
   const adRef = useRef<HTMLModElement | null>(null);
 
+  const adClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+
   useEffect(() => {
+    if (!adClient) {
+      setShowFallback(true);
+      return;
+    }
+
     // Evitar ejecutar AdSense si el contenedor no está visible o no tiene ancho
     const node = adRef.current as unknown as HTMLElement | null;
     if (!node || node.offsetWidth === 0 || node.offsetHeight === 0) {
@@ -29,13 +37,33 @@ export default function AdSense({
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch (err) {
       console.error('AdSense error:', err);
+      setShowFallback(true);
+      return;
     }
-  }, []);
+ 
+    // Si después de un tiempo razonable el slot sigue sin altura, asumimos bloqueo y mostramos fallback
+    const timeoutId = window.setTimeout(() => {
+      const currentNode = adRef.current as unknown as HTMLElement | null;
+      if (currentNode && currentNode.offsetHeight === 0) {
+        setShowFallback(true);
+      }
+    }, 4000);
 
-  const adClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
+    return () => {
+      window.clearTimeout(timeoutId);
+    };
+  }, [adClient]);
 
-  if (!adClient) {
-    return null; // No mostrar ads en desarrollo si no hay client ID
+  if (showFallback) {
+    return (
+      <div className="flex justify-center items-center" style={style}>
+        <img
+          src="/adblock-reminder.png"
+          alt="Please consider disabling ad blocker to support the site"
+          className="max-w-full h-auto"
+        />
+      </div>
+    );
   }
 
   return (

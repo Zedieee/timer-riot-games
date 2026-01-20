@@ -1,5 +1,6 @@
 import Navigation from '../components/Navigation';
 import SupportButton from '../components/SupportButton';
+import AdSense from '../components/AdSense';
 
 export const metadata = {
   title: 'LoL Ranked Season Planning Guide',
@@ -23,6 +24,14 @@ export default function GuidesPage() {
           generic advice, this walkthrough focuses on practical steps using the
           tools available on this site.
         </p>
+
+        {/* In-content Ad - Guides */}
+        <div className="my-8 flex justify-center">
+          <AdSense
+            adSlot="2056946334"
+            style={{ display: 'block', width: '100%', maxWidth: 728, minHeight: 90 }}
+          />
+        </div>
 
         <div className="space-y-10">
           <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">

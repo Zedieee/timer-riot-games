@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Navigation from '@/app/components/Navigation';
 import SupportButton from '@/app/components/SupportButton';
+import AdSense from '@/app/components/AdSense';
 import Link from 'next/link';
 
 export const metadata: Metadata = {
@@ -51,6 +52,14 @@ export default function ToolsPage() {
           <p className="text-[#A09B8C] text-xl max-w-2xl mx-auto">
             Free calculators and tools to help you climb the ranked ladder in Season 2025
           </p>
+        </div>
+
+        {/* In-content Ad - Tools header */}
+        <div className="mb-12 flex justify-center">
+          <AdSense
+            adSlot="2152315107"
+            style={{ display: 'block', width: '100%', maxWidth: 728, minHeight: 90 }}
+          />
         </div>
 
         {/* Tools Grid */}
