@@ -66,7 +66,7 @@ export default async function Home() {
         <div className="fixed left-6 top-1/2 -translate-y-1/2 z-20">
           <AdSense
             adSlot="2056946334"
-            style={{ display: 'block' }}
+            style={{ display: 'block', width: 160, height: 600 }}
           />
         </div>
       </div>
@@ -76,7 +76,7 @@ export default async function Home() {
         <div className="fixed right-6 top-1/2 -translate-y-1/2 z-20">
           <AdSense
             adSlot="2152315107"
-            style={{ display: 'block' }}
+            style={{ display: 'block', width: 160, height: 600 }}
           />
         </div>
       </div>
