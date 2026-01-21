@@ -38,11 +38,34 @@ export async function POST(request: Request) {
     }
 
     // Check if email already exists
-    const { data: existing } = await supabase
+    const { data: existing, error: selectError } = await supabase
       .from('newsletter_subscribers')
       .select('email')
       .eq('email', trimmedEmail)
-      .single();
+      .maybeSingle();
+
+    if (selectError) {
+      console.error('Supabase select error (newsletter_subscribers):', selectError);
+
+      // Error típico cuando la tabla no existe aún
+      if (
+        selectError.code === '42P01' ||
+        selectError.message?.includes('does not exist')
+      ) {
+        return NextResponse.json(
+          {
+            error:
+              'Newsletter database table is not set up yet. Please run supabase-newsletter-setup.sql in Supabase.',
+          },
+          { status: 500 }
+        );
+      }
+
+      return NextResponse.json(
+        { error: 'Failed to check existing subscription. Please try again.' },
+        { status: 500 }
+      );
+    }
 
     if (existing) {
       return NextResponse.json(
@@ -63,9 +86,15 @@ export async function POST(request: Request) {
       ]);
 
     if (error) {
-      console.error('Supabase error:', error);
+      console.error('Supabase insert error (newsletter_subscribers):', error);
+
+      const message =
+        process.env.NODE_ENV !== 'production' && error.message
+          ? `Failed to subscribe: ${error.message}`
+          : 'Failed to subscribe. Please try again.';
+
       return NextResponse.json(
-        { error: 'Failed to subscribe. Please try again.' },
+        { error: message },
         { status: 500 }
       );
     }
