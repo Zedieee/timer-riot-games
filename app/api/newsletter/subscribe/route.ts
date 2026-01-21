@@ -88,13 +88,40 @@ export async function POST(request: Request) {
     if (error) {
       console.error('Supabase insert error (newsletter_subscribers):', error);
 
-      const message =
-        process.env.NODE_ENV !== 'production' && error.message
-          ? `Failed to subscribe: ${error.message}`
-          : 'Failed to subscribe. Please try again.';
+      // Mapear algunos errores comunes de Supabase/Postgres a mensajes útiles
+      if (error.code === '23505') {
+        // Violación de unique constraint (email duplicado)
+        return NextResponse.json(
+          { error: 'Email already subscribed' },
+          { status: 400 }
+        );
+      }
+
+      if (error.code === '42P01' || error.message?.includes('does not exist')) {
+        return NextResponse.json(
+          {
+            error:
+              'Newsletter database table is not set up yet. Please run supabase-newsletter-setup.sql in Supabase.',
+          },
+          { status: 500 }
+        );
+      }
+
+      if (error.code === '42501' || error.message?.includes('permission denied')) {
+        return NextResponse.json(
+          {
+            error:
+              'Newsletter database permissions are not configured. Check RLS policies for newsletter_subscribers in Supabase.',
+          },
+          { status: 500 }
+        );
+      }
 
       return NextResponse.json(
-        { error: message },
+        {
+          error: 'Failed to subscribe. Please try again.',
+          code: error.code,
+        },
         { status: 500 }
       );
     }
