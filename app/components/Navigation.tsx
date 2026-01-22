@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
 import SupportButton from './SupportButton';
+import PageViews from './PageViews';
 
 export default function Navigation() {
   const pathname = usePathname();
@@ -47,6 +48,7 @@ export default function Navigation() {
               </Link>
             ))}
             <SupportButton variant="small" />
+            <PageViews slug="home" />
           </div>
 
           {/* Mobile Menu Button */}
@@ -91,8 +93,9 @@ export default function Navigation() {
                   {link.label}
                 </Link>
               ))}
-              <div className="pt-2">
+              <div className="pt-2 flex items-center justify-between gap-3">
                 <SupportButton variant="small" />
+                <PageViews slug="home" />
               </div>
             </div>
           </div>

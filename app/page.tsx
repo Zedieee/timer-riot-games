@@ -3,7 +3,6 @@ import Navigation from './components/Navigation';
 import JsonLd from './components/JsonLd';
 import NewsletterSignup from './components/NewsletterSignup';
 import AdSense from './components/AdSense';
-import PageViews from './components/PageViews';
 import { getSeasonData } from './api/lib/getSeasonData';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase';
@@ -90,8 +89,6 @@ export default async function Home() {
           seasonName={seasonName}
           splits={splits}
         />
-
-        <PageViews slug="home" />
 
         {/* Season / Splits / Acts summary */}
         <section className="mt-6 bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-6 flex flex-col md:flex-row gap-4 md:items-center">
