@@ -41,10 +41,16 @@ export default function AdSense({
       return;
     }
  
-    // Si después de un tiempo razonable el slot sigue sin altura, asumimos bloqueo y mostramos fallback
+    // Si después de un tiempo razonable el slot sigue vacío (sin contenido), asumimos bloqueo o falta de fill y mostramos fallback
     const timeoutId = window.setTimeout(() => {
       const currentNode = adRef.current as unknown as HTMLElement | null;
-      if (currentNode && currentNode.offsetHeight === 0) {
+      if (!currentNode) return;
+
+      const hasContent = currentNode.innerHTML.trim().length > 0;
+
+      // Para unidades con altura fija (p.ej. 160x600), la altura puede ser > 0 incluso si no hay anuncio.
+      // En ese caso nos guiamos por la ausencia de contenido dentro del <ins>.
+      if (!hasContent) {
         setShowFallback(true);
       }
     }, 4000);
