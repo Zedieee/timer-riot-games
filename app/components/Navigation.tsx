@@ -14,6 +14,7 @@ export default function Navigation() {
   
   const links = [
     { href: '/', label: 'Home' },
+    { href: '/tft', label: 'TFT Timer' },
     { href: '/news', label: 'News' },
     { href: '/tools', label: 'Tools' },
     { href: '/guides', label: 'Guides' },
