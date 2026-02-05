@@ -83,8 +83,10 @@ export default function RootLayout({
         <Script
           id="monetag-vignette"
           strategy="afterInteractive"
-          src="https://gizokraijaw.net/vignette.min.js"
-          data-zone="10570793"
+          dangerouslySetInnerHTML={{
+            __html:
+              "(function(s){s.dataset.zone='10570793',s.src='https://gizokraijaw.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))",
+          }}
         />
         {children}
         <Analytics />
