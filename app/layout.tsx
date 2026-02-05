@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import Script from "next/script";
 import { Analytics } from '@vercel/analytics/react';
 import "./globals.css";
 
@@ -79,6 +80,12 @@ export default function RootLayout({
         className={`${inter.variable} font-sans antialiased bg-black text-[#F0E6D2]`}
         style={{ fontFamily: 'var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif' }}
       >
+        <Script
+          id="monetag-vignette"
+          strategy="afterInteractive"
+          src="https://gizokraijaw.net/vignette.min.js"
+          data-zone="10570793"
+        />
         {children}
         <Analytics />
       </body>
