@@ -88,6 +88,7 @@ export default function RootLayout({
               "(function(s){s.dataset.zone='10570793',s.src='https://gizokraijaw.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))",
           }}
         />
+        <script>(function(s){s.dataset.zone='10570793',s.src='https://gizokraijaw.net/vignette.min.js'})([document.documentElement, document.body].filter(Boolean).pop().appendChild(document.createElement('script')))</script>
         {children}
         <Analytics />
       </body>
