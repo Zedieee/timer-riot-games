@@ -1,11 +1,11 @@
 export const metadata = {
   robots: {
-    index: false,
-    follow: false,
+    index: true,
+    follow: true,
     googleBot: {
-      index: false,
-      follow: false,
-      'max-image-preview': 'none',
+      index: true,
+      follow: true,
+      'max-image-preview': 'large',
       'max-snippet': -1,
     },
   },
@@ -19,9 +19,9 @@ export default function EmbedLayout({
   return (
     <html lang="es" style={{ background: 'transparent' }}>
       <head>
-        <meta name="robots" content="noindex, nofollow" />
-        <meta name="googlebot" content="noindex, nofollow" />
-        <meta name="googlebot-news" content="noindex, nofollow" />
+        <meta name="robots" content="index, follow" />
+        <meta name="googlebot" content="index, follow" />
+        <meta name="googlebot-news" content="index, follow" />
       </head>
       <body style={{ background: 'transparent', margin: 0, padding: 0 }}>
         {children}
