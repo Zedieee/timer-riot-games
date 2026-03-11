@@ -99,9 +99,7 @@ export default async function Home() {
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] leading-tight tracking-tight mb-4">
             When does the League of Legends ranked season end?
           </h1>
-          <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed mb-4">
-            The current ranked split in League of Legends ends in the live countdown below. Google and players look for this exact query every day—so this page keeps the timer front and center while answering the most common season-end questions with clear, indexable text.
-          </p>
+          
           <div className="flex flex-wrap gap-3 text-sm text-[#A09B8C]">
             <Link href="/lol-season-end" className="underline decoration-[#C8AA6E]/50 hover:text-[#F0E6D2]">LoL season end</Link>
             <span className="text-[#5B5A56]">•</span>
