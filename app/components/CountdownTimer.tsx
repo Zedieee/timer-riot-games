@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { formatSplitLabel, getSplitByNumber } from '@/lib/splits';
 
 interface TimeLeft {
   days: number;
@@ -27,9 +28,10 @@ interface CountdownTimerProps {
   endDate: string;
   seasonName: string;
   splits?: SplitDefinition[];
+  defaultSplitNumber?: number;
 }
 
-export default function CountdownTimer({ startDate, endDate, seasonName, splits }: CountdownTimerProps) {
+export default function CountdownTimer({ startDate, endDate, seasonName, splits, defaultSplitNumber }: CountdownTimerProps) {
   const [timeLeft, setTimeLeft] = useState<TimeLeft>({ days: 0, hours: 0, minutes: 0, seconds: 0 });
   const [progress, setProgress] = useState(0);
   const [splitProgress, setSplitProgress] = useState<SplitProgressState[] | null>(null);
@@ -145,10 +147,21 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
 
   // Si cambia la fecha de fin global (nueva season), reseteamos el objetivo al final de temporada
   useEffect(() => {
+    if (defaultSplitNumber && splits && splits.length > 0) {
+      const targetSplit = getSplitByNumber(splits, defaultSplitNumber);
+      if (targetSplit) {
+        const label = formatSplitLabel(targetSplit) || `Split ${targetSplit.splitNumber}`;
+        setTargetEndDate(targetSplit.endDate);
+        setTargetLabel(label);
+        setSelectedSplitNumber(targetSplit.splitNumber);
+        return;
+      }
+    }
+
     setTargetEndDate(endDate);
     setTargetLabel('season');
     setSelectedSplitNumber(null);
-  }, [endDate]);
+  }, [defaultSplitNumber, endDate, splits]);
 
   return (
     <div className="flex flex-col items-center w-full text-center mb-12">
@@ -275,7 +288,7 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits 
                 day: 'numeric',
               });
 
-              const label = split.splitName ? split.splitName : `Split ${split.splitNumber}`;
+              const label = formatSplitLabel(split) || `Split ${split.splitNumber}`;
 
               return (
                 <div

@@ -55,6 +55,17 @@ async function getFeaturedNews(): Promise<FeaturedNewsArticle[]> {
 export default async function Home() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();
   const featuredNews = await getFeaturedNews();
+  const formattedEndDate = new Date(endDate).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  const formattedStartDate = new Date(startDate).toLocaleDateString('en-US', {
+    year: 'numeric',
+    month: 'long',
+    day: 'numeric',
+  });
+  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
@@ -83,6 +94,25 @@ export default async function Home() {
 
       {/* Contenido principal */}
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
+        <section className="bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-10 mb-8">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-[#C8AA6E] mb-3">Live ranked reset tracker</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] leading-tight tracking-tight mb-4">
+            When does the League of Legends ranked season end?
+          </h1>
+          <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed mb-4">
+            The current ranked split in League of Legends ends in the live countdown below. Google and players look for this exact query every day—so this page keeps the timer front and center while answering the most common season-end questions with clear, indexable text.
+          </p>
+          <div className="flex flex-wrap gap-3 text-sm text-[#A09B8C]">
+            <Link href="/lol-season-end" className="underline decoration-[#C8AA6E]/50 hover:text-[#F0E6D2]">LoL season end</Link>
+            <span className="text-[#5B5A56]">•</span>
+            <Link href="/lol-ranked-reset" className="underline decoration-[#C8AA6E]/50 hover:text-[#F0E6D2]">Ranked reset time</Link>
+            <span className="text-[#5B5A56]">•</span>
+            <Link href="/lol-split-end" className="underline decoration-[#C8AA6E]/50 hover:text-[#F0E6D2]">Split end countdown</Link>
+            <span className="text-[#5B5A56]">•</span>
+            <Link href="/tft-set-end" className="underline decoration-[#C8AA6E]/50 hover:text-[#F0E6D2]">TFT set end</Link>
+          </div>
+        </section>
+
         <CountdownTimer
           startDate={startDate}
           endDate={endDate}
@@ -107,6 +137,82 @@ export default async function Home() {
         <div className="mt-16 space-y-8">
           {/* Newsletter Signup */}
           <NewsletterSignup />
+
+          <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
+            <h2 className="text-3xl font-bold text-[#F0E6D2] mb-5 tracking-tight">When does the LoL season end?</h2>
+            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem] mb-4">
+              The current League of Legends ranked season is scheduled to end on <strong className="text-[#F0E6D2] font-semibold">{formattedEndDate}</strong>. The live countdown above shows exactly how much time is left before the ranked reset and end-of-season rewards lock in. Dates are aligned across NA, EUW, EUNE, KR, LAN, LAS, BR, OCE, JP and other Riot regions.
+            </p>
+            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
+              Each ranked split inside the season has its own mini-reset for split rewards. Use the split selector on the timer to focus on a specific split, or open the dedicated countdowns for <Link href="/lol-split-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">LoL split end dates</Link> and the <Link href="/lol-ranked-reset" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">ranked reset timer</Link>.
+            </p>
+          </section>
+
+          <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
+            <h2 className="text-3xl font-bold text-[#F0E6D2] mb-5 tracking-tight">What happens when the season ends?</h2>
+            <ul className="space-y-3 text-[#A09B8C] text-[0.9375rem]">
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Ranks soft reset for the next season; your placement matches use hidden MMR from the previous split.</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">End-of-season rewards are calculated based on your peak rank with Honor Level 2+ requirements.</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Preseason begins with major balance changes; your ladder position no longer grants additional season rewards.</li>
+            </ul>
+          </section>
+
+          <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
+            <h2 className="text-3xl font-bold text-[#F0E6D2] mb-5 tracking-tight">What rewards do players get?</h2>
+            <div className="space-y-4 text-[#A09B8C] text-[0.9375rem]">
+              <p>Reach <strong className="text-[#F0E6D2] font-semibold">Gold</strong> or higher in Solo/Duo or Flex to secure the Victorious skin, loading-screen border, profile icon, and Ranked Armor upgrades. Rewards are granted per queue, so climbing both ladders doubles your haul.</p>
+              <p>Split rewards refresh every split: you earn Hextech chests, keys, and emotes as you complete milestones. These do not require a specific rank—just games played with Honor Level 2+.</p>
+              <p>Want to maximize rewards before the reset? Use the <Link href="/rank-rush" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">Rank Rush</Link> guide for last-minute climb plans.</p>
+            </div>
+          </section>
+
+          <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
+            <h2 className="text-3xl font-bold text-[#F0E6D2] mb-5 tracking-tight">Dedicated countdown pages</h2>
+            <div className="grid md:grid-cols-2 gap-4 text-sm text-[#A09B8C]">
+              <Link href="/lol-season-end" className="group border border-[rgba(200,170,110,0.12)] rounded-lg p-4 hover:border-[rgba(200,170,110,0.35)] transition-colors">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[#F0E6D2] font-semibold">LoL season end</span>
+                  <span className="text-[11px] text-[#5B5A56]">Global</span>
+                </div>
+                <p>Full ranked season countdown with split selector.</p>
+              </Link>
+              <Link href="/lol-ranked-reset" className="group border border-[rgba(200,170,110,0.12)] rounded-lg p-4 hover:border-[rgba(200,170,110,0.35)] transition-colors">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[#F0E6D2] font-semibold">LoL ranked reset</span>
+                  <span className="text-[11px] text-[#5B5A56]">Full reset</span>
+                </div>
+                <p>Exact reset timer plus FAQ on rewards.</p>
+              </Link>
+              <Link href="/lol-split-end" className="group border border-[rgba(200,170,110,0.12)] rounded-lg p-4 hover:border-[rgba(200,170,110,0.35)] transition-colors">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[#F0E6D2] font-semibold">LoL split end</span>
+                  <span className="text-[11px] text-[#5B5A56]">Splits</span>
+                </div>
+                <p>Active split countdown with Split 1/2/3 pages.</p>
+              </Link>
+              <Link href="/tft-set-end" className="group border border-[rgba(200,170,110,0.12)] rounded-lg p-4 hover:border-[rgba(200,170,110,0.35)] transition-colors">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[#F0E6D2] font-semibold">TFT set end</span>
+                  <span className="text-[11px] text-[#5B5A56]">TFT</span>
+                </div>
+                <p>Teamfight Tactics set end timer and next-set window.</p>
+              </Link>
+              <Link href="/rank-rush" className="group border border-[rgba(200,170,110,0.12)] rounded-lg p-4 hover:border-[rgba(200,170,110,0.35)] transition-colors">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[#F0E6D2] font-semibold">Rank Rush</span>
+                  <span className="text-[11px] text-[#5B5A56]">Guide</span>
+                </div>
+                <p>Shareable last-week checklist with countdown.</p>
+              </Link>
+              <Link href="/lol-season-end-na" className="group border border-[rgba(200,170,110,0.12)] rounded-lg p-4 hover:border-[rgba(200,170,110,0.35)] transition-colors">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[#F0E6D2] font-semibold">Region timers</span>
+                  <span className="text-[11px] text-[#5B5A56]">NA • EUW • LAN</span>
+                </div>
+                <p>Region-specific countdowns for NA, EUW, and LAN.</p>
+              </Link>
+            </div>
+          </section>
 
           <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
             <h2 className="text-3xl font-bold text-[#F0E6D2] mb-5 tracking-tight">What is LoL Season Timer?</h2>
@@ -283,16 +389,16 @@ export default async function Home() {
             <h2 className="text-3xl font-bold text-[#F0E6D2] mb-6 tracking-tight">Frequently Asked Questions</h2>
             <div className="space-y-6">
               <div className="pb-6 border-b border-[rgba(200,170,110,0.12)]">
-                <h4 className="text-base font-semibold text-[#F0E6D2] mb-3">Does the timer update automatically?</h4>
-                <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">Yes, the timer updates every single second to provide real-time accuracy. The countdown automatically adjusts to your local timezone and continues running 24/7 until the season officially ends. You can keep the page open in a browser tab or bookmark it for quick access whenever you want to check how much time remains.</p>
+                <h4 className="text-base font-semibold text-[#F0E6D2] mb-3">When does the LoL ranked season end?</h4>
+                <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">The current ranked season is scheduled to end on {formattedEndDate}. The live countdown at the top of the page updates every second so you can see exactly how long is left before the ranked reset and reward distribution.</p>
               </div>
               <div className="pb-6 border-b border-[rgba(200,170,110,0.12)]">
-                <h4 className="text-base font-semibold text-[#F0E6D2] mb-3">Do season dates apply to all regions?</h4>
-                <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">Season start and end dates are globally synchronized across all major League of Legends servers including NA, EUW, EUNE, KR, BR, LAN, LAS, OCE, RU, TR, JP, and others. However, the exact time of day when the season ends varies by timezone. For example, when the season ends at 11:59 PM PST in North America, it's already the next day in Europe and Asia. Always verify your server's specific cutoff time to avoid missing the deadline.</p>
+                <h4 className="text-base font-semibold text-[#F0E6D2] mb-3">Do ranks reset every split?</h4>
+                <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">Each split triggers a soft reset that partially shifts your LP, but the full season reset happens at the end of the season. Split milestones reset so you can earn fresh rewards. The main countdown defaults to the full season, but you can click a split name on the progress bar to focus the timer on that split.</p>
               </div>
               <div className="pb-6 border-b border-[rgba(200,170,110,0.12)]">
-                <h4 className="text-base font-semibold text-[#F0E6D2] mb-3">What happens to my rank when the season ends?</h4>
-                <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">When the season ends, your current rank is locked and determines which rewards you receive. During the preseason period, you can continue playing ranked matches, but these games primarily affect your MMR (hidden matchmaking rating) for next season's placement matches. When the new season starts, you'll complete 10 placement matches that consider your previous season's MMR to determine your starting rank, typically placing you slightly lower than your previous season's peak.</p>
+                <h4 className="text-base font-semibold text-[#F0E6D2] mb-3">What happens to rewards at the reset?</h4>
+                <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">Rewards are distributed based on your highest rank during the season with Honor Level 2+. Victorious skin, border, and icons arrive a few weeks after the cutoff. If you decayed from Platinum to Gold, you still earn Platinum rewards as long as you maintained honor requirements.</p>
               </div>
               <div className="pb-6 border-b border-[rgba(200,170,110,0.12)]">
                 <h4 className="text-base font-semibold text-[#F0E6D2] mb-3">Can I still earn rewards if I decay before season end?</h4>
@@ -325,6 +431,8 @@ export default async function Home() {
             </div>
           </section>
         </div>
+
+        <p className="text-center text-[11px] text-[#5B5A56] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
 
       {/* Footer */}

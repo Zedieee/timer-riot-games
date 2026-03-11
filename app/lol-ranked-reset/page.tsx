@@ -1,0 +1,98 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import CountdownTimer from '../components/CountdownTimer';
+import Navigation from '../components/Navigation';
+import AdSense from '../components/AdSense';
+import { getSeasonData } from '../api/lib/getSeasonData';
+import { getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
+
+export const revalidate = 300;
+
+export const metadata: Metadata = {
+  title: 'LoL Ranked Reset Timer – When Does Ranked Reset?',
+  description: 'Live League of Legends ranked reset countdown. See exactly when the ladder resets at season end, plus split-specific timers and FAQ.',
+  keywords: [
+    'when does LoL ranked reset',
+    'LoL ranked reset timer',
+    'League of Legends reset time',
+    'LoL reset countdown',
+    'ranked reset date',
+  ],
+  alternates: {
+    canonical: 'https://endofseasontracker.com/lol-ranked-reset',
+  },
+  openGraph: {
+    title: 'LoL Ranked Reset Timer – Exact Countdown',
+    description: 'Track the exact time until the League of Legends ranked reset with live countdowns for the season and splits.',
+    url: 'https://endofseasontracker.com/lol-ranked-reset',
+    type: 'website',
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'LoL Ranked Reset Timer – Exact Countdown',
+    description: 'Live countdown for the League of Legends ranked reset with split timings and FAQs.',
+  },
+};
+
+export default async function LolRankedResetPage() {
+  const { startDate, endDate, seasonName, splits } = await getSeasonData();
+  const resetLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const split = getActiveOrNextSplit(splits);
+  const splitLabel = formatSplitLabel(split);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+      <Navigation />
+
+      <div className="hidden xl:block">
+        <div className="fixed left-6 top-1/2 -translate-y-1/2 z-20">
+          <AdSense adSlot="2056946334" style={{ display: 'block', width: 160, height: 600 }} />
+        </div>
+      </div>
+      <div className="hidden xl:block">
+        <div className="fixed right-6 top-1/2 -translate-y-1/2 z-20">
+          <AdSense adSlot="2152315107" style={{ display: 'block', width: 160, height: 600 }} />
+        </div>
+      </div>
+
+      <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
+        <section className="mb-6 text-center">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">When does LoL ranked reset?</h1>
+          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The ranked ladder resets when the season ends on <strong className="text-[#F0E6D2] font-semibold">{resetLabel}</strong>. Use the live timer below to plan your last climb and check split-specific reset timings.</p>
+        </section>
+
+        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} splits={splits} />
+
+        <section className="mt-8 bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-6">
+          <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-2">Reset checklist</h2>
+          <ul className="space-y-3 text-sm text-[#A09B8C]">
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Complete split milestones before the timer hits zero.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Aim for Gold+ in Solo/Duo or Flex to secure Victorious rewards.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Expect a soft reset and new placement games when the next season starts.</li>
+          </ul>
+        </section>
+
+        <section className="mt-10 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
+          <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">FAQ</h2>
+          <div className="space-y-5">
+            <div>
+              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">Are split resets the same as the season reset?</h3>
+              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">No. Splits reset your milestone track but keep most of your rank. The full season reset happens on {resetLabel} and includes placement matches for the next season.</p>
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">What is the current split?</h3>
+              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">The active or next split is {splitLabel || 'the main season countdown'}. Tap the split names in the progress bar to switch the countdown to a specific split.</p>
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">Where can I see TFT resets?</h3>
+              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">Teamfight Tactics has its own cadence. Use the <Link href="/tft-set-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">TFT set end countdown</Link> for the exact TFT reset time.</p>
+            </div>
+          </div>
+        </section>
+
+        <p className="text-center text-[11px] text-[#5B5A56] mt-10">Last updated: {lastUpdatedLabel}</p>
+      </main>
+    </div>
+  );
+}
