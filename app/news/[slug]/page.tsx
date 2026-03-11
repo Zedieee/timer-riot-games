@@ -61,7 +61,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     return {
       title: 'Article Not Found',
       robots: {
-        index: false,
+        index: true,
         follow: true,
       },
     };
@@ -74,7 +74,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     title: `${article.title} - LoL News`,
     description: article.summary,
     robots: {
-      index: false,
+      index: true,
       follow: true,
     },
     openGraph: {
