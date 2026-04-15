@@ -8,35 +8,48 @@ import Link from 'next/link';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: 'TFT Set End Countdown – When Does the Current TFT Set End?',
-  description: 'Live TFT set end countdown showing the exact time left before the next Teamfight Tactics set begins. Updated with official Riot support dates.',
-  keywords: ['when does tft set end', 'tft set end countdown', 'tft new set date', 'tft next set timer'],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/tft-set-end',
-  },
-  openGraph: {
-    title: 'TFT Set End Countdown – Exact Timer',
-    description: 'Track the current Teamfight Tactics set end date with a live countdown and FAQ.',
-    url: 'https://endofseasontracker.com/tft-set-end',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'TFT Set End Countdown – Exact Timer',
-    description: 'Live countdown for the current Teamfight Tactics set end date.',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { setNumber, setName, seasonName } = await getTftSeasonData();
+
+  return {
+    title: `When Does TFT Set ${setNumber} End? - ${seasonName} Countdown`,
+    description: `Live TFT set end countdown for Teamfight Tactics Set ${setNumber} (${setName}), showing the exact time left before the next set begins.`,
+    keywords: [
+      `when does tft set ${setNumber} end`,
+      `tft set ${setNumber} end date`,
+      `${seasonName}`,
+      `${setName}`,
+      `teamfight tactics set ${setNumber}`,
+      'tft set end countdown',
+      'tft new set date',
+      'tft next set timer',
+    ],
+    alternates: {
+      canonical: 'https://endofseasontracker.com/tft-set-end',
+    },
+    openGraph: {
+      title: `TFT Set ${setNumber} End Countdown - ${seasonName}`,
+      description: `Track Teamfight Tactics Set ${setNumber} (${setName}) with a live countdown and FAQ.`,
+      url: 'https://endofseasontracker.com/tft-set-end',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `TFT Set ${setNumber} End Countdown - ${seasonName}`,
+      description: `Live countdown for Teamfight Tactics Set ${setNumber} end date.`,
+    },
+  };
+}
 
 export default async function TftSetEndPage() {
-  const { startDate, endDate, seasonName } = await getTftSeasonData();
+  const { startDate, endDate, seasonName, setName, setNumber } = await getTftSeasonData();
   const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-linear-to-b from-[#000000] to-[#0A0E12] flex flex-col">
       <Navigation />
-      <TftJsonLd seasonName={seasonName} startDate={startDate} endDate={endDate} />
+      <TftJsonLd seasonName={setName} startDate={startDate} endDate={endDate} />
 
       <div className="hidden xl:block">
         <div className="fixed left-6 top-1/2 -translate-y-1/2 z-20">
@@ -52,10 +65,10 @@ export default async function TftSetEndPage() {
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <section className="mb-6 text-center">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">When does the current TFT set end?</h1>
-          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The current Teamfight Tactics set ({seasonName}) is scheduled to end on <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. The timer below shows exactly how long you have to finish your ranked climb.</p>
+          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The current Teamfight Tactics set (Set {setNumber}: {setName}) is scheduled to end on <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. The timer below shows exactly how long you have to finish your ranked climb.</p>
         </section>
 
-        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={`TFT ${seasonName}`} />
+        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} />
 
         <section className="mt-8 bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-6">
           <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-2">Why this matters</h2>

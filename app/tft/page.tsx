@@ -7,47 +7,52 @@ import { getTftSeasonData } from '../api/lib/getTftSeasonData';
 
 export const revalidate = 300; // Revalidar cada 5 minutos
 
-export const metadata: Metadata = {
-  title: 'TFT Set End Date Timer - Teamfight Tactics Ranked Countdown',
-  description:
-    'Live countdown timer for the current Teamfight Tactics ranked set end date. Track exactly when the TFT set ends so you can plan your climb and rewards based on official Riot Games support information.',
-  keywords: [
-    'Teamfight Tactics',
-    'TFT set end',
-    'TFT set end date',
-    'TFT ranked season end',
-    'TFT ranked timer',
-    'TFT Lore & Legends',
-    'TFT set countdown',
-    'when does the TFT set end',
-    'TFT set end date timer',
-  ],
-  openGraph: {
-    title: 'TFT Set End Date Timer - TFT Ranked Countdown',
+export async function generateMetadata(): Promise<Metadata> {
+  const { setNumber, setName, seasonName } = await getTftSeasonData();
+
+  return {
+    title: `TFT Set ${setNumber} End Date Timer - ${seasonName}`,
     description:
-      'Real-time countdown showing exactly when the current Teamfight Tactics ranked set ends, using official Riot Games support dates.',
-    type: 'website',
-    url: 'https://endofseasontracker.com/tft',
-    siteName: 'LoL & TFT Season Timer',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'TFT Set End Date Timer - Teamfight Tactics Countdown',
-    description:
-      'Track the exact end date for the current Teamfight Tactics ranked set with our live TFT set countdown timer.',
-  },
-  alternates: {
-    canonical: 'https://endofseasontracker.com/tft',
-  },
-};
+      `Live countdown timer for Teamfight Tactics Set ${setNumber} (${setName}). Track exactly when the current TFT set ends so you can plan your climb and rewards.`,
+    keywords: [
+      'Teamfight Tactics',
+      `Teamfight Tactics set ${setNumber}`,
+      `TFT set ${setNumber}`,
+      `${seasonName}`,
+      `${setName}`,
+      `tft ${setName.toLowerCase()}`,
+      'TFT set end',
+      'TFT set end date',
+      'TFT ranked timer',
+      'when does the TFT set end',
+    ],
+    openGraph: {
+      title: `TFT Set ${setNumber} End Date Timer - ${seasonName}`,
+      description:
+        `Real-time countdown showing exactly when Teamfight Tactics Set ${setNumber} (${setName}) ends.`,
+      type: 'website',
+      url: 'https://endofseasontracker.com/tft',
+      siteName: 'LoL & TFT Season Timer',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: `TFT Set ${setNumber} End Date Timer - ${seasonName}`,
+      description:
+        `Track the exact end date for Teamfight Tactics Set ${setNumber} with our live TFT countdown timer.`,
+    },
+    alternates: {
+      canonical: 'https://endofseasontracker.com/tft',
+    },
+  };
+}
 
 export default async function TftPage() {
-  const { startDate, endDate, seasonName } = await getTftSeasonData();
+  const { startDate, endDate, seasonName, setName, setNumber } = await getTftSeasonData();
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-linear-to-b from-[#000000] to-[#0A0E12] flex flex-col">
       <Navigation />
-      <TftJsonLd seasonName={seasonName} startDate={startDate} endDate={endDate} />
+      <TftJsonLd seasonName={setName} startDate={startDate} endDate={endDate} />
 
       {/* Left Sidebar Ad - desktop only */}
       <div className="hidden xl:block">
@@ -78,6 +83,7 @@ export default async function TftPage() {
             Real-time countdown for the current Teamfight Tactics ranked set end date, using official Riot Games
             support information so you always know exactly when the TFT set finishes and the next one begins.
           </p>
+          <p className="text-[#C8AA6E] mt-2 text-xs md:text-sm">Current set: Set {setNumber} - {seasonName}</p>
         </section>
 
         <CountdownTimer
@@ -91,10 +97,9 @@ export default async function TftPage() {
             How this TFT set end date timer works
           </h2>
           <p className="text-[#A09B8C] text-sm leading-relaxed">
-            Dates for this Teamfight Tactics set end date timer are sourced from Riot&apos;s official TFT support
-            articles (including the Lore &amp; Legends set page) and cached in our backend. When Riot updates the
-            schedule for the current TFT set, we refresh the data so your countdown always reflects the latest
-            official information.
+            Dates for this Teamfight Tactics set end date timer are maintained in a versioned JSON schedule using
+            official Riot announcements as source. The app automatically selects the active set by date and switches
+            to the next one when the previous set ends.
           </p>
         </section>
 

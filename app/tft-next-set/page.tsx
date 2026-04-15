@@ -18,14 +18,14 @@ export const metadata: Metadata = {
 };
 
 export default async function TftNextSetPage() {
-  const { startDate, endDate, seasonName } = await getTftSeasonData();
+  const { startDate, endDate, seasonName, setName, setNumber } = await getTftSeasonData();
   const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-linear-to-b from-[#000000] to-[#0A0E12] flex flex-col">
       <Navigation />
-      <TftJsonLd seasonName={seasonName} startDate={startDate} endDate={endDate} />
+      <TftJsonLd seasonName={setName} startDate={startDate} endDate={endDate} />
 
       <div className="hidden xl:block">
         <div className="fixed left-6 top-1/2 -translate-y-1/2 z-20">
@@ -42,6 +42,7 @@ export default async function TftNextSetPage() {
         <section className="mb-6 text-center">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">TFT next set countdown</h1>
           <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The next TFT set is expected shortly after the current set ends on <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. Use the timer to see when the new set window opens.</p>
+          <p className="text-[#C8AA6E] mt-2 text-xs md:text-sm">Current set: Set {setNumber} - {seasonName}</p>
         </section>
 
         <CountdownTimer startDate={startDate} endDate={endDate} seasonName={`Next TFT Set`} />

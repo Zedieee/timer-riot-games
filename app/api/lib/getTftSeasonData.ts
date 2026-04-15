@@ -1,71 +1,158 @@
-import { getRedisClient } from './redis';
-import { getLoreLegendsDatesFromSupport } from '@/lib/tft-support-scraper';
+import tftSetsData from '@/lib/tft-sets.json';
 
 export interface TftSeasonData {
+  setNumber: number;
+  setName: string;
+  seasonTitle: string;
   startDate: string;
   endDate: string;
   seasonName: string;
 }
 
-// Valores por defecto en desarrollo para el set actual de TFT (ajusta según cambien las fechas)
-let devTftSeasonStartDate = '2025-01-08T00:00:00Z';
-let devTftSeasonEndDate = '2025-03-31T23:59:59Z';
-let devTftSeasonName = 'TFT Lore & Legends: Part I';
+export interface TftSetRange {
+  setNumber: number;
+  name: string;
+  start: string;
+  end: string;
+}
 
-export async function getTftSeasonData(): Promise<TftSeasonData> {
-  const isDev = !process.env.UPSTASH_REDIS_REST_URL && !process.env.KV_REST_API_URL;
+const tftSets = (tftSetsData as TftSetRange[])
+  .slice()
+  .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
-  if (isDev) {
-    console.log('🔧 Modo desarrollo TFT: usando datos en memoria');
-    return {
-      startDate: devTftSeasonStartDate,
-      endDate: devTftSeasonEndDate,
-      seasonName: devTftSeasonName,
-    };
+function validateTftSetSchedule(setRanges: TftSetRange[]): string[] {
+  const issues: string[] = [];
+
+  if (setRanges.length === 0) {
+    issues.push('No hay sets configurados en lib/tft-sets.json.');
+    return issues;
   }
 
-  try {
-    const redis = await getRedisClient();
+  const seenSetNumbers = new Set<number>();
 
-    const startDate = await redis.get<string>('tft_season_start');
-    const endDate = await redis.get<string>('tft_season_end');
-    const seasonName = await redis.get<string>('tft_season_name');
+  for (const setRange of setRanges) {
+    const start = new Date(setRange.start);
+    const end = new Date(setRange.end);
 
-    if (startDate && endDate && seasonName) {
-      console.log('✅ Datos TFT obtenidos de Redis');
-      return { startDate, endDate, seasonName };
+    if (!Number.isInteger(setRange.setNumber)) {
+      issues.push(`Set ${setRange.name}: setNumber debe ser entero (actual: ${setRange.setNumber}).`);
     }
 
-    console.log('⚠️ No hay datos TFT en Redis, intentando scrapear el soporte de TFT...');
-    const scraped = await getLoreLegendsDatesFromSupport();
+    if (seenSetNumbers.has(setRange.setNumber)) {
+      issues.push(`Set number duplicado detectado: ${setRange.setNumber}.`);
+    }
+    seenSetNumbers.add(setRange.setNumber);
 
-    if (scraped && scraped.startDate && scraped.endDate && scraped.seasonName) {
-      await redis.set('tft_season_start', scraped.startDate);
-      await redis.set('tft_season_end', scraped.endDate);
-      await redis.set('tft_season_name', scraped.seasonName);
-
-      console.log('✅ Datos TFT guardados en Redis desde soporte de TFT');
-      return scraped;
+    if (Number.isNaN(start.getTime())) {
+      issues.push(`Set ${setRange.setNumber} (${setRange.name}): start no es una fecha valida.`);
     }
 
-    console.warn('⚠️ No se pudieron obtener datos TFT desde soporte. Usando valores por defecto.');
-    return {
-      startDate: devTftSeasonStartDate,
-      endDate: devTftSeasonEndDate,
-      seasonName: devTftSeasonName,
-    };
-  } catch (error) {
-    console.error('❌ Error obteniendo datos TFT:', error);
-    return {
-      startDate: devTftSeasonStartDate,
-      endDate: devTftSeasonEndDate,
-      seasonName: devTftSeasonName,
-    };
+    if (Number.isNaN(end.getTime())) {
+      issues.push(`Set ${setRange.setNumber} (${setRange.name}): end no es una fecha valida.`);
+    }
+
+    if (!Number.isNaN(start.getTime()) && !Number.isNaN(end.getTime()) && end <= start) {
+      issues.push(`Set ${setRange.setNumber} (${setRange.name}): end debe ser mayor que start.`);
+    }
+  }
+
+  for (let i = 1; i < setRanges.length; i += 1) {
+    const previous = setRanges[i - 1];
+    const current = setRanges[i];
+
+    if (current.setNumber !== previous.setNumber + 1) {
+      issues.push(
+        `Numeracion no consecutiva entre set ${previous.setNumber} y ${current.setNumber}.`
+      );
+    }
+
+    const previousEnd = new Date(previous.end).getTime();
+    const currentStart = new Date(current.start).getTime();
+
+    if (Number.isNaN(previousEnd) || Number.isNaN(currentStart)) continue;
+
+    if (previousEnd > currentStart) {
+      issues.push(`Solapamiento detectado: set ${previous.setNumber} se cruza con set ${current.setNumber}.`);
+    }
+
+    if (previousEnd < currentStart) {
+      issues.push(`Hueco detectado: set ${previous.setNumber} termina antes de que inicie set ${current.setNumber}.`);
+    }
+  }
+
+  return issues;
+}
+
+const tftScheduleValidationIssues = validateTftSetSchedule(tftSets);
+
+if (tftScheduleValidationIssues.length > 0) {
+  console.warn('⚠️ Validacion de tft-sets.json con inconsistencias:');
+  for (const issue of tftScheduleValidationIssues) {
+    console.warn(` - ${issue}`);
   }
 }
 
-export function updateDevTftSeasonData(startDate: string, endDate: string, seasonName: string) {
-  devTftSeasonStartDate = startDate;
-  devTftSeasonEndDate = endDate;
-  devTftSeasonName = seasonName;
+function normalizeTftSetRange(setRange: TftSetRange): TftSeasonData {
+  const seasonTitle = `Teamfight Tactics - ${setRange.name}`;
+
+  return {
+    setNumber: setRange.setNumber,
+    setName: setRange.name,
+    seasonTitle,
+    startDate: setRange.start,
+    endDate: setRange.end,
+    seasonName: seasonTitle,
+  };
+}
+
+export function getTftSetByDate(referenceDate: Date = new Date()): TftSetRange | null {
+  if (tftSets.length === 0) return null;
+
+  const activeSet = tftSets.find((setRange) => {
+    const start = new Date(setRange.start);
+    const end = new Date(setRange.end);
+    return referenceDate >= start && referenceDate < end;
+  });
+
+  if (activeSet) return activeSet;
+
+  const nextSet = tftSets.find((setRange) => new Date(setRange.start) > referenceDate);
+  if (nextSet) return nextSet;
+
+  return tftSets[tftSets.length - 1];
+}
+
+export async function getTftSeasonData(): Promise<TftSeasonData> {
+  const currentSet = getTftSetByDate(new Date());
+
+  if (currentSet) {
+    return normalizeTftSetRange(currentSet);
+  }
+
+  // Fallback defensivo si el JSON esta vacio o mal configurado.
+  return {
+    setNumber: 16,
+    setName: 'Lore & Legends',
+    seasonTitle: 'Teamfight Tactics - Lore & Legends',
+    startDate: '2025-12-03T00:00:00.000Z',
+    endDate: '2026-04-15T08:00:00.000Z',
+    seasonName: 'Teamfight Tactics - Lore & Legends',
+  };
+}
+
+export function updateDevTftSeasonData(startDate: string, endDate: string, seasonName: string, setNumber?: number) {
+  const inferredSetNumber =
+    typeof setNumber === 'number'
+      ? setNumber
+      : (tftSets[tftSets.length - 1]?.setNumber ?? 15) + 1;
+
+  const nextSet: TftSetRange = {
+    setNumber: inferredSetNumber,
+    name: seasonName,
+    start: startDate,
+    end: endDate,
+  };
+
+  tftSets.push(nextSet);
+  tftSets.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 }
