@@ -48,7 +48,7 @@ export default function StripeDonateToggle({ label = 'Support' }: StripeDonateTo
       {open && (
         <div
           id={panelId}
-          className="absolute right-0 top-full mt-2 z-50 rounded-xl border border-[rgba(200,170,110,0.12)] bg-black/60 backdrop-blur-xl p-2"
+          className="absolute left-0 top-full mt-2 z-50 w-64 max-w-[calc(100vw-3rem)] rounded-xl border border-[rgba(200,170,110,0.12)] bg-black/60 backdrop-blur-xl p-2 md:left-auto md:right-0"
         >
           <StripeBuyButton variant="nav" />
         </div>

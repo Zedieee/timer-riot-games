@@ -106,8 +106,12 @@ NEXT_PUBLIC_BASE_URL=https://your-domain.vercel.app   - Añade `DEEPSEEK_API_KEY
 
 # Stripe Buy Button (donaciones)
 # Configura estos valores en Vercel (Environment Variables) y en tu `.env.local`.
-NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID=buy_btn_1TSsXJBMH2v3N3d2uDJfe6NB
 NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_********
+NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_US=buy_btn_1TSsXJBMH2v3N3d2uDJfe6NB
+NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID_MX=buy_btn_1TSryJBMH2v3N3d2zWWbwK4F
+
+# (Legacy) Si solo quieres un botón, aún funciona:
+# NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID=buy_btn_...
 
 ```   - Ver guía completa en `GUIA_DEEPSEEK.md`
 
