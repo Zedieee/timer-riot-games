@@ -48,8 +48,8 @@ export default function Navigation() {
                 {link.label}
               </Link>
             ))}
-            <PageViews slug="home" />
             <StripeDonateToggle label="Support" />
+            <PageViews slug="home" />
           </div>
 
           {/* Mobile Menu Button */}
