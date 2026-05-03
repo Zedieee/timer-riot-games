@@ -104,6 +104,11 @@ CRON_SECRET=your-cron-secret
 
 NEXT_PUBLIC_BASE_URL=https://your-domain.vercel.app   - Añade `DEEPSEEK_API_KEY` a `.env.local`
 
+# Stripe Buy Button (donaciones)
+# Configura estos valores en Vercel (Environment Variables) y en tu `.env.local`.
+NEXT_PUBLIC_STRIPE_BUY_BUTTON_ID=buy_btn_1TSsXJBMH2v3N3d2uDJfe6NB
+NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY=pk_live_********
+
 ```   - Ver guía completa en `GUIA_DEEPSEEK.md`
 
 

@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useState } from 'react';
-import SupportButton from './SupportButton';
+import StripeDonateToggle from './StripeDonateToggle';
 import PageViews from './PageViews';
 
 export default function Navigation() {
@@ -48,8 +48,8 @@ export default function Navigation() {
                 {link.label}
               </Link>
             ))}
-            <SupportButton variant="small" />
             <PageViews slug="home" />
+            <StripeDonateToggle label="Support" />
           </div>
 
           {/* Mobile Menu Button */}
@@ -95,7 +95,7 @@ export default function Navigation() {
                 </Link>
               ))}
               <div className="pt-2 flex items-center justify-between gap-3">
-                <SupportButton variant="small" />
+                <StripeDonateToggle label="Support" />
                 <PageViews slug="home" />
               </div>
             </div>
