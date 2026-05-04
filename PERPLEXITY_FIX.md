@@ -1,5 +1,7 @@
 # Solución: Generación de Noticias con Perplexity
 
+> **Nota:** Los endpoints de generación/scraping de noticias fueron movidos a un servicio externo (Render) y ya no existen en este repo. El código extraído está en `news-creation-service.md`. El resto de este documento queda como referencia histórica.
+
 ## Problema Identificado
 
 El endpoint `/api/news/generate` tenía procesamiento en segundo plano (`processArticlesInBackground`) que **nunca se completaba** porque:

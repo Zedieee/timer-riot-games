@@ -90,8 +90,8 @@ https://timer-riot-games.vercel.app/news/[slug]
 - **patches**: #PatchNotes #LeagueOfLegends #LoL
 
 **Integración**:
-- Se ejecuta automáticamente en `/api/news/generate/process`
-- Se ejecuta automáticamente en `/api/news/scrape-riot/process`
+- Se ejecuta desde el servicio externo de generación de noticias (Render)
+- Este repo solo mantiene `/api/social/auto-share`
 
 **Estado Actual**: ⚠️ **Requiere configuración de Twitter API**
 
@@ -226,7 +226,6 @@ TWITTER_ACCESS_SECRET=xxxxxxxxxxxxxxxxxxxxx
 # Ya tienes estas configuradas:
 CRON_SECRET=xxxxxxxxxxxxxxxxxxxxx
 PERPLEXITY_API_KEY=xxxxxxxxxxxxxxxxxxxxx
-DEEPSEEK_API_KEY=xxxxxxxxxxxxxxxxxxxxx
 SUPABASE_URL=xxxxxxxxxxxxxxxxxxxxx
 SUPABASE_KEY=xxxxxxxxxxxxxxxxxxxxx
 ```

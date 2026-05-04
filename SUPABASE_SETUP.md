@@ -1,5 +1,7 @@
 # Supabase Setup Instructions
 
+> **Nota:** La generación de noticias ahora corre en un servicio externo (Render). Este repo solo muestra noticias guardadas en Supabase.
+
 ## 1. Create a Supabase Account
 1. Go to https://supabase.com
 2. Sign up for a free account
@@ -58,9 +60,6 @@ Add these to your `.env.local` file:
 NEXT_PUBLIC_SUPABASE_URL=your_project_url_here
 NEXT_PUBLIC_SUPABASE_ANON_KEY=your_anon_key_here
 
-# DeepSeek AI (for news generation)
-DEEPSEEK_API_KEY=your_existing_deepseek_key
-
 # Cron Security (generate a random string)
 CRON_SECRET=your_random_secret_here
 
@@ -80,24 +79,13 @@ NEXT_PUBLIC_BASE_URL=https://timer-riot-games.vercel.app
 
 3. Vercel will automatically deploy with the cron jobs configured
 
-## 6. Test News Generation
+## 6. News Generation (External)
 
-### Manual Test (first time):
-```bash
-curl -X POST https://timer-riot-games.vercel.app/api/news/generate \
-  -H "Authorization: Bearer YOUR_CRON_SECRET"
-```
-
-### View News:
-Visit: https://timer-riot-games.vercel.app/news
+La generación y scraping de noticias se ejecutan en el servicio externo. Revisa el código extraído en `news-creation-service.md` y configura allí las variables y el scheduler.
 
 ## 7. Automatic Updates
 
-The cron job is configured to run daily at 8:00 AM UTC:
-- Path: `/api/news/generate`
-- Schedule: `0 8 * * *`
-
-Vercel will automatically call this endpoint every day.
+El cron de noticias ya no está en Vercel. Configúralo en el servicio externo.
 
 ## Features
 
@@ -106,11 +94,6 @@ Vercel will automatically call this endpoint every day.
 - **Esports** (cyan badge) - Tournaments, matches, team updates  
 - **Streamers** (purple badge) - Content creators, streamers
 - **Patches** (emerald badge) - Game updates, champion changes
-
-### AI Generation
-- Uses DeepSeek AI to generate realistic, engaging news
-- Generates 3-5 articles per category daily
-- Content includes: title, summary, full article (200-300 words), category, source
 
 ### Display
 - Responsive card-based layout
