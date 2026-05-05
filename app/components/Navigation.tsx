@@ -30,7 +30,7 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-6 sm:px-8 py-4">
         <div className="flex justify-between items-center">
           <Link href="/" className="text-lg font-extrabold tracking-tight text-[#C8AA6E]">
-            LoL Season Timer
+            EndOfSeasonTracker
           </Link>
           
           {/* Desktop Navigation */}
