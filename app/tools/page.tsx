@@ -22,6 +22,14 @@ export const metadata: Metadata = {
 export default function ToolsPage() {
   const tools = [
     {
+      title: 'LoL Decay Calculator',
+      description: 'Free decay calculator for Diamond, Master, Grandmaster and Challenger — banked days, LP risk, and last ranked game',
+      href: '/lol-decay-calculator',
+      icon: '⏳',
+      features: ['Banked days estimate', 'Last ranked game', 'Browser cache', 'Riot API refresh'],
+      tag: 'Diamond+',
+    },
+    {
       title: 'Rank Climb Calculator',
       description: 'Advanced calculator with LP tracking, daily requirements, and success probability analysis',
       href: '/tools/rank-calculator',

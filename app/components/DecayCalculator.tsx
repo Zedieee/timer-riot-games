@@ -1,0 +1,632 @@
+'use client';
+
+import { useEffect, useMemo, useRef, useState } from 'react';
+import Navigation from '@/app/components/Navigation';
+import RankEmblem from '@/app/components/RankEmblem';
+import SupportButton from '@/app/components/SupportButton';
+import { getRankEmblemUrl, getTierTheme } from '@/lib/decay/rankAssets';
+import {
+  loadSavedAccounts,
+  saveAccountFromResponse,
+  updateCachedData,
+} from '@/lib/decay/storage';
+import { VALID_REGIONS } from '@/lib/decay/regions';
+import type { DecayApiResponse, RiotRegion, SavedDecayAccount } from '@/lib/decay/types';
+
+function formatDate(timestamp: number | null): string {
+  if (!timestamp) return 'No matches';
+  return new Date(timestamp).toLocaleString('en-US', {
+    month: 'short',
+    day: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+  });
+}
+
+function formatRelativeDays(days: number): string {
+  if (!Number.isFinite(days)) return 'N/A';
+  if (days === 0) return 'today';
+  if (days === 1) return '1 day';
+  return `${days} days`;
+}
+
+function formatTier(tier: string | null): string {
+  if (!tier) return 'Unranked';
+  return tier.charAt(0) + tier.slice(1).toLowerCase();
+}
+
+function getStatusMeta(data: DecayApiResponse) {
+  const { decay } = data;
+
+  if (!decay.isDecayEligible) {
+    return {
+      tone: 'safe' as const,
+      title: 'No decay risk',
+      subtitle: `Below Diamond · LP is safe at ${formatTier(decay.tier)}`,
+      detail: 'Ranked decay only applies to Diamond and above.',
+    };
+  }
+
+  if (decay.isCurrentlyDecaying) {
+    return {
+      tone: 'danger' as const,
+      title: 'Decay active',
+      subtitle: `Losing ${decay.lpLossPerDecay} LP every day`,
+      detail: 'Play a ranked solo game to start banking days again.',
+      progress: 0,
+    };
+  }
+
+  const progress =
+    decay.maxBankedDays > 0
+      ? Math.round((decay.bankedDays / decay.maxBankedDays) * 100)
+      : 0;
+
+  return {
+    tone: 'warning' as const,
+    title: `${decay.bankedDays} banked days left`,
+    subtitle: `${decay.bankedDays} / ${decay.maxBankedDays} days protected`,
+    detail: `After that, you lose ${decay.lpLossPerDecay} LP per day.`,
+    progress,
+  };
+}
+
+const toneStyles = {
+  safe: {
+    panel: 'border-[rgba(200,170,110,0.14)] bg-gradient-to-r from-[#C8AA6E]/8 via-[#111318]/90 to-[#0A0E12]/90',
+    icon: 'border-[rgba(200,170,110,0.18)] bg-[#C8AA6E]/10 text-[#C8AA6E]',
+    title: 'text-[#F0E6D2]',
+    bar: 'from-[#C8AA6E]/70 to-[#C8AA6E]',
+  },
+  warning: {
+    panel: 'border-[rgba(200,170,110,0.14)] bg-gradient-to-r from-[#C8AA6E]/10 via-[#111318]/90 to-[#0A0E12]/90',
+    icon: 'border-[#C8AA6E]/25 bg-[#C8AA6E]/12 text-[#C8AA6E]',
+    title: 'text-[#F0E6D2]',
+    bar: 'from-[#C8AA6E]/70 to-[#F0E6D2]',
+  },
+  danger: {
+    panel: 'border-red-500/20 bg-gradient-to-r from-red-500/8 via-[#111318]/90 to-[#0A0E12]/90',
+    icon: 'border-red-500/25 bg-red-500/10 text-red-300',
+    title: 'text-red-100',
+    bar: 'from-red-500/80 to-red-400',
+  },
+};
+
+function DecayStatusCard({ data }: { data: DecayApiResponse }) {
+  const meta = getStatusMeta(data);
+  const styles = toneStyles[meta.tone];
+  const progress = 'progress' in meta ? meta.progress : 100;
+
+  return (
+    <div className={`rounded-2xl border p-4 sm:p-5 ${styles.panel}`}>
+      <div className="flex items-start gap-4">
+        <div
+          className={`flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border text-lg ${styles.icon}`}
+        >
+          {meta.tone === 'safe' && '✓'}
+          {meta.tone === 'warning' && '◷'}
+          {meta.tone === 'danger' && '!'}
+        </div>
+
+        <div className="min-w-0 flex-1">
+          <p className={`text-base font-semibold tracking-tight sm:text-lg ${styles.title}`}>
+            {meta.title}
+          </p>
+          <p className="mt-1 text-sm text-[#A09B8C]">{meta.subtitle}</p>
+          <p className="mt-2 text-xs leading-relaxed text-[#5B5A56]">{meta.detail}</p>
+
+          {meta.tone !== 'safe' ? (
+            <div className="mt-4">
+              <div className="mb-1.5 flex justify-between text-[10px] uppercase tracking-[0.16em] text-[#5B5A56]">
+                <span>Bank protection</span>
+                <span>{progress}%</span>
+              </div>
+              <div className="h-1.5 overflow-hidden rounded-full bg-[#0A0E12]/80">
+                <div
+                  className={`h-full rounded-full bg-gradient-to-r transition-all duration-500 ${styles.bar}`}
+                  style={{ width: `${progress}%` }}
+                />
+              </div>
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function ResultsPanel({
+  data,
+  refreshing,
+  onRefresh,
+}: {
+  data: DecayApiResponse | null;
+  refreshing: boolean;
+  onRefresh: () => void;
+}) {
+  if (!data) {
+    return (
+      <div className="flex h-full min-h-[420px] flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-[rgba(200,170,110,0.14)] bg-[#111318]/50 px-6 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-[rgba(200,170,110,0.12)] bg-[#0A0E12]/80 text-2xl">
+          ⏳
+        </div>
+        <p className="max-w-xs text-base text-[#A09B8C]">
+          Results appear here when you search or pick a saved account.
+        </p>
+      </div>
+    );
+  }
+
+  const meta = getStatusMeta(data);
+  const { decay, rankData } = data;
+  const soloQueue = rankData.find((q) => q.queueType === 'RANKED_SOLO_5x5');
+
+  const stats = [
+    {
+      label: 'Last ranked',
+      value: formatRelativeDays(decay.daysSinceLastGame),
+      hint: formatDate(decay.lastMatchAt),
+    },
+    {
+      label: 'Protection',
+      value: decay.isDecayEligible
+        ? `${decay.bankedDays}/${decay.maxBankedDays}`
+        : 'N/A',
+      hint: decay.isDecayEligible ? `${decay.lpLossPerDecay} LP/day` : 'Diamond+ only',
+    },
+    {
+      label: 'Matches',
+      value: String(data.matchHistory.length),
+      hint: data.region,
+    },
+  ];
+
+  return (
+    <div className={`flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-[rgba(200,170,110,0.12)] bg-gradient-to-br ${meta.tone === 'safe' ? 'from-[#C8AA6E]/8' : meta.tone === 'danger' ? 'from-red-500/8' : 'from-[#C8AA6E]/12'} to-[#111318]/95`}>
+      <div className="flex items-start justify-between gap-4 border-b border-[rgba(200,170,110,0.08)] px-5 py-4">
+        <div className="min-w-0">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5B5A56]">
+            Result
+          </p>
+          <h2 className="mt-1 truncate text-xl font-bold text-[#F0E6D2]">
+            {data.gameName}
+            <span className="text-[#C8AA6E]">#{data.tagLine}</span>
+          </h2>
+          <p className="mt-1 text-xs text-[#A09B8C]">
+            {data.regionServer} · synced{' '}
+            {formatRelativeDays(
+              Math.floor((Date.now() - data.fetchedAt) / (1000 * 60 * 60 * 24))
+            )}{' '}
+            ago
+          </p>
+        </div>
+
+        <button
+          type="button"
+          onClick={onRefresh}
+          disabled={refreshing}
+          className="shrink-0 rounded-full border border-[rgba(200,170,110,0.18)] bg-[#0A0E12]/70 px-4 py-2 text-xs font-semibold text-[#C8AA6E] transition hover:border-[#C8AA6E]/40 hover:bg-[#C8AA6E]/8 disabled:opacity-60"
+        >
+          {refreshing ? 'Syncing...' : 'Refresh'}
+        </button>
+      </div>
+
+      <div className="flex flex-1 flex-col gap-5 p-5">
+        <RankEmblem
+          tier={soloQueue?.tier}
+          rank={soloQueue?.rank}
+          leaguePoints={soloQueue?.leaguePoints}
+          wins={soloQueue?.wins}
+          losses={soloQueue?.losses}
+        />
+
+        <DecayStatusCard data={data} />
+
+        <div className="grid grid-cols-3 gap-3">
+          {stats.map((stat) => (
+            <div
+              key={stat.label}
+              className="rounded-xl border border-[rgba(200,170,110,0.08)] bg-[#0A0E12]/60 px-3.5 py-3"
+            >
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+                {stat.label}
+              </p>
+              <p className="mt-1 truncate text-sm font-semibold text-[#F0E6D2]">
+                {stat.value}
+              </p>
+              {stat.hint ? (
+                <p className="mt-0.5 truncate text-xs text-[#A09B8C]">{stat.hint}</p>
+              ) : null}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CachedAccountPicker({
+  accounts,
+  query,
+  onSelect,
+  visible,
+}: {
+  accounts: SavedDecayAccount[];
+  query: string;
+  onSelect: (account: SavedDecayAccount) => void;
+  visible: boolean;
+}) {
+  const filtered = useMemo(() => {
+    const normalized = query.trim().toLowerCase();
+    if (!normalized) return accounts.slice(0, 6);
+
+    return accounts
+      .filter((account) => {
+        const full = `${account.gameName}#${account.tagLine}`.toLowerCase();
+        return (
+          full.includes(normalized) ||
+          account.gameName.toLowerCase().includes(normalized) ||
+          account.tagLine.toLowerCase().includes(normalized)
+        );
+      })
+      .slice(0, 6);
+  }, [accounts, query]);
+
+  if (!visible || filtered.length === 0) return null;
+
+  return (
+    <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-[rgba(200,170,110,0.16)] bg-[#0A0E12]/98 shadow-2xl shadow-black/40 backdrop-blur-xl">
+      <ul className="max-h-48 overflow-y-auto py-1">
+        {filtered.map((account) => {
+          const tier = account.cachedData.decay.tier;
+          const theme = getTierTheme(tier);
+          return (
+            <li key={account.puuid}>
+              <button
+                type="button"
+                onMouseDown={(event) => event.preventDefault()}
+                onClick={() => onSelect(account)}
+                className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[#C8AA6E]/8"
+              >
+                <img
+                  src={getRankEmblemUrl(tier)}
+                  alt=""
+                  aria-hidden
+                  className="h-8 w-8 shrink-0 object-contain"
+                />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-medium text-[#F0E6D2]">
+                    {account.gameName}
+                    <span className="text-[#C8AA6E]">#{account.tagLine}</span>
+                  </p>
+                  <p className="text-xs" style={{ color: theme.accent }}>
+                    {account.region} · {formatTier(tier)}
+                  </p>
+                </div>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
+export default function DecayCalculator() {
+  const [accounts, setAccounts] = useState<SavedDecayAccount[]>([]);
+  const [selectedPuuid, setSelectedPuuid] = useState<string | null>(null);
+  const [activeData, setActiveData] = useState<DecayApiResponse | null>(null);
+  const [gameName, setGameName] = useState('');
+  const [tagLine, setTagLine] = useState('');
+  const [region, setRegion] = useState<RiotRegion>('NA');
+  const [loading, setLoading] = useState(false);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [nameFocused, setNameFocused] = useState(false);
+  const [tagFocused, setTagFocused] = useState(false);
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    const saved = loadSavedAccounts();
+    setAccounts(saved);
+    if (saved.length > 0) {
+      const first = saved[0];
+      setSelectedPuuid(first.puuid);
+      setActiveData(first.cachedData);
+      setGameName(first.gameName);
+      setTagLine(first.tagLine);
+      setRegion(first.region);
+    }
+  }, []);
+
+  useEffect(() => {
+    function handlePointerDown(event: MouseEvent) {
+      if (!formRef.current?.contains(event.target as Node)) {
+        setNameFocused(false);
+        setTagFocused(false);
+      }
+    }
+
+    document.addEventListener('mousedown', handlePointerDown);
+    return () => document.removeEventListener('mousedown', handlePointerDown);
+  }, []);
+
+  const fetchDecay = async (
+    params: URLSearchParams,
+    options?: { refresh?: boolean; account?: SavedDecayAccount }
+  ) => {
+    const response = await fetch(`/api/decay?${params.toString()}`);
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(data.error ?? 'Could not fetch player data');
+    }
+
+    const typed = data as DecayApiResponse;
+    const regionValue = (params.get('region') ?? options?.account?.region ?? region) as RiotRegion;
+
+    if (options?.refresh && options.account) {
+      const updated = updateCachedData(options.account.puuid, typed);
+      setAccounts(updated);
+    } else {
+      const updated = saveAccountFromResponse(typed, regionValue);
+      setAccounts(updated);
+    }
+
+    setSelectedPuuid(typed.puuid);
+    setActiveData(typed);
+    setGameName(typed.gameName);
+    setTagLine(typed.tagLine);
+    setRegion(regionValue);
+    return typed;
+  };
+
+  const applyCachedAccount = (account: SavedDecayAccount) => {
+    setError(null);
+    setGameName(account.gameName);
+    setTagLine(account.tagLine);
+    setRegion(account.region);
+    setSelectedPuuid(account.puuid);
+    setActiveData(account.cachedData);
+    setNameFocused(false);
+    setTagFocused(false);
+  };
+
+  const handleSearch = async (event: React.FormEvent) => {
+    event.preventDefault();
+    setError(null);
+    setLoading(true);
+    setNameFocused(false);
+    setTagFocused(false);
+
+    const trimmedName = gameName.trim();
+    const trimmedTag = tagLine.trim();
+
+    const cachedMatch = accounts.find(
+      (account) =>
+        account.gameName.toLowerCase() === trimmedName.toLowerCase() &&
+        account.tagLine.toLowerCase() === trimmedTag.toLowerCase() &&
+        account.region === region
+    );
+
+    if (cachedMatch) {
+      applyCachedAccount(cachedMatch);
+      setLoading(false);
+      return;
+    }
+
+    try {
+      const params = new URLSearchParams({
+        gameName: trimmedName,
+        tagLine: trimmedTag,
+        region,
+      });
+      await fetchDecay(params);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleRefresh = async () => {
+    const account = accounts.find((a) => a.puuid === selectedPuuid);
+    if (!account) return;
+
+    setError(null);
+    setRefreshing(true);
+
+    try {
+      const params = new URLSearchParams({
+        gameName: account.gameName,
+        tagLine: account.tagLine,
+        region: account.region,
+      });
+      await fetchDecay(params, { refresh: true, account });
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to refresh');
+    } finally {
+      setRefreshing(false);
+    }
+  };
+
+  const tagSuggestions = useMemo(() => {
+    const normalizedName = gameName.trim().toLowerCase();
+    if (!normalizedName) return [];
+
+    return accounts.filter(
+      (account) => account.gameName.toLowerCase() === normalizedName
+    );
+  }, [accounts, gameName]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-[#000000] via-[#07090D] to-[#0A0E12]">
+      <Navigation />
+
+      <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C8AA6E]">
+              Diamond+
+            </p>
+            <h1 className="text-3xl font-bold tracking-tight text-[#F0E6D2] sm:text-4xl">
+              LoL Decay Calculator
+            </h1>
+          </div>
+          <p className="max-w-md text-sm text-[#A09B8C] sm:text-right">
+            Free ranked decay calculator for Diamond, Master, and Challenger.
+          </p>
+        </div>
+
+        <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,380px)_1fr] lg:gap-6">
+          <section className="rounded-[1.5rem] border border-[rgba(200,170,110,0.12)] bg-[#111318]/90 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.28)] backdrop-blur-sm">
+            <form ref={formRef} onSubmit={handleSearch} className="space-y-4">
+              <div className="relative">
+                <label className="mb-1.5 block text-xs font-medium text-[#A09B8C]">
+                  Name
+                </label>
+                <input
+                  value={gameName}
+                  onChange={(e) => setGameName(e.target.value)}
+                  onFocus={() => setNameFocused(true)}
+                  placeholder="Faker"
+                  autoComplete="off"
+                  required
+                  className="w-full rounded-xl border border-[rgba(200,170,110,0.14)] bg-[#0A0E12]/90 px-3.5 py-3 text-sm text-[#F0E6D2] outline-none transition placeholder:text-[#5B5A56] focus:border-[#C8AA6E]/60 focus:ring-2 focus:ring-[#C8AA6E]/15"
+                />
+                <CachedAccountPicker
+                  accounts={accounts}
+                  query={gameName}
+                  visible={nameFocused}
+                  onSelect={applyCachedAccount}
+                />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div className="relative">
+                  <label className="mb-1.5 block text-xs font-medium text-[#A09B8C]">
+                    Tag
+                  </label>
+                  <input
+                    value={tagLine}
+                    onChange={(e) => setTagLine(e.target.value)}
+                    onFocus={() => setTagFocused(true)}
+                    placeholder="KR1"
+                    autoComplete="off"
+                    required
+                    className="w-full rounded-xl border border-[rgba(200,170,110,0.14)] bg-[#0A0E12]/90 px-3.5 py-3 text-sm text-[#F0E6D2] outline-none transition placeholder:text-[#5B5A56] focus:border-[#C8AA6E]/60 focus:ring-2 focus:ring-[#C8AA6E]/15"
+                  />
+                  {tagFocused && tagSuggestions.length > 0 ? (
+                    <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-[rgba(200,170,110,0.16)] bg-[#0A0E12]/98 shadow-2xl backdrop-blur-xl">
+                      <ul className="py-1">
+                        {tagSuggestions.map((account) => (
+                          <li key={account.puuid}>
+                            <button
+                              type="button"
+                              onMouseDown={(event) => event.preventDefault()}
+                              onClick={() => applyCachedAccount(account)}
+                              className="flex w-full items-center justify-between px-3 py-2 text-left text-sm transition hover:bg-[#C8AA6E]/8"
+                            >
+                              <span className="text-[#F0E6D2]">#{account.tagLine}</span>
+                              <span className="text-xs text-[#A09B8C]">{account.region}</span>
+                            </button>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  ) : null}
+                </div>
+
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-[#A09B8C]">
+                    Region
+                  </label>
+                  <select
+                    value={region}
+                    onChange={(e) => setRegion(e.target.value as RiotRegion)}
+                    className="w-full rounded-xl border border-[rgba(200,170,110,0.14)] bg-[#0A0E12]/90 px-3.5 py-3 text-sm text-[#F0E6D2] outline-none transition focus:border-[#C8AA6E]/60 focus:ring-2 focus:ring-[#C8AA6E]/15"
+                  >
+                    {VALID_REGIONS.map((value) => (
+                      <option key={value} value={value}>
+                        {value}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-xl bg-gradient-to-r from-[#C8AA6E] to-[#B08D57] px-4 py-3 text-sm font-semibold text-[#111318] transition hover:from-[#F0E6D2] hover:to-[#C8AA6E] disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? 'Loading...' : 'Look up'}
+              </button>
+
+              {error ? (
+                <div className="rounded-xl border border-red-500/20 bg-red-500/8 px-3 py-2.5 text-sm text-red-300">
+                  {error}
+                </div>
+              ) : null}
+
+              {accounts.length > 0 ? (
+                <div className="flex flex-wrap gap-1.5 pt-1">
+                {accounts.slice(0, 6).map((account) => {
+                  const isActive = account.puuid === selectedPuuid;
+                  const tier = account.cachedData.decay.tier;
+                  return (
+                    <button
+                      key={account.puuid}
+                      type="button"
+                      onClick={() => applyCachedAccount(account)}
+                      className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs transition ${
+                        isActive
+                          ? 'border-[#C8AA6E]/50 bg-[#C8AA6E]/12 text-[#F0E6D2]'
+                          : 'border-[rgba(200,170,110,0.12)] bg-[#0A0E12]/70 text-[#A09B8C] hover:border-[#C8AA6E]/30 hover:text-[#F0E6D2]'
+                      }`}
+                    >
+                      <img
+                        src={getRankEmblemUrl(tier)}
+                        alt=""
+                        aria-hidden
+                        className="h-6 w-6 object-contain"
+                      />
+                      {account.gameName}
+                      <span className="text-[#C8AA6E]">#{account.tagLine}</span>
+                    </button>
+                  );
+                })}
+                </div>
+              ) : null}
+            </form>
+          </section>
+
+          <ResultsPanel
+            data={activeData}
+            refreshing={refreshing}
+            onRefresh={handleRefresh}
+          />
+        </div>
+
+        <details className="mt-6 rounded-xl border border-[rgba(200,170,110,0.08)] bg-[#111318]/40 px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium text-[#A09B8C] hover:text-[#F0E6D2]">
+            How decay is calculated
+          </summary>
+          <div className="mt-3 grid gap-2 pb-1 text-sm text-[#A09B8C] sm:grid-cols-2">
+            <p>Diamond: 28 initial days, +7 per game, max 28, −50 LP/day.</p>
+            <p>Master+: 14 initial days, +1 per game, max 14, −75 LP/day.</p>
+            <p>Based on your latest ~20 ranked solo games (queue 420).</p>
+            <p>Refresh syncs rank, Riot ID, and match history from Riot.</p>
+          </div>
+        </details>
+      </main>
+
+      <footer className="mt-10 border-t border-[rgba(200,170,110,0.12)] py-6 text-center text-xs text-[#5B5A56]">
+        <div className="mb-3">
+          <SupportButton />
+        </div>
+        <p>© {new Date().getFullYear()} LoL Season Timer · Not affiliated with Riot Games</p>
+      </footer>
+    </div>
+  );
+}
