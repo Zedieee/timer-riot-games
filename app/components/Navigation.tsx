@@ -23,6 +23,8 @@ type NavGroup = {
   href?: string;
   sections?: NavSection[];
   links?: NavLink[];
+  /** Highlight group on SEO timer pages not listed in the menu */
+  activePathPrefixes?: string[];
 };
 
 const navGroups: NavGroup[] = [
@@ -34,29 +36,17 @@ const navGroups: NavGroup[] = [
         title: 'League of Legends',
         links: [
           { href: '/', label: 'Main Countdown', description: 'Live ranked season timer' },
-          { href: '/lol-season-end', label: 'Season End' },
-          { href: '/lol-ranked-reset', label: 'Ranked Reset' },
-          { href: '/rank-rush', label: 'Rank Rush Guide' },
-          { href: '/lol-split-1-end', label: 'Split 1 End' },
-          { href: '/lol-split-2-end', label: 'Split 2 End' },
-          { href: '/lol-split-3-end', label: 'Split 3 End' },
-          { href: '/lol-season-end-na', label: 'NA Region' },
-          { href: '/lol-season-end-euw', label: 'EUW Region' },
-          { href: '/lol-season-end-lan', label: 'LAN Region' },
         ],
       },
       {
         title: 'Teamfight Tactics',
         links: [
           { href: '/tft', label: 'TFT Timer', description: 'Current set countdown' },
-          { href: '/tft-set-end', label: 'Set End' },
-          { href: '/tft-next-set', label: 'Next Set' },
         ],
       },
     ],
+    activePathPrefixes: ['/lol-', '/tft', '/rank-rush'],
   },
-  {
-    id: 'news',
     label: 'News',
     href: '/news',
   },
@@ -100,6 +90,9 @@ function isLinkActive(pathname: string, href: string): boolean {
 }
 
 function isGroupActive(pathname: string, group: NavGroup): boolean {
+  if (group.activePathPrefixes?.some((prefix) => pathname.startsWith(prefix))) {
+    return true;
+  }
   return flattenGroupLinks(group).some((link) => isLinkActive(pathname, link.href));
 }
 
