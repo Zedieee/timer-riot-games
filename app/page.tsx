@@ -6,7 +6,9 @@ import AdSense from './components/AdSense';
 import StripeBuyButton from './components/StripeBuyButton';
 import { getSeasonData } from './api/lib/getSeasonData';
 import Link from 'next/link';
-import { supabase } from '@/lib/supabase';
+import { fetchSanity } from '@/lib/sanity/client';
+import { featuredArticlesQuery, type SanityArticleListItem } from '@/lib/sanity/queries';
+import { isSanityConfigured } from '@/sanity/env';
 
 export const revalidate = 300; // Revalidar cada 5 minutos
 
@@ -18,7 +20,6 @@ interface FeaturedNewsArticle {
   date: string;
   slug: string;
   image_url?: string;
-  views?: number;
 }
 
 const featuredCategoryAccent: Record<FeaturedNewsArticle['category'], string> = {
@@ -30,23 +31,21 @@ const featuredCategoryAccent: Record<FeaturedNewsArticle['category'], string> = 
 
 async function getFeaturedNews(): Promise<FeaturedNewsArticle[]> {
   try {
-    const sevenDaysAgo = new Date();
-    sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-
-    const { data, error } = await supabase
-      .from('news')
-      .select('id, title, summary, image_url, category, date, slug, views')
-      .gte('date', sevenDaysAgo.toISOString())
-      .order('views', { ascending: false })
-      .order('date', { ascending: false })
-      .limit(3);
-
-    if (error) {
-      console.error('Error fetching featured news:', error);
+    if (!isSanityConfigured()) {
       return [];
     }
 
-    return data || [];
+    const articles = await fetchSanity<SanityArticleListItem[]>(featuredArticlesQuery);
+
+    return (articles || []).map((article) => ({
+      id: article._id,
+      title: article.title,
+      summary: article.excerpt,
+      category: article.category,
+      date: article.publishedAt,
+      slug: article.slug,
+      image_url: article.heroImage?.url,
+    }));
   } catch (error) {
     console.error('Unexpected error fetching featured news:', error);
     return [];
@@ -279,11 +278,6 @@ export default async function Home() {
                         <p className="text-[#A09B8C] text-sm leading-relaxed mb-3 flex-1">
                           {summaryShort}
                         </p>
-                        {typeof article.views === 'number' && (
-                          <span className="text-[11px] text-[#5B5A56]">
-                            {article.views} {article.views === 1 ? 'view' : 'views'}
-                          </span>
-                        )}
                       </div>
                     </Link>
                   );
