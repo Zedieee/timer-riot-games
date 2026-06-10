@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { defineField, defineType } from 'sanity';
 
 const categoryLabels: Record<string, string> = {
@@ -124,11 +125,21 @@ export const article = defineType({
     select: {
       title: 'title',
       category: 'category',
+      imageUrl: 'heroImage.url',
     },
-    prepare({ title, category }) {
+    prepare({ title, category, imageUrl }) {
       return {
         title,
         subtitle: categoryLabels[category] ?? category ?? 'Article',
+        // Sanity calls media as a component — pass a render fn, not a URL string or element
+        media: imageUrl
+          ? () =>
+              createElement('img', {
+                src: imageUrl,
+                alt: title ?? 'Article thumbnail',
+                style: { width: '100%', height: '100%', objectFit: 'cover' },
+              })
+          : undefined,
       };
     },
   },
