@@ -23,7 +23,7 @@ export async function POST(request: NextRequest) {
 
   try {
     const { searchParams } = new URL(request.url);
-    const limit = Math.min(Math.max(Number(searchParams.get('limit') ?? 15), 1), 50);
+    const limit = Math.min(Math.max(Number(searchParams.get('limit') ?? 5), 1), 20);
     const clearSeen = searchParams.get('clearSeen') === 'true';
 
     let legacySeenKeyCleared = 0;
@@ -31,20 +31,22 @@ export async function POST(request: NextRequest) {
       legacySeenKeyCleared = await clearLegacySeenKey();
     }
 
-    const remaining = await countLegacySupabaseNews();
+    const supabaseTotal = await countLegacySupabaseNews();
     const migration = await migrateLegacySupabaseNews(limit);
     const queue = await getQueueStats();
 
     return NextResponse.json({
       success: true,
       legacySeenKeyCleared: legacySeenKeyCleared > 0,
-      remainingInSupabase: remaining,
+      supabaseTotal,
       ...migration,
       queue,
       hint:
-        migration.migrated + migration.skipped < remaining
-          ? 'Call again to migrate more batches'
-          : 'Migration batch complete',
+        migration.migrated > 0
+          ? 'Wait ~30s between calls. Use limit=5. Do not run while browsing the site.'
+          : migration.skipped > 0
+            ? 'Batch had only already-migrated rows — call again to continue'
+            : 'Migration complete',
     });
   } catch (error) {
     console.error('Legacy migration error:', error);
