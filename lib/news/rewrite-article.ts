@@ -44,7 +44,7 @@ function fallbackBlocks(scrapedContent: string, sourceUrl: string, sourceName: s
   const paragraphs = scrapedContent
     .split(/\n\n+/)
     .map((part) => part.trim())
-    .filter((part) => part.length > 80);
+    .filter((part) => part.length > 40);
 
   const blocks: PortableTextBlockInput[] = [];
 
@@ -52,9 +52,20 @@ function fallbackBlocks(scrapedContent: string, sourceUrl: string, sourceName: s
     blocks.push(block('normal', paragraphs[0]));
   }
 
-  for (let i = 1; i < Math.min(paragraphs.length, 5); i += 1) {
-    blocks.push(block('h2', `Key update ${i}`));
+  for (let i = 1; i < Math.min(paragraphs.length, 8); i += 1) {
+    if (i % 2 === 1) {
+      blocks.push(block('h2', `Key update ${Math.ceil(i / 2)}`));
+    }
     blocks.push(block('normal', paragraphs[i]));
+  }
+
+  if (paragraphs.length < 3) {
+    const extra = scrapedContent.replace(/\s+/g, ' ').trim();
+    blocks.push(block('h2', 'What players should know'));
+    blocks.push(block('normal', extra.slice(0, 900)));
+    if (extra.length > 900) {
+      blocks.push(block('normal', extra.slice(900, 1800)));
+    }
   }
 
   blocks.push(

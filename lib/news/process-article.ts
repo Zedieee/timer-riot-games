@@ -86,7 +86,7 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       category: candidate.category,
       sourceName: candidate.sourceName,
       sourceUrl: candidate.sourceUrl,
-      heroImage: heroImage!,
+      heroImage,
       gameTags: candidate.gameTags,
       publishedAt: candidate.publishedAt || scraped.date,
     });

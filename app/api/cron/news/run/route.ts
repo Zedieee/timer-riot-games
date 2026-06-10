@@ -7,9 +7,11 @@ import {
   clearLegacySeenKey,
   dequeueArticles,
   getQueueStats,
+  logNewsFailure,
   markSourceFailed,
   MAX_QUEUE_ATTEMPTS,
   requeueItem,
+  saveLastCronRun,
 } from '@/lib/news/queue';
 import { processNewsCandidate } from '@/lib/news/process-article';
 
@@ -72,6 +74,10 @@ async function handleCronRun() {
       } else {
         await markSourceFailed(item.sourceUrl, result.reason);
       }
+
+      if (result.reason) {
+        await logNewsFailure(item.sourceUrl, result.reason);
+      }
     }
 
     results.push({
@@ -85,7 +91,7 @@ async function handleCronRun() {
 
   const stats = await getQueueStats();
 
-  return NextResponse.json({
+  const responseBody = {
     success: true,
     schedule: 'hourly',
     utcHour,
@@ -101,7 +107,11 @@ async function handleCronRun() {
     requeued: results.filter((item) => item.requeued).length,
     ...stats,
     results,
-  });
+  };
+
+  await saveLastCronRun(responseBody);
+
+  return NextResponse.json(responseBody);
 }
 
 export async function GET(request: NextRequest) {

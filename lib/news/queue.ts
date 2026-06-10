@@ -5,6 +5,9 @@ import { normalizeSourceUrl } from './discover';
 import type { NewsCandidate, QueueItem } from './types';
 
 const QUEUE_KEY = 'news:queue';
+const LAST_RUN_KEY = 'news:last-run';
+const FAILURES_KEY = 'news:failures:log';
+const PENDING_KEY = 'news:pending:urls';
 /** URLs successfully published to Sanity */
 const PUBLISHED_KEY = 'news:published:urls';
 /** URLs that failed permanently after max retries */
@@ -48,6 +51,7 @@ export async function enqueueCandidates(candidates: NewsCandidate[]): Promise<nu
   for (const candidate of candidates) {
     const sourceUrl = normalizeSourceUrl(candidate.sourceUrl);
     if (await isSourceAlreadyPublished(sourceUrl)) continue;
+    if (await redis.sismember(PENDING_KEY, sourceUrl)) continue;
 
     const item: QueueItem = {
       ...candidate,
@@ -57,6 +61,7 @@ export async function enqueueCandidates(candidates: NewsCandidate[]): Promise<nu
     };
 
     await redis.rpush(QUEUE_KEY, JSON.stringify(item));
+    await redis.sadd(PENDING_KEY, sourceUrl);
     added += 1;
   }
 
@@ -86,15 +91,38 @@ export async function requeueItem(item: QueueItem): Promise<void> {
   await redis.rpush(QUEUE_KEY, JSON.stringify(item));
 }
 
+export async function logNewsFailure(sourceUrl: string, reason: string): Promise<void> {
+  const redis = await getRedisClient();
+  await redis.lpush(
+    FAILURES_KEY,
+    JSON.stringify({
+      sourceUrl: normalizeSourceUrl(sourceUrl),
+      reason,
+      at: new Date().toISOString(),
+    })
+  );
+  await redis.ltrim(FAILURES_KEY, 0, 49);
+}
+
+export async function saveLastCronRun(payload: Record<string, unknown>): Promise<void> {
+  const redis = await getRedisClient();
+  await redis.set(LAST_RUN_KEY, JSON.stringify({ ...payload, savedAt: new Date().toISOString() }), {
+    ex: 60 * 60 * 48,
+  });
+}
+
 export async function markSourcePublished(sourceUrl: string): Promise<void> {
   const redis = await getRedisClient();
-  await redis.sadd(PUBLISHED_KEY, normalizeSourceUrl(sourceUrl));
+  const normalized = normalizeSourceUrl(sourceUrl);
+  await redis.sadd(PUBLISHED_KEY, normalized);
+  await redis.srem(PENDING_KEY, normalized);
 }
 
 export async function markSourceFailed(sourceUrl: string, reason?: string): Promise<void> {
   const redis = await getRedisClient();
   const normalized = normalizeSourceUrl(sourceUrl);
   await redis.sadd(FAILED_KEY, normalized);
+  await redis.srem(PENDING_KEY, normalized);
   if (reason) {
     console.warn(`Permanently skipping ${normalized}: ${reason}`);
   }

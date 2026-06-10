@@ -3,31 +3,18 @@ import { generateImagePublicId, isCloudinaryConfigured, uploadImageToCloudinary 
 import type { HeroImage } from '@/lib/sanity/queries';
 import { PLACEHOLDER_IMAGES, type NewsCategory } from './types';
 
-async function isImageReachable(url: string): Promise<boolean> {
-  try {
-    // HEAD often fails on Riot/CDN; a small GET is more reliable
-    await axios.get(url, {
-      timeout: 12000,
-      maxRedirects: 5,
-      responseType: 'arraybuffer',
-      maxContentLength: 256 * 1024,
-      headers: {
-        'User-Agent':
-          'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
-        Accept: 'image/*,*/*;q=0.8',
-      },
-      validateStatus: (status) => status >= 200 && status < 400,
-    });
-    return true;
-  } catch {
-    return false;
-  }
+function absoluteUrl(url: string): string {
+  if (url.startsWith('http')) return url;
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://endofseasontracker.com';
+  return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
 }
 
-function absoluteUrl(url: string, baseUrl?: string): string {
-  if (url.startsWith('http')) return url;
-  if (baseUrl) return `${baseUrl}${url.startsWith('/') ? '' : '/'}${url}`;
-  return url;
+function placeholderHeroImage(category: NewsCategory, title: string): HeroImage {
+  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://endofseasontracker.com';
+  return {
+    url: `${baseUrl}${PLACEHOLDER_IMAGES[category]}`,
+    alt: `${title} — ${category} news`,
+  };
 }
 
 export async function resolveHeroImage(options: {
@@ -36,47 +23,30 @@ export async function resolveHeroImage(options: {
   category: NewsCategory;
   title: string;
   slugSeed: string;
-}): Promise<HeroImage | null> {
+}): Promise<HeroImage> {
   const candidates = [options.scrapedImage, options.listThumbnail]
     .filter(Boolean)
     .map((url) => absoluteUrl(url!));
 
-  for (const candidate of candidates) {
-    if (!(await isImageReachable(candidate))) continue;
-
-    if (isCloudinaryConfigured()) {
-      const publicId = generateImagePublicId(options.slugSeed);
-      const uploaded = await uploadImageToCloudinary(
-        candidate,
-        `lol-news/${options.category}`,
-        publicId
-      );
-      if (uploaded) {
-        return { url: uploaded, alt: options.title };
+  if (isCloudinaryConfigured()) {
+    for (const candidate of candidates) {
+      try {
+        const publicId = generateImagePublicId(options.slugSeed);
+        const uploaded = await uploadImageToCloudinary(
+          candidate,
+          `lol-news/${options.category}`,
+          publicId
+        );
+        if (uploaded) {
+          return { url: uploaded, alt: options.title };
+        }
+      } catch {
+        // Try next candidate or fall back to placeholder
       }
     }
-
-    return { url: candidate, alt: options.title };
+  } else if (candidates[0]) {
+    return { url: candidates[0], alt: options.title };
   }
 
-  const placeholder = PLACEHOLDER_IMAGES[options.category];
-  const baseUrl = process.env.NEXT_PUBLIC_BASE_URL || 'https://endofseasontracker.com';
-  const placeholderUrl = `${baseUrl}${placeholder}`;
-
-  if (isCloudinaryConfigured()) {
-    const publicId = generateImagePublicId(`${options.slugSeed}-placeholder`);
-    const uploaded = await uploadImageToCloudinary(
-      placeholderUrl,
-      `lol-news/placeholders/${options.category}`,
-      publicId
-    );
-    if (uploaded) {
-      return { url: uploaded, alt: `${options.title} — ${options.category} news` };
-    }
-  }
-
-  return {
-    url: placeholderUrl,
-    alt: `${options.title} — ${options.category} news`,
-  };
+  return placeholderHeroImage(options.category, options.title);
 }
