@@ -3,19 +3,24 @@ import {
   discoverPerplexityNewsCandidates,
   discoverRiotNewsCandidates,
 } from '@/lib/news/discover';
-import { dequeueArticles, getQueueLength } from '@/lib/news/queue';
+import {
+  clearLegacySeenKey,
+  dequeueArticles,
+  getQueueStats,
+  markSourceFailed,
+  MAX_QUEUE_ATTEMPTS,
+  requeueItem,
+} from '@/lib/news/queue';
 import { processNewsCandidate } from '@/lib/news/process-article';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-/** Pro: up to 2 articles/run (300s maxDuration). Override with NEWS_MAX_ARTICLES_PER_RUN */
 const MAX_ARTICLES_PER_RUN = Math.min(
   Math.max(Number(process.env.NEWS_MAX_ARTICLES_PER_RUN ?? 2), 1),
   3
 );
 
-/** UTC hour when Perplexity discovery runs (once per day) */
 const PERPLEXITY_DISCOVERY_UTC_HOUR = Number(process.env.NEWS_PERPLEXITY_UTC_HOUR ?? 14);
 
 function isAuthorized(request: NextRequest): boolean {
@@ -37,10 +42,11 @@ async function handleCronRun() {
     });
   }
 
+  const legacyCleared = await clearLegacySeenKey();
+
   const utcHour = new Date().getUTCHours();
   const runPerplexity = utcHour === PERPLEXITY_DISCOVERY_UTC_HOUR;
 
-  // Every run: scrape LoL + TFT + Riot global news pages
   const riotDiscovery = await discoverRiotNewsCandidates(5);
 
   let perplexityDiscovery: Awaited<ReturnType<typeof discoverPerplexityNewsCandidates>> | null = null;
@@ -53,19 +59,37 @@ async function handleCronRun() {
 
   for (const item of queueItems) {
     const result = await processNewsCandidate(item);
+
+    if (!result.success) {
+      const attempts = (item.attempts ?? 0) + 1;
+      const shouldRetry = !result.permanent && attempts < MAX_QUEUE_ATTEMPTS;
+
+      if (shouldRetry) {
+        await requeueItem({ ...item, attempts });
+        console.warn(
+          `Requeued (${attempts}/${MAX_QUEUE_ATTEMPTS}): ${item.sourceUrl} — ${result.reason}`
+        );
+      } else {
+        await markSourceFailed(item.sourceUrl, result.reason);
+      }
+    }
+
     results.push({
       sourceUrl: item.sourceUrl,
       title: item.title,
+      attempts: item.attempts ?? 0,
+      requeued: !result.success && !result.permanent && (item.attempts ?? 0) + 1 < MAX_QUEUE_ATTEMPTS,
       ...result,
     });
   }
 
-  const queueLength = await getQueueLength();
+  const stats = await getQueueStats();
 
   return NextResponse.json({
     success: true,
     schedule: 'hourly',
     utcHour,
+    legacySeenKeyCleared: legacyCleared > 0,
     riotDiscovered: riotDiscovery.candidates.length,
     riotEnqueued: riotDiscovery.enqueued,
     perplexityRun: runPerplexity,
@@ -74,7 +98,8 @@ async function handleCronRun() {
     processed: results.length,
     published: results.filter((item) => item.success).length,
     skipped: results.filter((item) => !item.success).length,
-    queueLength,
+    requeued: results.filter((item) => item.requeued).length,
+    ...stats,
     results,
   });
 }

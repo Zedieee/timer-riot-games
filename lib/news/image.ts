@@ -5,16 +5,20 @@ import { PLACEHOLDER_IMAGES, type NewsCategory } from './types';
 
 async function isImageReachable(url: string): Promise<boolean> {
   try {
-    const response = await axios.head(url, {
-      timeout: 8000,
+    // HEAD often fails on Riot/CDN; a small GET is more reliable
+    await axios.get(url, {
+      timeout: 12000,
       maxRedirects: 5,
+      responseType: 'arraybuffer',
+      maxContentLength: 256 * 1024,
       headers: {
         'User-Agent':
           'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+        Accept: 'image/*,*/*;q=0.8',
       },
       validateStatus: (status) => status >= 200 && status < 400,
     });
-    return Boolean(response.status >= 200 && response.status < 400);
+    return true;
   } catch {
     return false;
   }
@@ -42,8 +46,12 @@ export async function resolveHeroImage(options: {
 
     if (isCloudinaryConfigured()) {
       const publicId = generateImagePublicId(options.slugSeed);
-      const uploaded = await uploadImageToCloudinary(candidate, `lol-news/${options.category}`, publicId);
-      if (uploaded && (await isImageReachable(uploaded))) {
+      const uploaded = await uploadImageToCloudinary(
+        candidate,
+        `lol-news/${options.category}`,
+        publicId
+      );
+      if (uploaded) {
         return { url: uploaded, alt: options.title };
       }
     }
@@ -57,7 +65,11 @@ export async function resolveHeroImage(options: {
 
   if (isCloudinaryConfigured()) {
     const publicId = generateImagePublicId(`${options.slugSeed}-placeholder`);
-    const uploaded = await uploadImageToCloudinary(placeholderUrl, `lol-news/placeholders/${options.category}`, publicId);
+    const uploaded = await uploadImageToCloudinary(
+      placeholderUrl,
+      `lol-news/placeholders/${options.category}`,
+      publicId
+    );
     if (uploaded) {
       return { url: uploaded, alt: `${options.title} — ${options.category} news` };
     }
