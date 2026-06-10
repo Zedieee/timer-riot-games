@@ -47,6 +47,8 @@ const navGroups: NavGroup[] = [
     ],
     activePathPrefixes: ['/lol-', '/tft', '/rank-rush'],
   },
+  {
+    id: 'news',
     label: 'News',
     href: '/news',
   },
