@@ -1,3 +1,4 @@
+import { createElement } from 'react';
 import { defineField, defineType } from 'sanity';
 
 export const article = defineType({
@@ -9,7 +10,7 @@ export const article = defineType({
       name: 'title',
       title: 'Title',
       type: 'string',
-      validation: (Rule) => Rule.required().min(20).max(120),
+      validation: (Rule) => Rule.required().min(10).max(120),
     }),
     defineField({
       name: 'slug',
@@ -23,7 +24,7 @@ export const article = defineType({
       title: 'Excerpt',
       type: 'text',
       rows: 3,
-      validation: (Rule) => Rule.required().min(120).max(280),
+      validation: (Rule) => Rule.required().min(80).max(320),
     }),
     defineField({
       name: 'category',
@@ -117,7 +118,21 @@ export const article = defineType({
     select: {
       title: 'title',
       subtitle: 'category',
-      media: 'heroImage.url',
+      imageUrl: 'heroImage.url',
+    },
+    prepare({ title, subtitle, imageUrl }) {
+      return {
+        title,
+        subtitle,
+        // media expects an asset or React element — raw URL strings crash the Studio
+        media: imageUrl
+          ? createElement('img', {
+              src: imageUrl,
+              alt: title ?? '',
+              style: { width: '100%', height: '100%', objectFit: 'cover' },
+            })
+          : undefined,
+      };
     },
   },
 });
