@@ -1,0 +1,55 @@
+export type NewsCategory = 'riot' | 'esports' | 'streamers' | 'patches';
+
+export interface NewsCandidate {
+  title: string;
+  summary: string;
+  sourceUrl: string;
+  sourceName: string;
+  category: NewsCategory;
+  imageUrl?: string;
+  publishedAt?: string;
+  gameTags?: string[];
+}
+
+export interface QueueItem extends NewsCandidate {
+  enqueuedAt: string;
+}
+
+export interface RewrittenArticle {
+  title: string;
+  excerpt: string;
+  blocks: PortableTextBlockInput[];
+}
+
+export interface PortableTextBlockInput {
+  _type: 'block';
+  _key?: string;
+  style: 'normal' | 'h2' | 'h3' | 'blockquote';
+  listItem?: 'bullet' | 'number';
+  level?: number;
+  children: Array<{ _type: 'span'; _key?: string; text: string; marks?: string[] }>;
+  markDefs?: Array<{ _key: string; _type: 'link'; href: string }>;
+}
+
+export interface ProcessResult {
+  success: boolean;
+  slug?: string;
+  title?: string;
+  reason?: string;
+}
+
+export const NEWS_CATEGORIES: NewsCategory[] = ['riot', 'esports', 'streamers', 'patches'];
+
+export const CATEGORY_LABELS: Record<NewsCategory, string> = {
+  riot: 'Riot Games',
+  esports: 'Esports',
+  streamers: 'Streamers',
+  patches: 'Patches',
+};
+
+export const PLACEHOLDER_IMAGES: Record<NewsCategory, string> = {
+  riot: '/news/placeholders/riot.svg',
+  esports: '/news/placeholders/esports.svg',
+  streamers: '/news/placeholders/streamers.svg',
+  patches: '/news/placeholders/patches.svg',
+};

@@ -1,3 +1,6 @@
+# DEPRECATED: News automation moved to Vercel Cron at /api/cron/news/run (see vercel.json).
+# This workflow calls removed endpoints and should not be used in production.
+
 name: Scrape Riot News Daily
 
 on:

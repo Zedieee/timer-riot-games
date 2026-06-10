@@ -1,0 +1,100 @@
+import { NextRequest, NextResponse } from 'next/server';
+import {
+  discoverPerplexityNewsCandidates,
+  discoverRiotNewsCandidates,
+} from '@/lib/news/discover';
+import { dequeueArticles, getQueueLength } from '@/lib/news/queue';
+import { processNewsCandidate } from '@/lib/news/process-article';
+
+export const runtime = 'nodejs';
+export const maxDuration = 300;
+
+/** Pro: up to 2 articles/run (300s maxDuration). Override with NEWS_MAX_ARTICLES_PER_RUN */
+const MAX_ARTICLES_PER_RUN = Math.min(
+  Math.max(Number(process.env.NEWS_MAX_ARTICLES_PER_RUN ?? 2), 1),
+  3
+);
+
+/** UTC hour when Perplexity discovery runs (once per day) */
+const PERPLEXITY_DISCOVERY_UTC_HOUR = Number(process.env.NEWS_PERPLEXITY_UTC_HOUR ?? 14);
+
+function isAuthorized(request: NextRequest): boolean {
+  const authHeader = request.headers.get('authorization');
+  const cronSecret = process.env.CRON_SECRET;
+  const isVercelCron = request.headers.get('user-agent')?.includes('vercel-cron');
+
+  if (isVercelCron) return true;
+  if (!cronSecret) return false;
+  return authHeader === `Bearer ${cronSecret}`;
+}
+
+async function handleCronRun() {
+  if (process.env.NEWS_CRON_ENABLED !== 'true') {
+    return NextResponse.json({
+      success: false,
+      status: 'disabled',
+      message: 'News cron disabled via NEWS_CRON_ENABLED (set to "true" to enable)',
+    });
+  }
+
+  const utcHour = new Date().getUTCHours();
+  const runPerplexity = utcHour === PERPLEXITY_DISCOVERY_UTC_HOUR;
+
+  // Every run: scrape LoL + TFT + Riot global news pages
+  const riotDiscovery = await discoverRiotNewsCandidates(5);
+
+  let perplexityDiscovery: Awaited<ReturnType<typeof discoverPerplexityNewsCandidates>> | null = null;
+  if (runPerplexity) {
+    perplexityDiscovery = await discoverPerplexityNewsCandidates();
+  }
+
+  const queueItems = await dequeueArticles(MAX_ARTICLES_PER_RUN);
+  const results = [];
+
+  for (const item of queueItems) {
+    const result = await processNewsCandidate(item);
+    results.push({
+      sourceUrl: item.sourceUrl,
+      title: item.title,
+      ...result,
+    });
+  }
+
+  const queueLength = await getQueueLength();
+
+  return NextResponse.json({
+    success: true,
+    schedule: 'hourly',
+    utcHour,
+    riotDiscovered: riotDiscovery.candidates.length,
+    riotEnqueued: riotDiscovery.enqueued,
+    perplexityRun: runPerplexity,
+    perplexityDiscovered: perplexityDiscovery?.candidates.length ?? 0,
+    perplexityEnqueued: perplexityDiscovery?.enqueued ?? 0,
+    processed: results.length,
+    published: results.filter((item) => item.success).length,
+    skipped: results.filter((item) => !item.success).length,
+    queueLength,
+    results,
+  });
+}
+
+export async function GET(request: NextRequest) {
+  if (!isAuthorized(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
+  try {
+    return await handleCronRun();
+  } catch (error) {
+    console.error('News cron error:', error);
+    return NextResponse.json(
+      { error: 'News cron failed', details: error instanceof Error ? error.message : 'Unknown error' },
+      { status: 500 }
+    );
+  }
+}
+
+export async function POST(request: NextRequest) {
+  return GET(request);
+}
