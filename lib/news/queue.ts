@@ -17,6 +17,24 @@ const LEGACY_SEEN_KEY = 'news:seen:urls';
 
 export const MAX_QUEUE_ATTEMPTS = 3;
 
+function parseQueueItem(raw: unknown): QueueItem | null {
+  if (!raw) return null;
+
+  if (typeof raw === 'string') {
+    try {
+      return JSON.parse(raw) as QueueItem;
+    } catch {
+      return null;
+    }
+  }
+
+  if (typeof raw === 'object') {
+    return raw as QueueItem;
+  }
+
+  return null;
+}
+
 async function isSourceAlreadyPublished(sourceUrl: string): Promise<boolean> {
   const normalized = normalizeSourceUrl(sourceUrl);
   const redis = await getRedisClient();
@@ -60,7 +78,7 @@ export async function enqueueCandidates(candidates: NewsCandidate[]): Promise<nu
       attempts: 0,
     };
 
-    await redis.rpush(QUEUE_KEY, JSON.stringify(item));
+    await redis.rpush(QUEUE_KEY, item);
     await redis.sadd(PENDING_KEY, sourceUrl);
     added += 1;
   }
@@ -73,14 +91,10 @@ export async function dequeueArticles(count: number): Promise<QueueItem[]> {
   const items: QueueItem[] = [];
 
   for (let i = 0; i < count; i += 1) {
-    const raw = await redis.lpop<string>(QUEUE_KEY);
-    if (!raw) break;
-
-    try {
-      items.push(JSON.parse(raw) as QueueItem);
-    } catch {
-      console.warn('Skipping invalid queue item');
-    }
+    const raw = await redis.lpop(QUEUE_KEY);
+    const parsed = parseQueueItem(raw);
+    if (!parsed) break;
+    items.push(parsed);
   }
 
   return items;
@@ -88,7 +102,7 @@ export async function dequeueArticles(count: number): Promise<QueueItem[]> {
 
 export async function requeueItem(item: QueueItem): Promise<void> {
   const redis = await getRedisClient();
-  await redis.rpush(QUEUE_KEY, JSON.stringify(item));
+  await redis.rpush(QUEUE_KEY, item);
 }
 
 export async function logNewsFailure(sourceUrl: string, reason: string): Promise<void> {
@@ -137,12 +151,14 @@ export async function getQueueStats(): Promise<{
   queueLength: number;
   publishedCount: number;
   failedCount: number;
+  pendingCount: number;
 }> {
   const redis = await getRedisClient();
-  const [queueLength, publishedCount, failedCount] = await Promise.all([
+  const [queueLength, publishedCount, failedCount, pendingCount] = await Promise.all([
     redis.llen(QUEUE_KEY),
     redis.scard(PUBLISHED_KEY),
     redis.scard(FAILED_KEY),
+    redis.scard(PENDING_KEY),
   ]);
-  return { queueLength, publishedCount, failedCount };
+  return { queueLength, publishedCount, failedCount, pendingCount };
 }
