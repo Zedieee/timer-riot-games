@@ -13,6 +13,7 @@ export interface NewsCandidate {
 
 export interface QueueItem extends NewsCandidate {
   enqueuedAt: string;
+  attempts?: number;
 }
 
 export interface RewrittenArticle {
@@ -36,6 +37,8 @@ export interface ProcessResult {
   slug?: string;
   title?: string;
   reason?: string;
+  /** If true, do not requeue — mark as failed */
+  permanent?: boolean;
 }
 
 export const NEWS_CATEGORIES: NewsCategory[] = ['riot', 'esports', 'streamers', 'patches'];

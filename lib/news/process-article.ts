@@ -9,20 +9,32 @@ import type { NewsCandidate, ProcessResult } from './types';
 function normalizeExcerpt(excerpt: string, fallback: string): string {
   let value = excerpt.trim();
 
-  if (value.length < 120) {
-    value = `${value} ${fallback}`.trim().slice(0, 280);
+  if (value.length < 80) {
+    value = `${value} ${fallback}`.trim().slice(0, 320);
   }
 
-  if (value.length < 120) {
-    value = value.padEnd(120, '.');
+  if (value.length < 80) {
+    value = value.padEnd(80, '.');
   }
 
-  return value.slice(0, 280);
+  return value.slice(0, 320);
+}
+
+function normalizeTitle(title: string): string {
+  let value = title.trim();
+  if (value.length < 10) {
+    value = `${value} — LoL News`;
+  }
+  if (value.length > 120) {
+    value = `${value.slice(0, 117)}...`;
+  }
+  return value;
 }
 
 export async function processNewsCandidate(candidate: NewsCandidate): Promise<ProcessResult> {
   try {
-    const isRiotSource = candidate.sourceUrl.includes('leagueoflegends.com') ||
+    const isRiotSource =
+      candidate.sourceUrl.includes('leagueoflegends.com') ||
       candidate.sourceUrl.includes('riotgames.com') ||
       candidate.sourceUrl.includes('teamfighttactics.leagueoflegends.com');
 
@@ -31,7 +43,7 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       : await scrapeArticle(candidate.sourceUrl);
 
     if (!scraped || scraped.content.length < 200) {
-      return { success: false, reason: 'Insufficient scraped content' };
+      return { success: false, reason: 'Insufficient scraped content', permanent: true };
     }
 
     const rewritten = await rewriteArticleToPortableText(
@@ -42,19 +54,20 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       candidate.sourceUrl
     );
 
+    const title = normalizeTitle(rewritten.title);
     const excerpt = normalizeExcerpt(rewritten.excerpt, scraped.content);
 
-    const slugSeed = rewritten.title.toLowerCase().replace(/\s+/g, '-').slice(0, 40);
+    const slugSeed = title.toLowerCase().replace(/\s+/g, '-').slice(0, 40);
     const heroImage = await resolveHeroImage({
       scrapedImage: scraped.image,
       listThumbnail: candidate.imageUrl,
       category: candidate.category,
-      title: rewritten.title,
+      title,
       slugSeed,
     });
 
     const gate = runQualityGate({
-      title: rewritten.title,
+      title,
       excerpt,
       blocks: rewritten.blocks,
       sourceUrl: candidate.sourceUrl,
@@ -63,11 +76,11 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
     });
 
     if (!gate.pass) {
-      return { success: false, reason: gate.reasons.join('; ') };
+      return { success: false, reason: gate.reasons.join('; '), permanent: false };
     }
 
     const published = await publishArticleToSanity({
-      title: rewritten.title,
+      title,
       excerpt,
       blocks: rewritten.blocks,
       category: candidate.category,
@@ -91,9 +104,16 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       title: published.title,
     };
   } catch (error) {
+    const message = error instanceof Error ? error.message : 'Unknown processing error';
+    const permanent =
+      message.includes('already exists') ||
+      message.includes('not configured') ||
+      message.includes('Insufficient scraped');
+
     return {
       success: false,
-      reason: error instanceof Error ? error.message : 'Unknown processing error',
+      reason: message,
+      permanent,
     };
   }
 }

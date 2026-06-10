@@ -25,3 +25,12 @@ export async function sourceUrlExists(sourceUrl: string): Promise<boolean> {
   );
   return Boolean(existing);
 }
+
+export async function slugExists(slug: string): Promise<boolean> {
+  const client = getWriteClient();
+  const existing = await client.fetch<{ _id: string } | null>(
+    `*[_type == "article" && slug.current == $slug][0]{ _id }`,
+    { slug }
+  );
+  return Boolean(existing);
+}

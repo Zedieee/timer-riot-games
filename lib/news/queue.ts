@@ -5,27 +5,40 @@ import { normalizeSourceUrl } from './discover';
 import type { NewsCandidate, QueueItem } from './types';
 
 const QUEUE_KEY = 'news:queue';
-const SEEN_KEY = 'news:seen:urls';
+/** URLs successfully published to Sanity */
+const PUBLISHED_KEY = 'news:published:urls';
+/** URLs that failed permanently after max retries */
+const FAILED_KEY = 'news:failed:urls';
+/** @deprecated legacy key — cleared on sync */
+const LEGACY_SEEN_KEY = 'news:seen:urls';
 
-async function isSourceAlreadyKnown(sourceUrl: string): Promise<boolean> {
+export const MAX_QUEUE_ATTEMPTS = 3;
+
+async function isSourceAlreadyPublished(sourceUrl: string): Promise<boolean> {
   const normalized = normalizeSourceUrl(sourceUrl);
   const redis = await getRedisClient();
-  const inRedis = await redis.sismember(SEEN_KEY, normalized);
-  if (inRedis) return true;
+
+  if (await redis.sismember(PUBLISHED_KEY, normalized)) return true;
+  if (await redis.sismember(FAILED_KEY, normalized)) return true;
 
   if (isSanityConfigured()) {
     try {
-      const inSanity = await sourceUrlExists(normalized);
-      if (inSanity) {
-        await redis.sadd(SEEN_KEY, normalized);
+      if (await sourceUrlExists(normalized)) {
+        await redis.sadd(PUBLISHED_KEY, normalized);
         return true;
       }
     } catch (error) {
-      console.warn('Sanity dedup check failed, falling back to Redis only:', error);
+      console.warn('Sanity dedup check failed:', error);
     }
   }
 
   return false;
+}
+
+/** Drop legacy seen set so URLs blocked by the old bug can be enqueued again */
+export async function clearLegacySeenKey(): Promise<number> {
+  const redis = await getRedisClient();
+  return redis.del(LEGACY_SEEN_KEY);
 }
 
 export async function enqueueCandidates(candidates: NewsCandidate[]): Promise<number> {
@@ -34,16 +47,16 @@ export async function enqueueCandidates(candidates: NewsCandidate[]): Promise<nu
 
   for (const candidate of candidates) {
     const sourceUrl = normalizeSourceUrl(candidate.sourceUrl);
-    if (await isSourceAlreadyKnown(sourceUrl)) continue;
+    if (await isSourceAlreadyPublished(sourceUrl)) continue;
 
     const item: QueueItem = {
       ...candidate,
       sourceUrl,
       enqueuedAt: new Date().toISOString(),
+      attempts: 0,
     };
 
     await redis.rpush(QUEUE_KEY, JSON.stringify(item));
-    await redis.sadd(SEEN_KEY, sourceUrl);
     added += 1;
   }
 
@@ -68,12 +81,40 @@ export async function dequeueArticles(count: number): Promise<QueueItem[]> {
   return items;
 }
 
+export async function requeueItem(item: QueueItem): Promise<void> {
+  const redis = await getRedisClient();
+  await redis.rpush(QUEUE_KEY, JSON.stringify(item));
+}
+
+export async function markSourcePublished(sourceUrl: string): Promise<void> {
+  const redis = await getRedisClient();
+  await redis.sadd(PUBLISHED_KEY, normalizeSourceUrl(sourceUrl));
+}
+
+export async function markSourceFailed(sourceUrl: string, reason?: string): Promise<void> {
+  const redis = await getRedisClient();
+  const normalized = normalizeSourceUrl(sourceUrl);
+  await redis.sadd(FAILED_KEY, normalized);
+  if (reason) {
+    console.warn(`Permanently skipping ${normalized}: ${reason}`);
+  }
+}
+
 export async function getQueueLength(): Promise<number> {
   const redis = await getRedisClient();
   return redis.llen(QUEUE_KEY);
 }
 
-export async function markSourceSeen(sourceUrl: string): Promise<void> {
+export async function getQueueStats(): Promise<{
+  queueLength: number;
+  publishedCount: number;
+  failedCount: number;
+}> {
   const redis = await getRedisClient();
-  await redis.sadd(SEEN_KEY, normalizeSourceUrl(sourceUrl));
+  const [queueLength, publishedCount, failedCount] = await Promise.all([
+    redis.llen(QUEUE_KEY),
+    redis.scard(PUBLISHED_KEY),
+    redis.scard(FAILED_KEY),
+  ]);
+  return { queueLength, publishedCount, failedCount };
 }
