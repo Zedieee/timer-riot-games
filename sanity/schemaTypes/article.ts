@@ -1,5 +1,11 @@
-import { createElement } from 'react';
 import { defineField, defineType } from 'sanity';
+
+const categoryLabels: Record<string, string> = {
+  riot: 'Riot',
+  esports: 'Esports',
+  streamers: 'Streamers',
+  patches: 'Patches',
+};
 
 export const article = defineType({
   name: 'article',
@@ -117,21 +123,12 @@ export const article = defineType({
   preview: {
     select: {
       title: 'title',
-      subtitle: 'category',
-      imageUrl: 'heroImage.url',
+      category: 'category',
     },
-    prepare({ title, subtitle, imageUrl }) {
+    prepare({ title, category }) {
       return {
         title,
-        subtitle,
-        // media expects an asset or React element — raw URL strings crash the Studio
-        media: imageUrl
-          ? createElement('img', {
-              src: imageUrl,
-              alt: title ?? '',
-              style: { width: '100%', height: '100%', objectFit: 'cover' },
-            })
-          : undefined,
+        subtitle: categoryLabels[category] ?? category ?? 'Article',
       };
     },
   },
