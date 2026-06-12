@@ -8,6 +8,9 @@ const nextConfig: NextConfig = {
       { protocol: 'https', hostname: 'www.leagueoflegends.com' },
       { protocol: 'https', hostname: 'teamfighttactics.leagueoflegends.com' },
       { protocol: 'https', hostname: 'www.riotgames.com' },
+      { protocol: 'https', hostname: 'merch.riotgames.com' },
+      { protocol: 'https', hostname: 'cdn.shopify.com' },
+      { protocol: 'https', hostname: 'images.contentstack.io' },
     ],
   },
   async redirects() {

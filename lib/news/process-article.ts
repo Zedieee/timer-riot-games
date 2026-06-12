@@ -64,6 +64,7 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       category: candidate.category,
       title,
       slugSeed,
+      pageUrl: candidate.sourceUrl,
     });
 
     const gate = runQualityGate({

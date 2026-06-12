@@ -21,6 +21,13 @@ export async function uploadImageToCloudinary(
   publicId?: string
 ): Promise<string | null> {
   try {
+    if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
+      return null;
+    }
+    if (imageUrl.includes('data:image')) {
+      return null;
+    }
+
     // Verificar que Cloudinary esté configurado
     if (!process.env.CLOUDINARY_CLOUD_NAME || !process.env.CLOUDINARY_API_KEY || !process.env.CLOUDINARY_API_SECRET) {
       console.log('⚠️ Cloudinary not configured, using original URL');
@@ -65,9 +72,7 @@ export async function uploadImageToCloudinary(
     return result.secure_url;
   } catch (error) {
     console.error('   ❌ Failed to upload to Cloudinary:', error instanceof Error ? error.message : error);
-    
-    // Si falla, devolver la URL original como fallback
-    return imageUrl;
+    return null;
   }
 }
 

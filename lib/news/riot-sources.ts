@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import axios from 'axios';
+import { pickBestImageAttr, resolveAbsoluteImageUrl } from './image-url';
 import type { NewsCandidate, NewsCategory } from './types';
 
 export interface RiotSourceArticle {
@@ -50,6 +51,20 @@ function parseArticleDate($article: cheerio.Cheerio<any>): string | undefined {
   return undefined;
 }
 
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+function extractCardImage($link: cheerio.Cheerio<any>, baseUrl: string): string | undefined {
+  const $img = $link.find('[data-testid="card-image"] img').first();
+  const target = $img.length ? $img : $link.find('img').first();
+  const raw = pickBestImageAttr({
+    src: target.attr('src'),
+    dataSrc: target.attr('data-src'),
+    dataLazySrc: target.attr('data-lazy-src'),
+    srcset: target.attr('srcset'),
+  });
+
+  return raw ? resolveAbsoluteImageUrl(raw, baseUrl) : undefined;
+}
+
 function extractRiotCards($: cheerio.CheerioAPI, baseUrl: string): RiotSourceArticle[] {
   const articles: RiotSourceArticle[] = [];
 
@@ -61,10 +76,7 @@ function extractRiotCards($: cheerio.CheerioAPI, baseUrl: string): RiotSourceArt
       $link.attr('aria-label') ||
       '';
     const description = $link.find('[data-testid="card-description"]').first().text().trim() || '';
-    const image =
-      $link.find('[data-testid="card-image"] img').first().attr('src') ||
-      $link.find('img').first().attr('src') ||
-      '';
+    const image = extractCardImage($link, baseUrl);
     const category = $link.find('[data-testid="card-category"]').first().text().trim() || '';
     const publishedAt = parseArticleDate($link);
 
@@ -73,11 +85,7 @@ function extractRiotCards($: cheerio.CheerioAPI, baseUrl: string): RiotSourceArt
         title,
         url: url.startsWith('http') ? url : `${baseUrl}${url}`,
         description,
-        image: image
-          ? image.startsWith('http')
-            ? image
-            : `${baseUrl}${image}`
-          : undefined,
+        image,
         category: normalizeCategory(category),
         publishedAt,
       });
@@ -94,18 +102,14 @@ function extractRiotCards($: cheerio.CheerioAPI, baseUrl: string): RiotSourceArt
         $link.find('h2, h3, h4').text().trim() ||
         $link.attr('title') ||
         $link.text().trim();
-      const image = $link.find('img').first().attr('src') || '';
+      const image = extractCardImage($link, baseUrl);
 
       if (title.length > 10) {
         articles.push({
           title,
           url: url.startsWith('http') ? url : `${baseUrl}${url}`,
           description: '',
-          image: image
-            ? image.startsWith('http')
-              ? image
-              : `${baseUrl}${image}`
-            : undefined,
+          image,
           category: 'riot',
         });
       }
@@ -178,7 +182,8 @@ export async function scrapeRiotGlobalNews(limit = 5): Promise<RiotSourceArticle
       const $link = $(element);
       const url = $link.attr('href') || '';
       const title = $link.find('h3, h2, span').first().text().trim() || $link.text().trim();
-      const image = $link.find('img').first().attr('src') || '';
+      const imageRaw = $link.find('img').first().attr('src') || '';
+      const image = imageRaw ? resolveAbsoluteImageUrl(imageRaw, 'https://www.riotgames.com') : undefined;
       const text = `${title} ${$link.text()}`.toLowerCase();
 
       if (!title || title.length < 10) return;
@@ -188,7 +193,7 @@ export async function scrapeRiotGlobalNews(limit = 5): Promise<RiotSourceArticle
         title,
         url: url.startsWith('http') ? url : `https://www.riotgames.com${url}`,
         description: '',
-        image: image.startsWith('http') ? image : image ? `https://www.riotgames.com${image}` : undefined,
+        image,
         category: text.includes('patch') ? 'patches' : 'riot',
         gameTag: text.includes('valorant') ? 'valorant' : text.includes('tft') ? 'tft' : 'lol',
       });
@@ -226,10 +231,18 @@ export async function scrapeRiotArticle(url: string): Promise<{
       $('h1').first().text().trim() ||
       'Untitled';
 
+    const ogImage = $('meta[property="og:image"]').attr('content');
+    const twitterImage = $('meta[name="twitter:image"]').attr('content');
+    const articleImg = pickBestImageAttr({
+      src: $('article img').first().attr('src'),
+      dataSrc: $('article img').first().attr('data-src'),
+      srcset: $('article img').first().attr('srcset'),
+    });
+
     const image =
-      $('meta[property="og:image"]').attr('content') ||
-      $('article img').first().attr('src') ||
-      undefined;
+      resolveAbsoluteImageUrl(ogImage || '', url) ||
+      resolveAbsoluteImageUrl(twitterImage || '', url) ||
+      (articleImg ? resolveAbsoluteImageUrl(articleImg, url) : undefined);
 
     const date = $('meta[property="article:published_time"]').attr('content') || $('time').attr('datetime');
 

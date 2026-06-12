@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import axios from 'axios';
+import { pickBestImageAttr, resolveAbsoluteImageUrl } from './image-url';
 
 export interface ScrapedContent {
   title: string;
@@ -23,12 +24,18 @@ export async function scrapeArticle(url: string): Promise<ScrapedContent | null>
     const $ = cheerio.load(response.data);
     $('script, style, nav, header, footer, iframe, .advertisement, .ad').remove();
 
-    const image =
+    const imageRaw =
       $('meta[property="og:image"]').attr('content') ||
       $('meta[name="twitter:image"]').attr('content') ||
-      $('article img').first().attr('src') ||
+      pickBestImageAttr({
+        src: $('article img').first().attr('src'),
+        dataSrc: $('article img').first().attr('data-src'),
+        srcset: $('article img').first().attr('srcset'),
+      }) ||
       $('.post-thumbnail img').attr('src') ||
       $('.featured-image img').attr('src');
+
+    const image = imageRaw ? resolveAbsoluteImageUrl(imageRaw, url) : undefined;
 
     const title =
       $('meta[property="og:title"]').attr('content') ||

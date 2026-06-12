@@ -34,3 +34,11 @@ export async function slugExists(slug: string): Promise<boolean> {
   );
   return Boolean(existing);
 }
+
+export async function patchArticleHeroImage(
+  id: string,
+  heroImage: { url: string; alt: string }
+): Promise<void> {
+  const client = getWriteClient();
+  await client.patch(id).set({ heroImage }).commit();
+}
