@@ -5,6 +5,7 @@ const nextConfig: NextConfig = {
     remotePatterns: [
       { protocol: 'https', hostname: 'res.cloudinary.com' },
       { protocol: 'https', hostname: 'cdn.sanity.io' },
+      { protocol: 'https', hostname: 'endofseasontracker.com' },
       { protocol: 'https', hostname: 'www.leagueoflegends.com' },
       { protocol: 'https', hostname: 'teamfighttactics.leagueoflegends.com' },
       { protocol: 'https', hostname: 'www.riotgames.com' },

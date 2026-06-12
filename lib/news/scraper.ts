@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import axios from 'axios';
+import { extractHeroImageFromHtml } from './image';
 import { pickBestImageAttr, resolveAbsoluteImageUrl } from './image-url';
 
 export interface ScrapedContent {
@@ -21,10 +22,13 @@ export async function scrapeArticle(url: string): Promise<ScrapedContent | null>
       maxRedirects: 5,
     });
 
-    const $ = cheerio.load(response.data);
+    const html = response.data as string;
+    const $ = cheerio.load(html);
     $('script, style, nav, header, footer, iframe, .advertisement, .ad').remove();
 
+    const pageHeroImage = extractHeroImageFromHtml(html, url);
     const imageRaw =
+      pageHeroImage ||
       $('meta[property="og:image"]').attr('content') ||
       $('meta[name="twitter:image"]').attr('content') ||
       pickBestImageAttr({

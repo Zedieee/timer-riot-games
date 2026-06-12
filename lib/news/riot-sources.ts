@@ -1,5 +1,6 @@
 import * as cheerio from 'cheerio';
 import axios from 'axios';
+import { extractHeroImageFromHtml } from './image';
 import { pickBestImageAttr, resolveAbsoluteImageUrl } from './image-url';
 import type { NewsCandidate, NewsCategory } from './types';
 
@@ -223,7 +224,8 @@ export async function scrapeRiotArticle(url: string): Promise<{
       timeout: 15000,
     });
 
-    const $ = cheerio.load(response.data);
+    const html = response.data as string;
+    const $ = cheerio.load(html);
     $('script, style, nav, header, footer').remove();
 
     const title =
@@ -231,6 +233,7 @@ export async function scrapeRiotArticle(url: string): Promise<{
       $('h1').first().text().trim() ||
       'Untitled';
 
+    const pageHeroImage = extractHeroImageFromHtml(html, url);
     const ogImage = $('meta[property="og:image"]').attr('content');
     const twitterImage = $('meta[name="twitter:image"]').attr('content');
     const articleImg = pickBestImageAttr({
@@ -240,6 +243,7 @@ export async function scrapeRiotArticle(url: string): Promise<{
     });
 
     const image =
+      pageHeroImage ||
       resolveAbsoluteImageUrl(ogImage || '', url) ||
       resolveAbsoluteImageUrl(twitterImage || '', url) ||
       (articleImg ? resolveAbsoluteImageUrl(articleImg, url) : undefined);

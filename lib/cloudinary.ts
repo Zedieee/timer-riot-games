@@ -18,7 +18,8 @@ cloudinary.config({
 export async function uploadImageToCloudinary(
   imageUrl: string,
   folder: string = 'lol-news',
-  publicId?: string
+  publicId?: string,
+  overwrite = false
 ): Promise<string | null> {
   try {
     if (!imageUrl.startsWith('http://') && !imageUrl.startsWith('https://')) {
@@ -56,7 +57,7 @@ export async function uploadImageToCloudinary(
     const uploadOptions: any = {
       folder,
       resource_type: 'image',
-      overwrite: false,
+      overwrite,
       invalidate: true,
     };
 
