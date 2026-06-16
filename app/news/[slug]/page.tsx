@@ -12,6 +12,7 @@ import {
 } from '@/lib/sanity/queries';
 import Link from 'next/link';
 import Image from 'next/image';
+import { absoluteUrl, INDEXABLE_ROBOTS, NOINDEX_ROBOTS, SITE_NAME } from '@/lib/seo/site';
 
 export const revalidate = 60;
 export const dynamic = 'force-dynamic';
@@ -45,21 +46,24 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   if (!article) {
     return {
       title: 'Article Not Found',
-      robots: { index: false, follow: true },
+      robots: NOINDEX_ROBOTS,
     };
   }
 
+  const articleUrl = absoluteUrl(`/news/${slug}`);
   const ogImageUrl = article.heroImage?.url;
-  const fallbackOg = `https://endofseasontracker.com/api/og?title=${encodeURIComponent(article.title)}&category=${article.category}`;
+  const fallbackOg = `${absoluteUrl('/api/og')}?title=${encodeURIComponent(article.title)}&category=${article.category}`;
 
   return {
     title: `${article.title} - LoL News`,
     description: article.excerpt,
-    robots: { index: true, follow: true },
+    alternates: { canonical: articleUrl },
+    robots: INDEXABLE_ROBOTS,
     openGraph: {
       title: article.title,
       description: article.excerpt,
       type: 'article',
+      url: articleUrl,
       publishedTime: article.publishedAt,
       images: [
         {
@@ -89,9 +93,27 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
   const related = await getRelatedArticles(article.category, slug);
   const readingTime = estimateReadingTime(article.body);
+  const articleUrl = absoluteUrl(`/news/${slug}`);
+  const articleJsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'NewsArticle',
+    headline: article.title,
+    description: article.excerpt,
+    image: [article.heroImage.url],
+    datePublished: article.publishedAt,
+    dateModified: article.publishedAt,
+    author: { '@type': 'Organization', name: SITE_NAME },
+    publisher: {
+      '@type': 'Organization',
+      name: SITE_NAME,
+      logo: { '@type': 'ImageObject', url: absoluteUrl('/icon.png') },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
+  };
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <ArticleViewTracker slug={slug} />
       <Navigation />
 

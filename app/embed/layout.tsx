@@ -1,14 +1,7 @@
+import { NOINDEX_ROBOTS } from '@/lib/seo/site';
+
 export const metadata = {
-  robots: {
-    index: true,
-    follow: true,
-    googleBot: {
-      index: true,
-      follow: true,
-      'max-image-preview': 'large',
-      'max-snippet': -1,
-    },
-  },
+  robots: NOINDEX_ROBOTS,
 };
 
 export default function EmbedLayout({
@@ -19,9 +12,7 @@ export default function EmbedLayout({
   return (
     <html lang="es" style={{ background: 'transparent' }}>
       <head>
-        <meta name="robots" content="index, follow" />
-        <meta name="googlebot" content="index, follow" />
-        <meta name="googlebot-news" content="index, follow" />
+        <meta name="robots" content="noindex, nofollow" />
       </head>
       <body style={{ background: 'transparent', margin: 0, padding: 0 }}>
         {children}

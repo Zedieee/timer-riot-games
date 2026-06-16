@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import Navigation from '../components/Navigation';
+import { pageMetadata } from '@/lib/seo/site';
 
-export const metadata = {
-  title: "Terms of Service - LoL Season Timer",
-  description: "Terms of Service for LoL Season Timer. Read our terms and conditions.",
-};
+export const metadata = pageMetadata({
+  title: 'Terms of Service - LoL Season Timer',
+  description: 'Terms of Service for LoL Season Timer. Read our terms and conditions.',
+  path: '/terms',
+});
 
 export default function TermsPage() {
   return (

@@ -12,6 +12,7 @@ import { isSanityConfigured } from '@/sanity/env';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import { absoluteUrl, INDEXABLE_ROBOTS } from '@/lib/seo/site';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 60;
@@ -61,7 +62,7 @@ async function getNews(
   return { articles: articles || [], total: total || 0 };
 }
 
-function buildNewsUrl(page: number, category?: NewsCategory): string {
+function buildNewsPath(page: number, category?: NewsCategory): string {
   const params = new URLSearchParams();
   if (page > 1) params.set('page', String(page));
   if (category) params.set('category', category);
@@ -76,16 +77,21 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const params = await searchParams;
   const page = Number(params.page) || 1;
+  const category = validCategories.includes(params.category as NewsCategory)
+    ? (params.category as NewsCategory)
+    : undefined;
   const pageTitle = page > 1 ? ` - Page ${page}` : '';
+  const path = buildNewsPath(page, category);
+  const isPrimaryListing = page === 1 && !category;
 
   return {
     title: `LoL News - Latest League of Legends Updates${pageTitle}`,
     description:
       'Stay updated with the latest League of Legends news, esports, streamers, and game updates.',
     alternates: {
-      canonical: buildNewsUrl(page, validCategories.includes(params.category as NewsCategory) ? (params.category as NewsCategory) : undefined),
+      canonical: absoluteUrl(path),
     },
-    robots: { index: true, follow: true },
+    robots: isPrimaryListing ? INDEXABLE_ROBOTS : { index: false, follow: true },
   };
 }
 
@@ -103,14 +109,14 @@ export default async function NewsPage({
   const { articles: news, total } = await getNews(currentPage, category);
   const totalPages = Math.ceil(total / ITEMS_PER_PAGE);
 
-  const prevPage = currentPage > 1 ? buildNewsUrl(currentPage - 1, category) : null;
-  const nextPage = currentPage < totalPages ? buildNewsUrl(currentPage + 1, category) : null;
+  const prevPage = currentPage > 1 ? buildNewsPath(currentPage - 1, category) : null;
+  const nextPage = currentPage < totalPages ? buildNewsPath(currentPage + 1, category) : null;
 
   return (
     <>
       <head>
-        {prevPage && <link rel="prev" href={`https://endofseasontracker.com${prevPage}`} />}
-        {nextPage && <link rel="next" href={`https://endofseasontracker.com${nextPage}`} />}
+        {prevPage && <link rel="prev" href={absoluteUrl(prevPage)} />}
+        {nextPage && <link rel="next" href={absoluteUrl(nextPage)} />}
       </head>
 
       <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
@@ -138,7 +144,7 @@ export default async function NewsPage({
             {validCategories.map((value) => (
               <Link
                 key={value}
-                href={buildNewsUrl(1, value)}
+                href={buildNewsPath(1, value)}
                 className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
                   category === value
                     ? 'bg-[#C8AA6E] text-black border-[#C8AA6E]'
@@ -216,7 +222,7 @@ export default async function NewsPage({
               <div className="flex items-center justify-center gap-2">
                 {currentPage > 1 ? (
                   <Link
-                    href={buildNewsUrl(currentPage - 1, category)}
+                    href={buildNewsPath(currentPage - 1, category)}
                     className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-lg text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E] transition-colors"
                     rel="prev"
                   >
@@ -244,7 +250,7 @@ export default async function NewsPage({
                     return (
                       <Link
                         key={pageNum}
-                        href={buildNewsUrl(pageNum, category)}
+                        href={buildNewsPath(pageNum, category)}
                         className={`px-4 py-2 rounded-lg border transition-colors ${
                           pageNum === currentPage
                             ? 'bg-[#C8AA6E] border-[#C8AA6E] text-black font-bold'
@@ -259,7 +265,7 @@ export default async function NewsPage({
 
                 {currentPage < totalPages ? (
                   <Link
-                    href={buildNewsUrl(currentPage + 1, category)}
+                    href={buildNewsPath(currentPage + 1, category)}
                     className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-lg text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E] transition-colors"
                     rel="next"
                   >

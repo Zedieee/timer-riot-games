@@ -3,21 +3,31 @@ import Navigation from '@/app/components/Navigation';
 import SupportButton from '@/app/components/SupportButton';
 import AdSense from '@/app/components/AdSense';
 import Link from 'next/link';
+import { absoluteUrl, pageMetadata } from '@/lib/seo/site';
 
-export const metadata: Metadata = {
-  title: 'LoL Ranked Tools & Calculators | Season 2025',
-  description: 'Free League of Legends ranked calculators and tools. Calculate games needed to climb, estimate time to reach your target rank, and plan your Season 2025 ranked journey.',
+export const metadata: Metadata = pageMetadata({
+  title: 'LoL Ranked Tools & Calculators | Season 2026',
+  description:
+    'Free League of Legends ranked calculators and tools. Calculate games needed to climb, estimate time to reach your target rank, and plan your ranked journey.',
+  path: '/tools',
   keywords: [
     'lol tools',
     'league of legends calculator',
     'ranked tools',
     'lol rank calculator',
     'league tools',
-    'lol season 2025 tools',
+    'lol season 2026 tools',
     'ranked calculator',
     'league calculators',
   ],
-};
+  openGraph: {
+    url: absoluteUrl('/tools'),
+    type: 'website',
+    title: 'LoL Ranked Tools & Calculators | Season 2026',
+    description:
+      'Free League of Legends ranked calculators and tools. Calculate games needed to climb, estimate time to reach your target rank, and plan your ranked journey.',
+  },
+});
 
 export default function ToolsPage() {
   const tools = [

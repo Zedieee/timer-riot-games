@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import Navigation from '../components/Navigation';
 import SupportButton from '../components/SupportButton';
+import { pageMetadata } from '@/lib/seo/site';
 
-export const metadata = {
-  title: "About LoL Season Timer",
-  description: "Learn about LoL Season Timer and how we help League of Legends players track season end dates.",
-};
+export const metadata = pageMetadata({
+  title: 'About LoL Season Timer',
+  description: 'Learn about LoL Season Timer and how we help League of Legends players track season end dates.',
+  path: '/about',
+});
 
 export default function AboutPage() {
   return (

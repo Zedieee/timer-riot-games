@@ -2,42 +2,80 @@ import { MetadataRoute } from 'next';
 import { fetchSanity } from '@/lib/sanity/client';
 import { sitemapArticlesQuery } from '@/lib/sanity/queries';
 import { isSanityConfigured } from '@/sanity/env';
+import { SITE_URL } from '@/lib/seo/site';
 
 export const revalidate = 3600;
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://endofseasontracker.com';
+const staticPaths = [
+  '/',
+  '/lol-season-end',
+  '/lol-ranked-reset',
+  '/lol-split-end',
+  '/lol-split-1-end',
+  '/lol-split-2-end',
+  '/lol-split-3-end',
+  '/tools',
+  '/lol-decay-calculator',
+  '/tools/rank-calculator',
+  '/tools/games-calculator',
+  '/lol-season-end-na',
+  '/lol-season-end-euw',
+  '/lol-season-end-lan',
+  '/tft',
+  '/tft-set-end',
+  '/tft-next-set',
+  '/rank-rush',
+  '/guides',
+  '/about',
+  '/contact',
+  '/privacy',
+  '/terms',
+  '/news',
+];
 
-  const staticRoutes = [
-    { url: baseUrl, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 1.0 },
-    { url: `${baseUrl}/lol-season-end`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.95 },
-    { url: `${baseUrl}/lol-ranked-reset`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.9 },
-    { url: `${baseUrl}/lol-split-end`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.9 },
-    { url: `${baseUrl}/lol-split-1-end`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.85 },
-    { url: `${baseUrl}/lol-split-2-end`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.85 },
-    { url: `${baseUrl}/lol-split-3-end`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.85 },
-    { url: `${baseUrl}/tools`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.85 },
-    { url: `${baseUrl}/lol-decay-calculator`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.88 },
-    { url: `${baseUrl}/tools/rank-calculator`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.84 },
-    { url: `${baseUrl}/tools/games-calculator`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.84 },
-    { url: `${baseUrl}/lol-season-end-na`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.82 },
-    { url: `${baseUrl}/lol-season-end-euw`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.82 },
-    { url: `${baseUrl}/lol-season-end-lan`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.82 },
-    { url: `${baseUrl}/tft-set-end`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.9 },
-    { url: `${baseUrl}/tft-next-set`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.88 },
-    { url: `${baseUrl}/rank-rush`, lastModified: new Date(), changeFrequency: 'weekly' as const, priority: 0.8 },
-    { url: `${baseUrl}/about`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.8 },
-    { url: `${baseUrl}/contact`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.7 },
-    { url: `${baseUrl}/privacy`, lastModified: new Date(), changeFrequency: 'monthly' as const, priority: 0.5 },
-    { url: `${baseUrl}/news`, lastModified: new Date(), changeFrequency: 'daily' as const, priority: 0.9 },
-  ];
+const staticPriorities: Record<string, number> = {
+  '/': 1.0,
+  '/lol-season-end': 0.95,
+  '/lol-ranked-reset': 0.9,
+  '/lol-split-end': 0.9,
+  '/tft-set-end': 0.9,
+  '/news': 0.9,
+  '/tft': 0.88,
+  '/lol-decay-calculator': 0.88,
+  '/tft-next-set': 0.88,
+  '/tools': 0.85,
+  '/lol-split-1-end': 0.85,
+  '/lol-split-2-end': 0.85,
+  '/lol-split-3-end': 0.85,
+  '/tools/rank-calculator': 0.84,
+  '/tools/games-calculator': 0.84,
+  '/guides': 0.82,
+  '/lol-season-end-na': 0.82,
+  '/lol-season-end-euw': 0.82,
+  '/lol-season-end-lan': 0.82,
+  '/rank-rush': 0.8,
+  '/about': 0.8,
+  '/contact': 0.7,
+  '/privacy': 0.5,
+  '/terms': 0.5,
+};
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const now = new Date();
+
+  const staticRoutes: MetadataRoute.Sitemap = staticPaths.map((path) => ({
+    url: `${SITE_URL}${path === '/' ? '' : path}`,
+    lastModified: now,
+    changeFrequency: path === '/' || path.includes('season') || path.includes('split') || path.startsWith('/tft') ? 'daily' : 'weekly',
+    priority: staticPriorities[path] ?? 0.75,
+  }));
 
   let articleRoutes: MetadataRoute.Sitemap = [];
 
   if (isSanityConfigured()) {
     const articles = await fetchSanity<Array<{ slug: string; publishedAt: string }>>(sitemapArticlesQuery);
     articleRoutes = (articles || []).map((article) => ({
-      url: `${baseUrl}/news/${article.slug}`,
+      url: `${SITE_URL}/news/${article.slug}`,
       lastModified: new Date(article.publishedAt),
       changeFrequency: 'weekly' as const,
       priority: 0.8,

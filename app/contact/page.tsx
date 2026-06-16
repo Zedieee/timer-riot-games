@@ -1,11 +1,13 @@
 import Link from 'next/link';
 import Navigation from '../components/Navigation';
 import SupportButton from '../components/SupportButton';
+import { pageMetadata } from '@/lib/seo/site';
 
-export const metadata = {
-  title: "Contact - LoL Season Timer",
-  description: "Get in touch with the LoL Season Timer team.",
-};
+export const metadata = pageMetadata({
+  title: 'Contact - LoL Season Timer',
+  description: 'Get in touch with the LoL Season Timer team.',
+  path: '/contact',
+});
 
 export default function ContactPage() {
   return (

@@ -9,6 +9,11 @@ import Link from 'next/link';
 import { fetchSanity } from '@/lib/sanity/client';
 import { featuredArticlesQuery, type SanityArticleListItem } from '@/lib/sanity/queries';
 import { isSanityConfigured } from '@/sanity/env';
+import { pageMetadata } from '@/lib/seo/site';
+
+export const metadata = pageMetadata({
+  path: '/',
+});
 
 export const revalidate = 300; // Revalidar cada 5 minutos
 

@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import Navigation from '../components/Navigation';
+import { pageMetadata } from '@/lib/seo/site';
 
-export const metadata = {
-  title: "Privacy Policy - LoL Season Timer",
-  description: "Privacy policy for LoL Season Timer. Learn how we protect your data.",
-};
+export const metadata = pageMetadata({
+  title: 'Privacy Policy - LoL Season Timer',
+  description: 'Privacy policy for LoL Season Timer. Learn how we protect your data.',
+  path: '/privacy',
+});
 
 export default function PrivacyPage() {
   return (

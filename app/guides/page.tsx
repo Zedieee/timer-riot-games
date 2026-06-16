@@ -1,12 +1,14 @@
 import Navigation from '../components/Navigation';
 import SupportButton from '../components/SupportButton';
 import AdSense from '../components/AdSense';
+import { pageMetadata } from '@/lib/seo/site';
 
-export const metadata = {
+export const metadata = pageMetadata({
   title: 'LoL Ranked Season Planning Guide',
   description:
     'In-depth guide on how to use LoL Season Timer and ranked calculators to plan your League of Legends season, set realistic goals, and avoid last-minute stress before season end.',
-};
+  path: '/guides',
+});
 
 export default function GuidesPage() {
   return (
