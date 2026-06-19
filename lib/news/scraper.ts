@@ -4,6 +4,17 @@ import { extractHeroImageFromHtml } from './image';
 import { extractArticleFromNextData } from './next-data-extract';
 import { pickBestImageAttr, resolveAbsoluteImageUrl } from './image-url';
 import { isRiotNewsUrl } from './source-utils';
+import { getUnsupportedNewsReason, getVideoOnlyReasonFromHtml } from './url-policy';
+
+export class UnsupportedNewsUrlError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = 'UnsupportedNewsUrlError';
+  }
+}
+
+const USER_AGENT =
+  'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36';
 
 export interface ScrapedContent {
   title: string;
@@ -124,9 +135,33 @@ export async function scrapeArticle(url: string): Promise<ScrapedContent | null>
 }
 
 export async function scrapeArticleContent(url: string): Promise<ScrapedContent | null> {
+  const blocked = getUnsupportedNewsReason(url);
+  if (blocked) {
+    throw new UnsupportedNewsUrlError(blocked);
+  }
+
   if (isRiotNewsUrl(url)) {
     const { scrapeRiotArticle } = await import('./riot-sources');
-    return scrapeRiotArticle(url);
+    const result = await scrapeRiotArticle(url);
+    if (result && result.content.length >= 200) {
+      return result;
+    }
+
+    try {
+      const response = await axios.get(url, {
+        headers: { 'User-Agent': USER_AGENT },
+        timeout: 15000,
+      });
+      const videoReason = getVideoOnlyReasonFromHtml(response.data as string);
+      if (videoReason) {
+        throw new UnsupportedNewsUrlError(videoReason);
+      }
+    } catch (error) {
+      if (error instanceof UnsupportedNewsUrlError) throw error;
+    }
+
+    return result;
   }
+
   return scrapeArticle(url);
 }

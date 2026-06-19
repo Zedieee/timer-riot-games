@@ -2,6 +2,7 @@ import { getRedisClient } from '@/app/api/lib/redis';
 import { sourceUrlExists } from '@/lib/sanity/write-client';
 import { isSanityConfigured } from '@/sanity/env';
 import { normalizeSourceUrl } from './discover';
+import { getUnsupportedNewsReason } from './url-policy';
 import type { NewsCandidate, QueueItem } from './types';
 
 const QUEUE_KEY = 'news:queue';
@@ -68,6 +69,7 @@ export async function enqueueCandidates(candidates: NewsCandidate[]): Promise<nu
 
   for (const candidate of candidates) {
     const sourceUrl = normalizeSourceUrl(candidate.sourceUrl);
+    if (getUnsupportedNewsReason(sourceUrl)) continue;
     if (await isSourceAlreadyPublished(sourceUrl)) continue;
     if (await redis.sismember(PENDING_KEY, sourceUrl)) continue;
 
@@ -89,12 +91,30 @@ export async function enqueueCandidates(candidates: NewsCandidate[]): Promise<nu
 export async function dequeueArticles(count: number): Promise<QueueItem[]> {
   const redis = await getRedisClient();
   const items: QueueItem[] = [];
+  let scanned = 0;
+  const maxScans = Math.max(count * 10, 20);
 
-  for (let i = 0; i < count; i += 1) {
+  while (items.length < count && scanned < maxScans) {
+    scanned += 1;
     const raw = await redis.lpop(QUEUE_KEY);
     const parsed = parseQueueItem(raw);
     if (!parsed) break;
-    items.push(parsed);
+
+    const normalized = normalizeSourceUrl(parsed.sourceUrl);
+    const unsupported = getUnsupportedNewsReason(normalized);
+
+    if (unsupported) {
+      await redis.srem(PENDING_KEY, normalized);
+      await redis.sadd(FAILED_KEY, normalized);
+      continue;
+    }
+
+    if (await isSourceAlreadyPublished(normalized)) {
+      await redis.srem(PENDING_KEY, normalized);
+      continue;
+    }
+
+    items.push({ ...parsed, sourceUrl: normalized });
   }
 
   return items;
@@ -164,16 +184,29 @@ export async function getQueueStats(): Promise<{
 }
 
 /** Move URLs from the failed set back into the queue for another processing attempt. */
-export async function requeueFailedArticles(limit = 20): Promise<number> {
+export async function requeueFailedArticles(limit = 20): Promise<{ requeued: number; skipped: number }> {
   const redis = await getRedisClient();
   const failedUrls = await redis.srandmember(FAILED_KEY, limit);
 
-  if (!failedUrls) return 0;
+  if (!failedUrls) return { requeued: 0, skipped: 0 };
 
   const urls = Array.isArray(failedUrls) ? failedUrls : [failedUrls];
   let requeued = 0;
+  let skipped = 0;
 
   for (const sourceUrl of urls) {
+    if (getUnsupportedNewsReason(sourceUrl)) {
+      await redis.srem(FAILED_KEY, sourceUrl);
+      skipped += 1;
+      continue;
+    }
+
+    if (await isSourceAlreadyPublished(sourceUrl)) {
+      await redis.srem(FAILED_KEY, sourceUrl);
+      skipped += 1;
+      continue;
+    }
+
     await redis.srem(FAILED_KEY, sourceUrl);
     await redis.srem(PENDING_KEY, sourceUrl);
 
@@ -191,5 +224,5 @@ export async function requeueFailedArticles(limit = 20): Promise<number> {
     requeued += 1;
   }
 
-  return requeued;
+  return { requeued, skipped };
 }

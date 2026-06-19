@@ -1,4 +1,5 @@
 import type { NewsCandidate, NewsCategory } from './types';
+import { isSupportedNewsUrl } from './url-policy';
 
 const CATEGORY_QUERIES: Record<NewsCategory, string> = {
   riot: 'League of Legends official Riot Games announcements and game updates',
@@ -90,6 +91,7 @@ If nothing found, return [].`,
 
     return articles
       .filter((article) => article.title && article.sourceUrl?.startsWith('http'))
+      .filter((article) => isSupportedNewsUrl(article.sourceUrl))
       .map((article) => ({
         title: article.title,
         summary: article.summary || article.title,

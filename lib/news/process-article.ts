@@ -1,8 +1,10 @@
-import { scrapeArticleContent } from './scraper';
+import { scrapeArticleContent, UnsupportedNewsUrlError } from './scraper';
 import { rewriteArticleToPortableText } from './rewrite-article';
 import { runQualityGate } from './quality-gate';
 import { resolveHeroImage } from './image';
 import { publishArticleToSanity, triggerAutoShare } from './publish-to-sanity';
+import { markSourcePublished } from './queue';
+import { getUnsupportedNewsReason } from './url-policy';
 import type { NewsCandidate, ProcessResult } from './types';
 
 function normalizeExcerpt(excerpt: string, fallback: string): string {
@@ -97,9 +99,27 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       title: published.title,
     };
   } catch (error) {
+    if (error instanceof UnsupportedNewsUrlError) {
+      return { success: false, reason: error.message, permanent: true };
+    }
+
+    const unsupported = getUnsupportedNewsReason(candidate.sourceUrl);
+    if (unsupported) {
+      return { success: false, reason: unsupported, permanent: true };
+    }
+
     const message = error instanceof Error ? error.message : 'Unknown processing error';
+
+    if (message.includes('already exists')) {
+      await markSourcePublished(candidate.sourceUrl);
+      return {
+        success: true,
+        title: candidate.title,
+        reason: 'Already published (synced)',
+      };
+    }
+
     const permanent =
-      message.includes('already exists') ||
       message.includes('not configured');
 
     return {

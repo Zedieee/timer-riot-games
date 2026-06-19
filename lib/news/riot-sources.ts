@@ -2,6 +2,7 @@ import * as cheerio from 'cheerio';
 import axios from 'axios';
 import { extractHeroImageFromHtml } from './image';
 import { extractArticleFromNextData } from './next-data-extract';
+import { getVideoOnlyReasonFromHtml } from './url-policy';
 import { pickBestImageAttr, resolveAbsoluteImageUrl } from './image-url';
 import { gameTagsFromUrl } from './source-utils';
 import type { NewsCandidate, NewsCategory } from './types';
@@ -246,6 +247,13 @@ export async function scrapeRiotArticle(url: string): Promise<{
     });
 
     const html = response.data as string;
+
+    const videoOnlyReason = getVideoOnlyReasonFromHtml(html);
+    if (videoOnlyReason) {
+      console.warn(`Skipping video-only Riot page: ${url}`);
+      return null;
+    }
+
     const nextData = extractArticleFromNextData(html);
 
     const pageHeroImage = extractHeroImageFromHtml(html, url);
