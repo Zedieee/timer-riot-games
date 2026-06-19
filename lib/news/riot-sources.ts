@@ -345,12 +345,12 @@ export function toNewsCandidate(article: RiotSourceArticle): NewsCandidate {
 }
 
 export async function discoverRiotCandidates(limitPerSource = 8): Promise<NewsCandidate[]> {
-  const [lol, tft, xko, global] = await Promise.all([
+  const [lol, tft, xko] = await Promise.all([
     scrapeLoLNews(limitPerSource),
     scrapeTftNews(limitPerSource),
     scrape2xkoNews(limitPerSource),
-    scrapeRiotGlobalNews(limitPerSource),
   ]);
 
-  return [...lol, ...tft, ...xko, ...global].map(toNewsCandidate);
+  // www.riotgames.com/en/news is mostly YouTube embeds — LoL/TFT/2XKO subdomains have text articles.
+  return [...lol, ...tft, ...xko].map(toNewsCandidate);
 }
