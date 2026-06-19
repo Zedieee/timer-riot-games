@@ -162,3 +162,34 @@ export async function getQueueStats(): Promise<{
   ]);
   return { queueLength, publishedCount, failedCount, pendingCount };
 }
+
+/** Move URLs from the failed set back into the queue for another processing attempt. */
+export async function requeueFailedArticles(limit = 20): Promise<number> {
+  const redis = await getRedisClient();
+  const failedUrls = await redis.srandmember(FAILED_KEY, limit);
+
+  if (!failedUrls) return 0;
+
+  const urls = Array.isArray(failedUrls) ? failedUrls : [failedUrls];
+  let requeued = 0;
+
+  for (const sourceUrl of urls) {
+    await redis.srem(FAILED_KEY, sourceUrl);
+    await redis.srem(PENDING_KEY, sourceUrl);
+
+    const item: QueueItem = {
+      title: 'Retry failed article',
+      summary: sourceUrl,
+      sourceUrl,
+      sourceName: 'Retry',
+      category: 'riot',
+      enqueuedAt: new Date().toISOString(),
+      attempts: 0,
+    };
+
+    await redis.rpush(QUEUE_KEY, item);
+    requeued += 1;
+  }
+
+  return requeued;
+}

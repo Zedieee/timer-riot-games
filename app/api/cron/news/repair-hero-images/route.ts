@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { resolveHeroImage } from '@/lib/news/image';
 import { scrapeRiotArticle } from '@/lib/news/riot-sources';
 import { scrapeArticle } from '@/lib/news/scraper';
+import { isRiotNewsUrl } from '@/lib/news/source-utils';
 import type { NewsCategory } from '@/lib/news/types';
 import { getWriteClient, patchArticleHeroImage } from '@/lib/sanity/write-client';
 
@@ -29,10 +30,7 @@ async function resolveHeroFromSource(input: {
   slugSeed: string;
   listThumbnail?: string;
 }) {
-  const isRiotSource =
-    input.sourceUrl.includes('leagueoflegends.com') ||
-    input.sourceUrl.includes('riotgames.com') ||
-    input.sourceUrl.includes('teamfighttactics.leagueoflegends.com');
+  const isRiotSource = isRiotNewsUrl(input.sourceUrl);
 
   const scraped = isRiotSource
     ? await scrapeRiotArticle(input.sourceUrl)

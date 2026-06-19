@@ -1,5 +1,4 @@
-import { scrapeArticle } from './scraper';
-import { scrapeRiotArticle } from './riot-sources';
+import { scrapeArticleContent } from './scraper';
 import { rewriteArticleToPortableText } from './rewrite-article';
 import { runQualityGate } from './quality-gate';
 import { resolveHeroImage } from './image';
@@ -33,17 +32,10 @@ function normalizeTitle(title: string): string {
 
 export async function processNewsCandidate(candidate: NewsCandidate): Promise<ProcessResult> {
   try {
-    const isRiotSource =
-      candidate.sourceUrl.includes('leagueoflegends.com') ||
-      candidate.sourceUrl.includes('riotgames.com') ||
-      candidate.sourceUrl.includes('teamfighttactics.leagueoflegends.com');
-
-    const scraped = isRiotSource
-      ? await scrapeRiotArticle(candidate.sourceUrl)
-      : await scrapeArticle(candidate.sourceUrl);
+    const scraped = await scrapeArticleContent(candidate.sourceUrl);
 
     if (!scraped || scraped.content.length < 200) {
-      return { success: false, reason: 'Insufficient scraped content', permanent: true };
+      return { success: false, reason: 'Insufficient scraped content', permanent: false };
     }
 
     const rewritten = await rewriteArticleToPortableText(
@@ -108,8 +100,7 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
     const message = error instanceof Error ? error.message : 'Unknown processing error';
     const permanent =
       message.includes('already exists') ||
-      message.includes('not configured') ||
-      message.includes('Insufficient scraped');
+      message.includes('not configured');
 
     return {
       success: false,

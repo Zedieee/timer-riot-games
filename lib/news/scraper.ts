@@ -1,7 +1,9 @@
 import * as cheerio from 'cheerio';
 import axios from 'axios';
 import { extractHeroImageFromHtml } from './image';
+import { extractArticleFromNextData } from './next-data-extract';
 import { pickBestImageAttr, resolveAbsoluteImageUrl } from './image-url';
+import { isRiotNewsUrl } from './source-utils';
 
 export interface ScrapedContent {
   title: string;
@@ -23,10 +25,18 @@ export async function scrapeArticle(url: string): Promise<ScrapedContent | null>
     });
 
     const html = response.data as string;
+    const nextData = extractArticleFromNextData(html);
+
+    const pageHeroImage = extractHeroImageFromHtml(html, url);
     const $ = cheerio.load(html);
     $('script, style, nav, header, footer, iframe, .advertisement, .ad').remove();
 
-    const pageHeroImage = extractHeroImageFromHtml(html, url);
+    const title =
+      nextData?.title ||
+      $('meta[property="og:title"]').attr('content') ||
+      $('h1').first().text().trim() ||
+      $('title').text().trim();
+
     const imageRaw =
       pageHeroImage ||
       $('meta[property="og:image"]').attr('content') ||
@@ -41,20 +51,26 @@ export async function scrapeArticle(url: string): Promise<ScrapedContent | null>
 
     const image = imageRaw ? resolveAbsoluteImageUrl(imageRaw, url) : undefined;
 
-    const title =
-      $('meta[property="og:title"]').attr('content') ||
-      $('h1').first().text().trim() ||
-      $('title').text().trim();
-
     const author =
       $('meta[name="author"]').attr('content') ||
       $('.author-name').text().trim() ||
       $('[rel="author"]').text().trim();
 
     const date =
+      nextData?.date ||
       $('meta[property="article:published_time"]').attr('content') ||
       $('time').attr('datetime') ||
       $('.publish-date').text().trim();
+
+    if (nextData?.content && nextData.content.length >= 200) {
+      return {
+        title: title || 'Untitled',
+        content: nextData.content,
+        image: image || undefined,
+        author,
+        date,
+      };
+    }
 
     let content = '';
     const selectors = [
@@ -92,7 +108,7 @@ export async function scrapeArticle(url: string): Promise<ScrapedContent | null>
       .replace(/\s+/g, ' ')
       .replace(/\n\s*\n/g, '\n\n')
       .trim()
-      .substring(0, 5000);
+      .substring(0, 15000);
 
     return {
       title: title || 'Untitled',
@@ -105,4 +121,12 @@ export async function scrapeArticle(url: string): Promise<ScrapedContent | null>
     console.error(`Error scraping ${url}:`, error);
     return null;
   }
+}
+
+export async function scrapeArticleContent(url: string): Promise<ScrapedContent | null> {
+  if (isRiotNewsUrl(url)) {
+    const { scrapeRiotArticle } = await import('./riot-sources');
+    return scrapeRiotArticle(url);
+  }
+  return scrapeArticle(url);
 }

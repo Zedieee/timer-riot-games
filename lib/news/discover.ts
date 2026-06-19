@@ -31,7 +31,7 @@ export function normalizeSourceUrl(url: string): string {
 }
 
 /** Riot official sources — intended to run every hour */
-export async function discoverRiotNewsCandidates(limitPerSource = 5) {
+export async function discoverRiotNewsCandidates(limitPerSource = 8) {
   const candidates = dedupeBySourceUrl(await discoverRiotCandidates(limitPerSource));
   const enqueued = await enqueueCandidates(candidates);
   return { candidates, enqueued, source: 'riot' as const };

@@ -1,7 +1,9 @@
 import * as cheerio from 'cheerio';
 import axios from 'axios';
 import { extractHeroImageFromHtml } from './image';
+import { extractArticleFromNextData } from './next-data-extract';
 import { pickBestImageAttr, resolveAbsoluteImageUrl } from './image-url';
+import { gameTagsFromUrl } from './source-utils';
 import type { NewsCandidate, NewsCategory } from './types';
 
 export interface RiotSourceArticle {
@@ -188,7 +190,7 @@ export async function scrapeRiotGlobalNews(limit = 5): Promise<RiotSourceArticle
       const text = `${title} ${$link.text()}`.toLowerCase();
 
       if (!title || title.length < 10) return;
-      if (!text.includes('league') && !text.includes('tft') && !text.includes('valorant')) return;
+      if (!text.includes('league') && !text.includes('tft') && !text.includes('valorant') && !text.includes('2xko')) return;
 
       articles.push({
         title,
@@ -196,7 +198,13 @@ export async function scrapeRiotGlobalNews(limit = 5): Promise<RiotSourceArticle
         description: '',
         image,
         category: text.includes('patch') ? 'patches' : 'riot',
-        gameTag: text.includes('valorant') ? 'valorant' : text.includes('tft') ? 'tft' : 'lol',
+        gameTag: text.includes('2xko')
+          ? '2xko'
+          : text.includes('valorant')
+            ? 'valorant'
+            : text.includes('tft')
+              ? 'tft'
+              : 'lol',
       });
     });
 
@@ -212,6 +220,19 @@ export async function scrapeRiotGlobalNews(limit = 5): Promise<RiotSourceArticle
   }
 }
 
+export async function scrape2xkoNews(limit = 5): Promise<RiotSourceArticle[]> {
+  try {
+    const articles = await fetchNewsPage(
+      'https://2xko.riotgames.com/en-us/news/',
+      'https://2xko.riotgames.com'
+    );
+    return articles.slice(0, limit).map((article) => ({ ...article, gameTag: '2xko' }));
+  } catch (error) {
+    console.error('Error scraping 2XKO news:', error);
+    return [];
+  }
+}
+
 export async function scrapeRiotArticle(url: string): Promise<{
   title: string;
   content: string;
@@ -220,20 +241,23 @@ export async function scrapeRiotArticle(url: string): Promise<{
 } | null> {
   try {
     const response = await axios.get(url, {
-      headers: { 'User-Agent': USER_AGENT },
-      timeout: 15000,
+      headers: { 'User-Agent': USER_AGENT, Accept: 'text/html,application/xhtml+xml' },
+      timeout: 20000,
     });
 
     const html = response.data as string;
+    const nextData = extractArticleFromNextData(html);
+
+    const pageHeroImage = extractHeroImageFromHtml(html, url);
+
     const $ = cheerio.load(html);
-    $('script, style, nav, header, footer').remove();
 
     const title =
+      nextData?.title ||
       $('meta[property="og:title"]').attr('content') ||
       $('h1').first().text().trim() ||
       'Untitled';
 
-    const pageHeroImage = extractHeroImageFromHtml(html, url);
     const ogImage = $('meta[property="og:image"]').attr('content');
     const twitterImage = $('meta[name="twitter:image"]').attr('content');
     const articleImg = pickBestImageAttr({
@@ -248,7 +272,21 @@ export async function scrapeRiotArticle(url: string): Promise<{
       resolveAbsoluteImageUrl(twitterImage || '', url) ||
       (articleImg ? resolveAbsoluteImageUrl(articleImg, url) : undefined);
 
-    const date = $('meta[property="article:published_time"]').attr('content') || $('time').attr('datetime');
+    const date =
+      nextData?.date ||
+      $('meta[property="article:published_time"]').attr('content') ||
+      $('time').attr('datetime');
+
+    if (nextData?.content && nextData.content.length >= 200) {
+      return {
+        title,
+        content: nextData.content,
+        image,
+        date,
+      };
+    }
+
+    $('script, style, nav, header, footer').remove();
 
     let content = '';
     const selectors = ['article', '.article-content', 'main', '[data-testid="article-content"]'];
@@ -274,7 +312,7 @@ export async function scrapeRiotArticle(url: string): Promise<{
 
     return {
       title,
-      content: content.substring(0, 5000),
+      content: content.substring(0, 15000),
       image,
       date,
     };
@@ -285,6 +323,7 @@ export async function scrapeRiotArticle(url: string): Promise<{
 }
 
 export function toNewsCandidate(article: RiotSourceArticle): NewsCandidate {
+  const gameTag = article.gameTag || gameTagsFromUrl(article.url)[0] || 'lol';
   return {
     title: article.title,
     summary: article.description || article.title,
@@ -293,16 +332,17 @@ export function toNewsCandidate(article: RiotSourceArticle): NewsCandidate {
     category: article.category || 'riot',
     imageUrl: article.image,
     publishedAt: article.publishedAt,
-    gameTags: article.gameTag ? [article.gameTag] : ['lol'],
+    gameTags: [gameTag],
   };
 }
 
-export async function discoverRiotCandidates(limitPerSource = 5): Promise<NewsCandidate[]> {
-  const [lol, tft, global] = await Promise.all([
+export async function discoverRiotCandidates(limitPerSource = 8): Promise<NewsCandidate[]> {
+  const [lol, tft, xko, global] = await Promise.all([
     scrapeLoLNews(limitPerSource),
     scrapeTftNews(limitPerSource),
+    scrape2xkoNews(limitPerSource),
     scrapeRiotGlobalNews(limitPerSource),
   ]);
 
-  return [...lol, ...tft, ...global].map(toNewsCandidate);
+  return [...lol, ...tft, ...xko, ...global].map(toNewsCandidate);
 }

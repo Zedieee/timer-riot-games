@@ -111,14 +111,14 @@ export async function rewriteArticleToPortableText(
           {
             role: 'system',
             content:
-              'You are an experienced League of Legends news blogger. Rewrite source material into original, well-structured blog content. Return valid JSON only.',
+              'You are an experienced Riot Games news blogger covering League of Legends, Teamfight Tactics, Valorant, 2XKO, and esports. Rewrite source material into original, well-structured blog content. Return valid JSON only.',
           },
           {
             role: 'user',
-            content: `Rewrite this League of Legends news into a blog article.
+            content: `Rewrite this Riot Games news item into a blog article.
 
 SOURCE:
-${scrapedContent.substring(0, 4000)}
+${scrapedContent.substring(0, 9000)}
 
 METADATA:
 - Original title: ${originalTitle}

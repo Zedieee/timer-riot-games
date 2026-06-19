@@ -19,8 +19,8 @@ export const runtime = 'nodejs';
 export const maxDuration = 300;
 
 const MAX_ARTICLES_PER_RUN = Math.min(
-  Math.max(Number(process.env.NEWS_MAX_ARTICLES_PER_RUN ?? 2), 1),
-  3
+  Math.max(Number(process.env.NEWS_MAX_ARTICLES_PER_RUN ?? 3), 1),
+  5
 );
 
 const PERPLEXITY_DISCOVERY_UTC_HOUR = Number(process.env.NEWS_PERPLEXITY_UTC_HOUR ?? 14);
@@ -49,7 +49,7 @@ async function handleCronRun() {
   const utcHour = new Date().getUTCHours();
   const runPerplexity = utcHour === PERPLEXITY_DISCOVERY_UTC_HOUR;
 
-  const riotDiscovery = await discoverRiotNewsCandidates(5);
+  const riotDiscovery = await discoverRiotNewsCandidates(8);
 
   let perplexityDiscovery: Awaited<ReturnType<typeof discoverPerplexityNewsCandidates>> | null = null;
   if (runPerplexity) {
