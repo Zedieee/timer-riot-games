@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRedisClient } from '@/app/api/lib/redis';
-import { getQueueStats } from '@/lib/news/queue';
+import { getLastPerplexityRun, getQueueStats } from '@/lib/news/queue';
 import { isSanityConfigured } from '@/sanity/env';
 
 export const runtime = 'nodejs';
@@ -21,10 +21,11 @@ export async function GET(request: NextRequest) {
 
   try {
     const redis = await getRedisClient();
-    const [queue, lastRunRaw, failuresRaw] = await Promise.all([
+    const [queue, lastRunRaw, failuresRaw, lastPerplexityRun] = await Promise.all([
       getQueueStats(),
       redis.get<string>(LAST_RUN_KEY),
       redis.lrange<string>(FAILURES_KEY, 0, 9),
+      getLastPerplexityRun(),
     ]);
 
     let lastRun: unknown = null;
@@ -64,6 +65,12 @@ export async function GET(request: NextRequest) {
         ),
       },
       queue,
+      perplexity: {
+        lastRunAt: lastPerplexityRun ? new Date(lastPerplexityRun).toISOString() : null,
+        hoursSince: lastPerplexityRun
+          ? Number(((Date.now() - lastPerplexityRun) / (1000 * 60 * 60)).toFixed(1))
+          : null,
+      },
       lastRun,
       recentFailures: failures,
       hint:

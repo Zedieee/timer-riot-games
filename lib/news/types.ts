@@ -9,6 +9,23 @@ export interface NewsCandidate {
   imageUrl?: string;
   publishedAt?: string;
   gameTags?: string[];
+  /** Where the candidate came from. Perplexity items carry their own content. */
+  sourceType?: 'riot' | 'perplexity';
+  /**
+   * Ready-to-use content provided by discovery (e.g. Perplexity summary).
+   * When present, the pipeline skips scraping the source URL.
+   */
+  prewrittenContent?: string;
+}
+
+/** True when a candidate already includes usable content and must not be scraped. */
+export function isPrewrittenCandidate(
+  candidate: Pick<NewsCandidate, 'prewrittenContent' | 'sourceType'>
+): boolean {
+  return Boolean(
+    (candidate.prewrittenContent && candidate.prewrittenContent.trim().length >= 80) ||
+      candidate.sourceType === 'perplexity'
+  );
 }
 
 export interface QueueItem extends NewsCandidate {

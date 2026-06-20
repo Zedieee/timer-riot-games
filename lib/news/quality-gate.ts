@@ -9,6 +9,8 @@ export interface QualityGateInput {
   sourceUrl: string;
   heroImage?: HeroImage | null;
   scrapedContent?: string;
+  /** Minimum body word count. Defaults to 120; Perplexity items allow shorter posts. */
+  minWords?: number;
 }
 
 export interface QualityGateResult {
@@ -46,9 +48,9 @@ export function runQualityGate(input: QualityGateInput): QualityGateResult {
     reasons.push('excerpt must be 80-320 characters');
   }
 
-  // ~150 words minimum (old check used 600 chars which rejected good AI output)
-  if (words < 120) {
-    reasons.push(`body content too short (${words} words, need 120+)`);
+  const minWords = input.minWords ?? 120;
+  if (words < minWords) {
+    reasons.push(`body content too short (${words} words, need ${minWords}+)`);
   }
 
   if (countHeadings(input.blocks) < 1) {

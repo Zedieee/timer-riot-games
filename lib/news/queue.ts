@@ -3,7 +3,7 @@ import { sourceUrlExists } from '@/lib/sanity/write-client';
 import { isSanityConfigured } from '@/sanity/env';
 import { normalizeSourceUrl } from './discover';
 import { getUnsupportedNewsReason } from './url-policy';
-import type { NewsCandidate, QueueItem } from './types';
+import { isPrewrittenCandidate, type NewsCandidate, type QueueItem } from './types';
 
 const QUEUE_KEY = 'news:queue';
 const LAST_RUN_KEY = 'news:last-run';
@@ -15,8 +15,23 @@ const PUBLISHED_KEY = 'news:published:urls';
 const FAILED_KEY = 'news:failed:urls';
 /** @deprecated legacy key — cleared on sync */
 const LEGACY_SEEN_KEY = 'news:seen:urls';
+/** Timestamp (ms) of the last Perplexity discovery run */
+const PERPLEXITY_LAST_RUN_KEY = 'news:perplexity:last-run';
 
 export const MAX_QUEUE_ATTEMPTS = 3;
+
+export async function getLastPerplexityRun(): Promise<number> {
+  const redis = await getRedisClient();
+  const value = await redis.get<number | string>(PERPLEXITY_LAST_RUN_KEY);
+  if (value === null || value === undefined) return 0;
+  const num = typeof value === 'number' ? value : Number(value);
+  return Number.isFinite(num) ? num : 0;
+}
+
+export async function setLastPerplexityRun(timestamp = Date.now()): Promise<void> {
+  const redis = await getRedisClient();
+  await redis.set(PERPLEXITY_LAST_RUN_KEY, timestamp);
+}
 
 function parseQueueItem(raw: unknown): QueueItem | null {
   if (!raw) return null;
@@ -69,7 +84,8 @@ export async function enqueueCandidates(candidates: NewsCandidate[]): Promise<nu
 
   for (const candidate of candidates) {
     const sourceUrl = normalizeSourceUrl(candidate.sourceUrl);
-    if (getUnsupportedNewsReason(sourceUrl)) continue;
+    // Prewritten (Perplexity) items carry their own content, so tweet/social URLs are allowed.
+    if (!isPrewrittenCandidate(candidate) && getUnsupportedNewsReason(sourceUrl)) continue;
     if (await isSourceAlreadyPublished(sourceUrl)) continue;
     if (await redis.sismember(PENDING_KEY, sourceUrl)) continue;
 
@@ -101,12 +117,15 @@ export async function dequeueArticles(count: number): Promise<QueueItem[]> {
     if (!parsed) break;
 
     const normalized = normalizeSourceUrl(parsed.sourceUrl);
-    const unsupported = getUnsupportedNewsReason(normalized);
 
-    if (unsupported) {
-      await redis.srem(PENDING_KEY, normalized);
-      await redis.sadd(FAILED_KEY, normalized);
-      continue;
+    // Prewritten (Perplexity) items are never scraped, so social/video URLs are allowed.
+    if (!isPrewrittenCandidate(parsed)) {
+      const unsupported = getUnsupportedNewsReason(normalized);
+      if (unsupported) {
+        await redis.srem(PENDING_KEY, normalized);
+        await redis.sadd(FAILED_KEY, normalized);
+        continue;
+      }
     }
 
     if (await isSourceAlreadyPublished(normalized)) {

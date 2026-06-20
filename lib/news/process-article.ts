@@ -5,7 +5,7 @@ import { resolveHeroImage } from './image';
 import { publishArticleToSanity, triggerAutoShare } from './publish-to-sanity';
 import { markSourcePublished } from './queue';
 import { getUnsupportedNewsReason } from './url-policy';
-import type { NewsCandidate, ProcessResult } from './types';
+import { isPrewrittenCandidate, type NewsCandidate, type ProcessResult } from './types';
 
 function normalizeExcerpt(excerpt: string, fallback: string): string {
   let value = excerpt.trim();
@@ -34,31 +34,49 @@ function normalizeTitle(title: string): string {
 
 export async function processNewsCandidate(candidate: NewsCandidate): Promise<ProcessResult> {
   try {
-    const scraped = await scrapeArticleContent(candidate.sourceUrl);
+    const prewritten = isPrewrittenCandidate(candidate);
 
-    if (!scraped || scraped.content.length < 200) {
-      return { success: false, reason: 'Insufficient scraped content', permanent: false };
+    let sourceContent: string;
+    let scrapedImage: string | undefined;
+    let scrapedTitle: string | undefined;
+    let scrapedDate: string | undefined;
+
+    if (prewritten) {
+      // Perplexity (and similar) items carry their own content — never scrape the URL.
+      sourceContent = (candidate.prewrittenContent || candidate.summary || '').trim();
+      if (sourceContent.length < 80) {
+        return { success: false, reason: 'Prewritten content too short', permanent: true };
+      }
+    } else {
+      const scraped = await scrapeArticleContent(candidate.sourceUrl);
+      if (!scraped || scraped.content.length < 200) {
+        return { success: false, reason: 'Insufficient scraped content', permanent: false };
+      }
+      sourceContent = scraped.content;
+      scrapedImage = scraped.image;
+      scrapedTitle = scraped.title;
+      scrapedDate = scraped.date;
     }
 
     const rewritten = await rewriteArticleToPortableText(
-      scraped.content,
-      scraped.title || candidate.title,
+      sourceContent,
+      scrapedTitle || candidate.title,
       candidate.category,
       candidate.sourceName,
       candidate.sourceUrl
     );
 
     const title = normalizeTitle(rewritten.title);
-    const excerpt = normalizeExcerpt(rewritten.excerpt, scraped.content);
+    const excerpt = normalizeExcerpt(rewritten.excerpt, sourceContent);
 
     const slugSeed = title.toLowerCase().replace(/\s+/g, '-').slice(0, 40);
     const heroImage = await resolveHeroImage({
-      scrapedImage: scraped.image,
+      scrapedImage,
       listThumbnail: candidate.imageUrl,
       category: candidate.category,
       title,
       slugSeed,
-      pageUrl: candidate.sourceUrl,
+      pageUrl: prewritten ? undefined : candidate.sourceUrl,
     });
 
     const gate = runQualityGate({
@@ -67,7 +85,9 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       blocks: rewritten.blocks,
       sourceUrl: candidate.sourceUrl,
       heroImage,
-      scrapedContent: scraped.content,
+      scrapedContent: sourceContent,
+      // Perplexity items are curated short-form posts — allow a lower word count.
+      minWords: prewritten ? 60 : 120,
     });
 
     if (!gate.pass) {
@@ -83,7 +103,7 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       sourceUrl: candidate.sourceUrl,
       heroImage,
       gameTags: candidate.gameTags,
-      publishedAt: candidate.publishedAt || scraped.date,
+      publishedAt: candidate.publishedAt || scrapedDate,
     });
 
     await triggerAutoShare({
@@ -103,9 +123,12 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       return { success: false, reason: error.message, permanent: true };
     }
 
-    const unsupported = getUnsupportedNewsReason(candidate.sourceUrl);
-    if (unsupported) {
-      return { success: false, reason: unsupported, permanent: true };
+    // Prewritten (Perplexity) items are never scraped, so URL policy must not block them.
+    if (!isPrewrittenCandidate(candidate)) {
+      const unsupported = getUnsupportedNewsReason(candidate.sourceUrl);
+      if (unsupported) {
+        return { success: false, reason: unsupported, permanent: true };
+      }
     }
 
     const message = error instanceof Error ? error.message : 'Unknown processing error';

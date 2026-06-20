@@ -6,12 +6,14 @@ import {
 import {
   clearLegacySeenKey,
   dequeueArticles,
+  getLastPerplexityRun,
   getQueueStats,
   logNewsFailure,
   markSourceFailed,
   MAX_QUEUE_ATTEMPTS,
   requeueItem,
   saveLastCronRun,
+  setLastPerplexityRun,
 } from '@/lib/news/queue';
 import { processNewsCandidate } from '@/lib/news/process-article';
 
@@ -23,7 +25,11 @@ const MAX_ARTICLES_PER_RUN = Math.min(
   5
 );
 
-const PERPLEXITY_DISCOVERY_UTC_HOUR = Number(process.env.NEWS_PERPLEXITY_UTC_HOUR ?? 14);
+/** Run Perplexity discovery at most once per this many hours (default 12). */
+const PERPLEXITY_INTERVAL_HOURS = Math.max(
+  Number(process.env.NEWS_PERPLEXITY_INTERVAL_HOURS ?? 12),
+  1
+);
 
 function isAuthorized(request: NextRequest): boolean {
   const authHeader = request.headers.get('authorization');
@@ -35,7 +41,7 @@ function isAuthorized(request: NextRequest): boolean {
   return authHeader === `Bearer ${cronSecret}`;
 }
 
-async function handleCronRun() {
+async function handleCronRun(options: { forcePerplexity?: boolean } = {}) {
   if (process.env.NEWS_CRON_ENABLED !== 'true') {
     return NextResponse.json({
       success: false,
@@ -47,13 +53,18 @@ async function handleCronRun() {
   const legacyCleared = await clearLegacySeenKey();
 
   const utcHour = new Date().getUTCHours();
-  const runPerplexity = utcHour === PERPLEXITY_DISCOVERY_UTC_HOUR;
+
+  const lastPerplexityRun = await getLastPerplexityRun();
+  const hoursSincePerplexity = (Date.now() - lastPerplexityRun) / (1000 * 60 * 60);
+  const runPerplexity =
+    Boolean(options.forcePerplexity) || hoursSincePerplexity >= PERPLEXITY_INTERVAL_HOURS;
 
   const riotDiscovery = await discoverRiotNewsCandidates(8);
 
   let perplexityDiscovery: Awaited<ReturnType<typeof discoverPerplexityNewsCandidates>> | null = null;
   if (runPerplexity) {
     perplexityDiscovery = await discoverPerplexityNewsCandidates();
+    await setLastPerplexityRun();
   }
 
   const queueItems = await dequeueArticles(MAX_ARTICLES_PER_RUN);
@@ -99,6 +110,7 @@ async function handleCronRun() {
     riotDiscovered: riotDiscovery.candidates.length,
     riotEnqueued: riotDiscovery.enqueued,
     perplexityRun: runPerplexity,
+    hoursSincePerplexity: Number(hoursSincePerplexity.toFixed(1)),
     perplexityDiscovered: perplexityDiscovery?.candidates.length ?? 0,
     perplexityEnqueued: perplexityDiscovery?.enqueued ?? 0,
     processed: results.length,
@@ -120,7 +132,9 @@ export async function GET(request: NextRequest) {
   }
 
   try {
-    return await handleCronRun();
+    const { searchParams } = new URL(request.url);
+    const forcePerplexity = searchParams.get('perplexity') === 'true';
+    return await handleCronRun({ forcePerplexity });
   } catch (error) {
     console.error('News cron error:', error);
     return NextResponse.json(
