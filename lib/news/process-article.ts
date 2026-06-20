@@ -76,7 +76,10 @@ export async function processNewsCandidate(candidate: NewsCandidate): Promise<Pr
       category: candidate.category,
       title,
       slugSeed,
-      pageUrl: prewritten ? undefined : candidate.sourceUrl,
+      // Always try the source's og:image (works for articles, official posts, and tweet cards).
+      pageUrl: candidate.sourceUrl,
+      // Never leave an item imageless — fall back to a branded generated card.
+      generatedFallback: true,
     });
 
     const gate = runQualityGate({

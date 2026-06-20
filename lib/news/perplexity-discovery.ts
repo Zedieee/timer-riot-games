@@ -39,6 +39,7 @@ interface PerplexityItem {
   content?: string;
   source?: string;
   sourceUrl?: string;
+  imageUrl?: string;
 }
 
 function parseJsonArray(content: string): PerplexityItem[] {
@@ -105,6 +106,7 @@ Rules:
 - Tweets / X posts are allowed if they are notable and you include the real post URL.
 - For each item, write an ORIGINAL "content" of 3-5 short paragraphs (roughly 120-250 words) explaining what happened and why it matters. Do not copy text verbatim.
 - "sourceUrl" must be the REAL link to the source (article, official post, or tweet).
+- "imageUrl" (optional): a REAL, direct, hotlinkable image URL related to the story (official splash art, key image, or the post's image). Use "" if you are not sure it is real — never invent one.
 - Return ONLY a valid JSON array, no markdown, no commentary.
 
 [
@@ -113,7 +115,8 @@ Rules:
     "summary": "120-200 char teaser",
     "content": "3-5 short original paragraphs separated by blank lines.",
     "source": "Source name (outlet, Riot, or @handle)",
-    "sourceUrl": "https://real-url"
+    "sourceUrl": "https://real-url",
+    "imageUrl": "https://real-image-or-empty"
   }
 ]
 
@@ -140,6 +143,7 @@ If nothing genuinely newsworthy is found, return [].`,
       .filter((item) => item.title && item.sourceUrl?.startsWith('http'))
       .map((item) => {
         const prewritten = (item.content || item.summary || '').trim();
+        const imageUrl = item.imageUrl?.trim();
         return {
           title: item.title!.trim(),
           summary: (item.summary || item.title || '').trim(),
@@ -148,6 +152,7 @@ If nothing genuinely newsworthy is found, return [].`,
           category: topic.category,
           gameTags: topic.gameTags,
           sourceType: 'perplexity' as const,
+          imageUrl: imageUrl && imageUrl.startsWith('http') ? imageUrl : undefined,
           prewrittenContent: prewritten.length >= 80 ? prewritten : undefined,
         };
       })
