@@ -1,52 +1,42 @@
 import { NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
+import { getSupabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase-admin';
+import { syncContactToSegment } from '@/lib/newsletter/resend-client';
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   try {
     const { email } = await request.json();
 
-    // Validate email with proper regex
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    
     if (!email || typeof email !== 'string') {
-      return NextResponse.json(
-        { error: 'Email is required' },
-        { status: 400 }
-      );
+      return NextResponse.json({ error: 'Email is required' }, { status: 400 });
     }
 
     const trimmedEmail = email.trim().toLowerCase();
 
-    if (!emailRegex.test(trimmedEmail)) {
+    if (!EMAIL_REGEX.test(trimmedEmail) || trimmedEmail.length > 254 || trimmedEmail.length < 5) {
+      return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
+    }
+
+    if (!isSupabaseAdminConfigured()) {
       return NextResponse.json(
-        { error: 'Invalid email format' },
-        { status: 400 }
+        { error: 'Newsletter database is not configured.' },
+        { status: 500 }
       );
     }
 
-    // Additional validation: check length and basic structure
-    if (trimmedEmail.length > 254 || trimmedEmail.length < 5) {
-      return NextResponse.json(
-        { error: 'Invalid email length' },
-        { status: 400 }
-      );
-    }
+    const supabase = getSupabaseAdmin();
 
-    // Check if email already exists
     const { data: existing, error: selectError } = await supabase
       .from('newsletter_subscribers')
-      .select('email')
+      .select('email, unsubscribed_at')
       .eq('email', trimmedEmail)
       .maybeSingle();
 
     if (selectError) {
       console.error('Supabase select error (newsletter_subscribers):', selectError);
 
-      // Error típico cuando la tabla no existe aún
-      if (
-        selectError.code === '42P01' ||
-        selectError.message?.includes('does not exist')
-      ) {
+      if (selectError.code === '42P01' || selectError.message?.includes('does not exist')) {
         return NextResponse.json(
           {
             error:
@@ -62,17 +52,29 @@ export async function POST(request: Request) {
       );
     }
 
-    if (existing) {
-      return NextResponse.json(
-        { error: 'Email already subscribed' },
-        { status: 400 }
-      );
+    if (existing && !existing.unsubscribed_at) {
+      return NextResponse.json({ error: 'Email already subscribed' }, { status: 400 });
     }
 
-    // Insert new subscriber
-    const { error } = await supabase
-      .from('newsletter_subscribers')
-      .insert([
+    if (existing?.unsubscribed_at) {
+      const { error: updateError } = await supabase
+        .from('newsletter_subscribers')
+        .update({
+          unsubscribed_at: null,
+          subscribed_at: new Date().toISOString(),
+          source: 'homepage',
+        })
+        .eq('email', trimmedEmail);
+
+      if (updateError) {
+        console.error('Supabase re-subscribe error:', updateError);
+        return NextResponse.json(
+          { error: 'Failed to re-subscribe. Please try again.' },
+          { status: 500 }
+        );
+      }
+    } else {
+      const { error: insertError } = await supabase.from('newsletter_subscribers').insert([
         {
           email: trimmedEmail,
           subscribed_at: new Date().toISOString(),
@@ -80,56 +82,48 @@ export async function POST(request: Request) {
         },
       ]);
 
-    if (error) {
-      console.error('Supabase insert error (newsletter_subscribers):', error);
+      if (insertError) {
+        console.error('Supabase insert error (newsletter_subscribers):', insertError);
 
-      // Mapear algunos errores comunes de Supabase/Postgres a mensajes útiles
-      if (error.code === '23505') {
-        // Violación de unique constraint (email duplicado)
-        return NextResponse.json(
-          { error: 'Email already subscribed' },
-          { status: 400 }
-        );
-      }
+        if (insertError.code === '23505') {
+          return NextResponse.json({ error: 'Email already subscribed' }, { status: 400 });
+        }
 
-      if (error.code === '42P01' || error.message?.includes('does not exist')) {
+        if (insertError.code === '42P01' || insertError.message?.includes('does not exist')) {
+          return NextResponse.json(
+            {
+              error:
+                'Newsletter database table is not set up yet. Please run supabase-newsletter-setup.sql in Supabase.',
+            },
+            { status: 500 }
+          );
+        }
+
         return NextResponse.json(
-          {
-            error:
-              'Newsletter database table is not set up yet. Please run supabase-newsletter-setup.sql in Supabase.',
-          },
+          { error: 'Failed to subscribe. Please try again.', code: insertError.code },
           { status: 500 }
         );
       }
+    }
 
-      if (error.code === '42501' || error.message?.includes('permission denied')) {
-        return NextResponse.json(
-          {
-            error:
-              'Newsletter database permissions are not configured. Check RLS policies for newsletter_subscribers in Supabase.',
-          },
-          { status: 500 }
-        );
-      }
-
-      return NextResponse.json(
-        {
-          error: 'Failed to subscribe. Please try again.',
-          code: error.code,
-        },
-        { status: 500 }
-      );
+    let resendSynced = true;
+    try {
+      await syncContactToSegment(trimmedEmail);
+    } catch (resendError) {
+      resendSynced = false;
+      console.error('[Newsletter] Resend sync failed on subscribe:', resendError);
     }
 
     return NextResponse.json(
-      { success: true, message: 'Successfully subscribed!' },
+      {
+        success: true,
+        message: 'Successfully subscribed!',
+        resendSynced,
+      },
       { status: 200 }
     );
   } catch (error) {
     console.error('Newsletter subscription error:', error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: 'Internal server error' }, { status: 500 });
   }
 }
