@@ -14,6 +14,7 @@ export function buildReminderEmailHtml(input: {
   daysRemaining: number;
   seasonEndDate: string;
   seasonName: string;
+  unsubscribeUrl?: string;
 }): string {
   const seasonEndLabel = formatSeasonEndDate(input.seasonEndDate);
   const year = new Date().getUTCFullYear();
@@ -22,6 +23,7 @@ export function buildReminderEmailHtml(input: {
   const iconUrl = absoluteUrl('/icon?236053707fb2842');
   const replyTo = getNewsletterReplyTo();
   const dayLabel = input.daysRemaining === 1 ? 'day' : 'days';
+  const unsubscribeHref = input.unsubscribeUrl ?? '{{{RESEND_UNSUBSCRIBE_URL}}}';
 
   const checklist = [
     'Reach your ranked goal before the deadline',
@@ -143,7 +145,7 @@ export function buildReminderEmailHtml(input: {
                   You subscribed to season reminders at endofseasontracker.com.
                 </p>
                 <p style="margin: 0 0 8px 0; font-size: 12px; line-height: 18px;">
-                  <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color: #C8AA6E; text-decoration: underline;">Unsubscribe</a>
+                  <a href="${unsubscribeHref}" style="color: #C8AA6E; text-decoration: underline;">Unsubscribe</a>
                 </p>
                 <p style="margin: 0; font-size: 11px; line-height: 16px; color: #5B5A56;">
                   © ${year} ${SITE_NAME} · Not affiliated with Riot Games

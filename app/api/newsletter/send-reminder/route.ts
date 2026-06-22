@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { getSeasonData } from '@/app/api/lib/getSeasonData';
+import { absoluteUrl } from '@/lib/seo/site';
 import {
   buildReminderEmailHtml,
   buildReminderPreviewText,
@@ -8,7 +9,7 @@ import {
 } from '@/lib/newsletter/email-template';
 import {
   sendSeasonReminderBroadcast,
-  sendSeasonReminderTestBroadcast,
+  sendSeasonReminderTestEmail,
   syncContactsToSegment,
 } from '@/lib/newsletter/resend-client';
 
@@ -46,16 +47,16 @@ export async function POST(request: Request) {
       daysRemaining,
       seasonName: season.seasonName,
     });
-    const html = buildReminderEmailHtml({
-      daysRemaining,
-      seasonEndDate: season.endDate,
-      seasonName: season.seasonName,
-    });
     const previewText = buildReminderPreviewText({
       daysRemaining,
       seasonEndDate: season.endDate,
     });
     const broadcastName = `Season reminder — ${daysRemaining} days left (${new Date().toISOString().slice(0, 10)})`;
+    const productionHtml = buildReminderEmailHtml({
+      daysRemaining,
+      seasonEndDate: season.endDate,
+      seasonName: season.seasonName,
+    });
 
     if (testEmail) {
       const normalizedTestEmail = String(testEmail).trim().toLowerCase();
@@ -74,20 +75,27 @@ export async function POST(request: Request) {
         );
       }
 
-      const testBroadcast = await sendSeasonReminderTestBroadcast({
+      const testHtml = buildReminderEmailHtml({
+        daysRemaining,
+        seasonEndDate: season.endDate,
+        seasonName: season.seasonName,
+        unsubscribeUrl: absoluteUrl(
+          `/unsubscribe?email=${encodeURIComponent(normalizedTestEmail)}`
+        ),
+      });
+
+      const testResult = await sendSeasonReminderTestEmail({
         email: normalizedTestEmail,
         subject: `[TEST] ${subject}`,
-        html,
-        name: broadcastName,
-        previewText,
+        html: testHtml,
       });
 
       return NextResponse.json({
         success: true,
         mode: 'test',
-        message: `Test broadcast sent only to ${normalizedTestEmail}`,
-        broadcastId: testBroadcast.broadcastId,
-        segmentId: testBroadcast.segmentId,
+        delivery: 'transactional',
+        message: `Test email sent only to ${normalizedTestEmail}`,
+        emailId: testResult.emailId,
         stats: {
           recipients: 1,
           daysRemaining,
@@ -121,7 +129,7 @@ export async function POST(request: Request) {
     const broadcast = await sendSeasonReminderBroadcast({
       name: broadcastName,
       subject,
-      html,
+      html: productionHtml,
       previewText,
     });
 
