@@ -1,6 +1,7 @@
 import { Resend } from 'resend';
 import {
   getNewsletterFrom,
+  getNewsletterReplyTo,
   getResendSegmentId,
   getResendTopicId,
 } from './config';
@@ -112,23 +113,46 @@ export async function unsubscribeResendContact(email: string): Promise<void> {
   }
 }
 
+function buildBroadcastPayload(input: {
+  name: string;
+  segmentId: string;
+  subject: string;
+  html: string;
+  previewText?: string;
+}) {
+  const replyTo = getNewsletterReplyTo();
+  const topicId = getResendTopicId();
+
+  return {
+    name: input.name,
+    segmentId: input.segmentId,
+    ...(topicId ? { topicId } : {}),
+    from: getNewsletterFrom(),
+    ...(replyTo ? { replyTo } : {}),
+    ...(input.previewText ? { previewText: input.previewText } : {}),
+    subject: input.subject,
+    html: input.html,
+  };
+}
+
 export async function sendSeasonReminderBroadcast(input: {
   subject: string;
   html: string;
   name: string;
+  previewText?: string;
 }): Promise<{ broadcastId: string }> {
   const resend = getResendClient();
   const segmentId = getResendSegmentId();
-  const topicId = getResendTopicId();
 
-  const { data: broadcast, error: createError } = await resend.broadcasts.create({
-    name: input.name,
-    segmentId,
-    ...(topicId ? { topicId } : {}),
-    from: getNewsletterFrom(),
-    subject: input.subject,
-    html: input.html,
-  });
+  const { data: broadcast, error: createError } = await resend.broadcasts.create(
+    buildBroadcastPayload({
+      name: input.name,
+      segmentId,
+      subject: input.subject,
+      html: input.html,
+      previewText: input.previewText,
+    })
+  );
 
   if (createError || !broadcast?.id) {
     throw new Error(createError?.message || 'Failed to create broadcast');
@@ -149,9 +173,9 @@ export async function sendSeasonReminderTestBroadcast(input: {
   subject: string;
   html: string;
   name: string;
+  previewText?: string;
 }): Promise<{ broadcastId: string; segmentId: string }> {
   const resend = getResendClient();
-  const topicId = getResendTopicId();
 
   const { data: segment, error: segmentError } = await resend.segments.create({
     name: `test-preview-${new Date().toISOString().slice(0, 19)}`,
@@ -163,14 +187,15 @@ export async function sendSeasonReminderTestBroadcast(input: {
 
   await syncContactToSegment(input.email, segment.id);
 
-  const { data: broadcast, error: createError } = await resend.broadcasts.create({
-    name: `[TEST] ${input.name}`,
-    segmentId: segment.id,
-    ...(topicId ? { topicId } : {}),
-    from: getNewsletterFrom(),
-    subject: input.subject,
-    html: input.html,
-  });
+  const { data: broadcast, error: createError } = await resend.broadcasts.create(
+    buildBroadcastPayload({
+      name: `[TEST] ${input.name}`,
+      segmentId: segment.id,
+      subject: input.subject,
+      html: input.html,
+      previewText: input.previewText,
+    })
+  );
 
   if (createError || !broadcast?.id) {
     throw new Error(createError?.message || 'Failed to create test broadcast');

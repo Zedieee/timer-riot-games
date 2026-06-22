@@ -52,12 +52,11 @@ export function buildReminderEmailHtml(input: {
       </div>
 
       <div class="content">
-        <div class="warning">⚠️</div>
-        <h1>${input.seasonName} is Almost Over!</h1>
+        <h1>${input.seasonName} ends in ${input.daysRemaining} ${input.daysRemaining === 1 ? 'day' : 'days'}</h1>
 
-        <p class="highlight">Only ${input.daysRemaining} days remaining until ${seasonEndLabel}</p>
+        <p class="highlight">Season ends on ${seasonEndLabel}</p>
 
-        <p>This is your reminder that the League of Legends ranked season is ending soon. Here's what you need to know:</p>
+        <p>Your subscribed reminder from LoL Season Timer — ranked season is ending soon.</p>
 
         <ul>
           <li><strong>Final deadline</strong> to reach your ranked goals</li>
@@ -91,5 +90,14 @@ export function buildReminderSubject(input: {
   daysRemaining: number;
   seasonName: string;
 }): string {
-  return `⚠️ Only ${input.daysRemaining} days left in ${input.seasonName}!`;
+  const dayLabel = input.daysRemaining === 1 ? 'day' : 'days';
+  return `${input.seasonName} ends in ${input.daysRemaining} ${dayLabel}`;
+}
+
+export function buildReminderPreviewText(input: {
+  daysRemaining: number;
+  seasonEndDate: string;
+}): string {
+  const seasonEndLabel = formatSeasonEndDate(input.seasonEndDate);
+  return `Ranked season ends ${seasonEndLabel}. Check your countdown and rank calculator on endofseasontracker.com.`;
 }

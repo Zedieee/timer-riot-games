@@ -3,6 +3,7 @@ import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { getSeasonData } from '@/app/api/lib/getSeasonData';
 import {
   buildReminderEmailHtml,
+  buildReminderPreviewText,
   buildReminderSubject,
 } from '@/lib/newsletter/email-template';
 import {
@@ -50,6 +51,10 @@ export async function POST(request: Request) {
       seasonEndDate: season.endDate,
       seasonName: season.seasonName,
     });
+    const previewText = buildReminderPreviewText({
+      daysRemaining,
+      seasonEndDate: season.endDate,
+    });
     const broadcastName = `Season reminder — ${daysRemaining} days left (${new Date().toISOString().slice(0, 10)})`;
 
     if (testEmail) {
@@ -74,6 +79,7 @@ export async function POST(request: Request) {
         subject: `[TEST] ${subject}`,
         html,
         name: broadcastName,
+        previewText,
       });
 
       return NextResponse.json({
@@ -116,6 +122,7 @@ export async function POST(request: Request) {
       name: broadcastName,
       subject,
       html,
+      previewText,
     });
 
     return NextResponse.json({
