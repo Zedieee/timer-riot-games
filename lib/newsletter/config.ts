@@ -6,7 +6,9 @@ export function getNewsletterFrom(): string {
 }
 
 export function getNewsletterReplyTo(): string | undefined {
-  return process.env.RESEND_REPLY_TO || undefined;
+  const value = process.env.RESEND_REPLY_TO || process.env.NEWSLETTER_REPLY_TO;
+  const trimmed = value?.trim();
+  return trimmed || undefined;
 }
 
 export function getResendSegmentId(): string {

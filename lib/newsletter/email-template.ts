@@ -1,4 +1,5 @@
 import { absoluteUrl, SITE_NAME } from '@/lib/seo/site';
+import { getNewsletterReplyTo } from './config';
 
 export function formatSeasonEndDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString('en-US', {
@@ -19,69 +20,140 @@ export function buildReminderEmailHtml(input: {
   const siteUrl = absoluteUrl('/');
   const toolsUrl = absoluteUrl('/tools/rank-calculator');
   const iconUrl = absoluteUrl('/icon?236053707fb2842');
+  const replyTo = getNewsletterReplyTo();
+  const dayLabel = input.daysRemaining === 1 ? 'day' : 'days';
+
+  const checklist = [
+    'Reach your ranked goal before the deadline',
+    'Secure ranked rewards at your final tier',
+    'Plan your last push with our free calculators',
+  ]
+    .map(
+      (item) => `
+        <tr>
+          <td style="padding: 0 0 12px 0; vertical-align: top; width: 22px; color: #C8AA6E; font-size: 16px; line-height: 24px;">✓</td>
+          <td style="padding: 0 0 12px 0; color: #D4C4A8; font-size: 15px; line-height: 24px;">${item}</td>
+        </tr>`
+    )
+    .join('');
+
+  const replyBlock = replyTo
+    ? `
+        <p style="margin: 0 0 8px 0; font-size: 13px; line-height: 20px; color: #8A8578;">
+          Questions? Reply to this email or write to
+          <a href="mailto:${replyTo}" style="color: #C8AA6E; text-decoration: underline;">${replyTo}</a>.
+        </p>`
+    : '';
 
   return `<!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-      body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; line-height: 1.6; color: #F0E6D2; background-color: #0A0E12; margin: 0; padding: 0; }
-      .container { max-width: 600px; margin: 0 auto; padding: 40px 20px; }
-      .header { text-align: center; margin-bottom: 40px; }
-      .logo-text { font-size: 24px; font-weight: bold; color: #C8AA6E; margin-bottom: 10px; }
-      .content { background: #111318; border: 1px solid rgba(200,170,110,0.2); border-radius: 12px; padding: 30px; }
-      .warning { font-size: 48px; text-align: center; margin-bottom: 20px; }
-      h1 { color: #F0E6D2; font-size: 28px; margin: 0 0 20px 0; text-align: center; }
-      p { color: #A09B8C; margin: 15px 0; }
-      .highlight { color: #C8AA6E; font-weight: bold; font-size: 20px; text-align: center; margin: 25px 0; }
-      .cta { text-align: center; margin: 30px 0; }
-      .button { display: inline-block; background: #C8AA6E; color: #000; text-decoration: none; padding: 14px 32px; border-radius: 8px; font-weight: bold; font-size: 16px; }
-      .footer { text-align: center; margin-top: 30px; padding-top: 20px; border-top: 1px solid rgba(200,170,110,0.12); }
-      .footer p { font-size: 12px; color: #5B5A56; margin: 5px 0; }
-      .footer a { color: #C8AA6E; text-decoration: none; }
-      ul { margin: 20px 0; padding-left: 20px; }
-      li { color: #A09B8C; margin: 10px 0; }
-    </style>
+    <meta name="color-scheme" content="dark">
+    <meta name="supported-color-schemes" content="dark">
+    <title>${input.seasonName} reminder</title>
   </head>
-  <body>
-    <div class="container">
-      <div class="header">
-        <img src="${iconUrl}" alt="${SITE_NAME}" style="width: 64px; height: 64px; margin-bottom: 15px;" />
-        <div class="logo-text">${SITE_NAME}</div>
-      </div>
-
-      <div class="content">
-        <h1>${input.seasonName} ends in ${input.daysRemaining} ${input.daysRemaining === 1 ? 'day' : 'days'}</h1>
-
-        <p class="highlight">Season ends on ${seasonEndLabel}</p>
-
-        <p>Your subscribed reminder from LoL Season Timer — ranked season is ending soon.</p>
-
-        <ul>
-          <li><strong>Final deadline</strong> to reach your ranked goals</li>
-          <li><strong>Ranked rewards</strong> will be distributed based on your final rank</li>
-          <li><strong>Season resets</strong> coming — climb now before it's too late!</li>
-          <li><strong>Victorious skin</strong> and other rewards at stake</li>
-        </ul>
-
-        <p>Use our free calculators to see exactly how many games you need to reach your goal:</p>
-
-        <div class="cta">
-          <a href="${toolsUrl}" class="button">Calculate Games Needed →</a>
-        </div>
-
-        <p style="text-align: center; margin-top: 30px;">
-          <a href="${siteUrl}" style="color: #C8AA6E; text-decoration: none;">View Live Countdown Timer</a>
-        </p>
-      </div>
-
-      <div class="footer">
-        <p>You're receiving this because you subscribed to season end reminders at endofseasontracker.com</p>
-        <p><a href="{{{RESEND_UNSUBSCRIBE_URL}}}">Unsubscribe</a></p>
-        <p>© ${year} ${SITE_NAME} — Not affiliated with Riot Games</p>
-      </div>
+  <body style="margin: 0; padding: 0; background-color: #0A0E12; -webkit-text-size-adjust: 100%;">
+    <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent;">
+      ${input.seasonName} ends in ${input.daysRemaining} ${dayLabel} on ${seasonEndLabel}.
     </div>
+
+    <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #0A0E12; margin: 0; padding: 0;">
+      <tr>
+        <td align="center" style="padding: 32px 16px;">
+          <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="max-width: 560px; width: 100%;">
+            <tr>
+              <td align="center" style="padding: 0 0 24px 0;">
+                <img src="${iconUrl}" alt="${SITE_NAME}" width="56" height="56" style="display: block; border: 0; border-radius: 14px;" />
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding: 0 0 8px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 13px; letter-spacing: 0.14em; text-transform: uppercase; color: #C8AA6E;">
+                Season Reminder
+              </td>
+            </tr>
+            <tr>
+              <td align="center" style="padding: 0 0 24px 0; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 24px; font-weight: 700; line-height: 32px; color: #F0E6D2;">
+                ${SITE_NAME}
+              </td>
+            </tr>
+
+            <tr>
+              <td style="background: linear-gradient(180deg, #151922 0%, #111318 100%); border: 1px solid #3A3428; border-radius: 16px; overflow: hidden;">
+                <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                  <tr>
+                    <td style="height: 4px; background-color: #C8AA6E; font-size: 0; line-height: 0;">&nbsp;</td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 32px 28px 12px 28px; text-align: center;">
+                      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 56px; font-weight: 800; line-height: 1; color: #C8AA6E;">
+                        ${input.daysRemaining}
+                      </div>
+                      <div style="padding-top: 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #A09B8C;">
+                        ${dayLabel} remaining
+                      </div>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 0 28px 8px 28px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 700; line-height: 30px; color: #F0E6D2;">
+                      ${input.seasonName}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 0 28px 24px 28px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 24px; color: #A09B8C;">
+                      Season ends on <span style="color: #E8DCC4; font-weight: 600;">${seasonEndLabel}</span>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td style="padding: 0 28px 8px 28px;">
+                      <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0">
+                        ${checklist}
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center" style="padding: 8px 28px 28px 28px;">
+                      <table role="presentation" cellspacing="0" cellpadding="0" border="0">
+                        <tr>
+                          <td align="center" bgcolor="#C8AA6E" style="border-radius: 10px; background-color: #C8AA6E;">
+                            <a href="${toolsUrl}" target="_blank" style="display: inline-block; padding: 14px 28px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; font-weight: 700; line-height: 20px; color: #111111; text-decoration: none; border-radius: 10px;">
+                              Open Rank Calculator
+                            </a>
+                          </td>
+                        </tr>
+                      </table>
+                    </td>
+                  </tr>
+                  <tr>
+                    <td align="center" style="padding: 0 28px 28px 28px;">
+                      <a href="${siteUrl}" target="_blank" style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; line-height: 20px; color: #C8AA6E; text-decoration: underline;">
+                        View live countdown
+                      </a>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+
+            <tr>
+              <td style="padding: 24px 8px 0 8px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;">
+                ${replyBlock}
+                <p style="margin: 0 0 8px 0; font-size: 12px; line-height: 18px; color: #6B665C;">
+                  You subscribed to season reminders at endofseasontracker.com.
+                </p>
+                <p style="margin: 0 0 8px 0; font-size: 12px; line-height: 18px;">
+                  <a href="{{{RESEND_UNSUBSCRIBE_URL}}}" style="color: #C8AA6E; text-decoration: underline;">Unsubscribe</a>
+                </p>
+                <p style="margin: 0; font-size: 11px; line-height: 16px; color: #5B5A56;">
+                  © ${year} ${SITE_NAME} · Not affiliated with Riot Games
+                </p>
+              </td>
+            </tr>
+          </table>
+        </td>
+      </tr>
+    </table>
   </body>
 </html>`;
 }
@@ -99,5 +171,5 @@ export function buildReminderPreviewText(input: {
   seasonEndDate: string;
 }): string {
   const seasonEndLabel = formatSeasonEndDate(input.seasonEndDate);
-  return `Ranked season ends ${seasonEndLabel}. Check your countdown and rank calculator on endofseasontracker.com.`;
+  return `Season ends ${seasonEndLabel}. Open your countdown and rank calculator on endofseasontracker.com.`;
 }
