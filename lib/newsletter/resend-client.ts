@@ -20,9 +20,12 @@ export function getResendClient(): Resend {
   return resendClient;
 }
 
-export async function syncContactToSegment(email: string): Promise<void> {
+export async function syncContactToSegment(
+  email: string,
+  segmentIdOverride?: string
+): Promise<void> {
   const resend = getResendClient();
-  const segmentId = getResendSegmentId();
+  const segmentId = segmentIdOverride ?? getResendSegmentId();
   const topicId = getResendTopicId();
 
   const { error: createError } = await resend.contacts.create({
@@ -138,4 +141,46 @@ export async function sendSeasonReminderBroadcast(input: {
   }
 
   return { broadcastId: broadcast.id };
+}
+
+/** Send a broadcast to a single address via a throwaway segment (does not touch the main list). */
+export async function sendSeasonReminderTestBroadcast(input: {
+  email: string;
+  subject: string;
+  html: string;
+  name: string;
+}): Promise<{ broadcastId: string; segmentId: string }> {
+  const resend = getResendClient();
+  const topicId = getResendTopicId();
+
+  const { data: segment, error: segmentError } = await resend.segments.create({
+    name: `test-preview-${new Date().toISOString().slice(0, 19)}`,
+  });
+
+  if (segmentError || !segment?.id) {
+    throw new Error(segmentError?.message || 'Failed to create test segment');
+  }
+
+  await syncContactToSegment(input.email, segment.id);
+
+  const { data: broadcast, error: createError } = await resend.broadcasts.create({
+    name: `[TEST] ${input.name}`,
+    segmentId: segment.id,
+    ...(topicId ? { topicId } : {}),
+    from: getNewsletterFrom(),
+    subject: input.subject,
+    html: input.html,
+  });
+
+  if (createError || !broadcast?.id) {
+    throw new Error(createError?.message || 'Failed to create test broadcast');
+  }
+
+  const { error: sendError } = await resend.broadcasts.send(broadcast.id);
+
+  if (sendError) {
+    throw new Error(sendError.message || 'Failed to send test broadcast');
+  }
+
+  return { broadcastId: broadcast.id, segmentId: segment.id };
 }

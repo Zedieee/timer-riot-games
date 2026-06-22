@@ -7,15 +7,88 @@ import {
 } from '@/lib/newsletter/email-template';
 import {
   sendSeasonReminderBroadcast,
+  sendSeasonReminderTestBroadcast,
   syncContactsToSegment,
 } from '@/lib/newsletter/resend-client';
 
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function getAllowedTestEmails(): Set<string> {
+  const fromEnv = process.env.NEWSLETTER_TEST_EMAILS ?? '';
+  return new Set(
+    fromEnv
+      .split(',')
+      .map((email) => email.trim().toLowerCase())
+      .filter(Boolean)
+  );
+}
+
 export async function POST(request: Request) {
   try {
-    const { secret, daysRemaining: daysOverride } = await request.json();
+    const { secret, daysRemaining: daysOverride, testEmail } = await request.json();
 
     if (secret !== process.env.NEWSLETTER_SECRET) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
+    const season = await getSeasonData();
+    const seasonEnd = new Date(season.endDate);
+    const now = new Date();
+    const computedDays = Math.max(
+      0,
+      Math.ceil((seasonEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
+    );
+    const daysRemaining =
+      typeof daysOverride === 'number' && daysOverride > 0 ? daysOverride : computedDays;
+
+    const subject = buildReminderSubject({
+      daysRemaining,
+      seasonName: season.seasonName,
+    });
+    const html = buildReminderEmailHtml({
+      daysRemaining,
+      seasonEndDate: season.endDate,
+      seasonName: season.seasonName,
+    });
+    const broadcastName = `Season reminder — ${daysRemaining} days left (${new Date().toISOString().slice(0, 10)})`;
+
+    if (testEmail) {
+      const normalizedTestEmail = String(testEmail).trim().toLowerCase();
+
+      if (!EMAIL_REGEX.test(normalizedTestEmail)) {
+        return NextResponse.json({ error: 'Invalid test email format' }, { status: 400 });
+      }
+
+      const allowed = getAllowedTestEmails();
+      if (allowed.size > 0 && !allowed.has(normalizedTestEmail)) {
+        return NextResponse.json(
+          {
+            error: 'Test email not in NEWSLETTER_TEST_EMAILS allowlist',
+          },
+          { status: 403 }
+        );
+      }
+
+      const testBroadcast = await sendSeasonReminderTestBroadcast({
+        email: normalizedTestEmail,
+        subject: `[TEST] ${subject}`,
+        html,
+        name: broadcastName,
+      });
+
+      return NextResponse.json({
+        success: true,
+        mode: 'test',
+        message: `Test broadcast sent only to ${normalizedTestEmail}`,
+        broadcastId: testBroadcast.broadcastId,
+        segmentId: testBroadcast.segmentId,
+        stats: {
+          recipients: 1,
+          daysRemaining,
+          seasonName: season.seasonName,
+          seasonEndDate: season.endDate,
+        },
+      });
     }
 
     const supabase = getSupabaseAdmin();
@@ -37,37 +110,17 @@ export async function POST(request: Request) {
     }
 
     const emails = subscribers.map((subscriber) => subscriber.email);
-    const season = await getSeasonData();
-
-    const seasonEnd = new Date(season.endDate);
-    const now = new Date();
-    const computedDays = Math.max(
-      0,
-      Math.ceil((seasonEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    );
-    const daysRemaining =
-      typeof daysOverride === 'number' && daysOverride > 0 ? daysOverride : computedDays;
-
     const syncResult = await syncContactsToSegment(emails);
 
-    const subject = buildReminderSubject({
-      daysRemaining,
-      seasonName: season.seasonName,
-    });
-    const html = buildReminderEmailHtml({
-      daysRemaining,
-      seasonEndDate: season.endDate,
-      seasonName: season.seasonName,
-    });
-
     const broadcast = await sendSeasonReminderBroadcast({
-      name: `Season reminder — ${daysRemaining} days left (${new Date().toISOString().slice(0, 10)})`,
+      name: broadcastName,
       subject,
       html,
     });
 
     return NextResponse.json({
       success: true,
+      mode: 'production',
       message: `Broadcast sent to ${emails.length} subscribers`,
       broadcastId: broadcast.broadcastId,
       stats: {
