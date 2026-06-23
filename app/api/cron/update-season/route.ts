@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRedisClient } from '../../lib/redis';
+import { isCronAuthorized } from '@/lib/cron-auth';
 
 export const runtime = 'edge';
 
@@ -94,13 +95,8 @@ If you find Split dates, ignore them. Only provide FULL season dates.`
 }
 
 export async function GET(request: NextRequest) {
-  // Verificar que la petición viene de Vercel Cron
-  const authHeader = request.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
-    return NextResponse.json(
-      { error: 'Unauthorized' },
-      { status: 401 }
-    );
+  if (!isCronAuthorized(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
   try {

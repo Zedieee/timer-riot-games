@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRedisClient } from '../../lib/redis';
+import { isCronAuthorized } from '@/lib/cron-auth';
 
 export const runtime = 'edge';
 
@@ -104,9 +105,7 @@ Make sure the dates exactly match the official Riot dates (convert to UTC in ISO
 }
 
 export async function GET(request: NextRequest) {
-  // Verificar que la petición viene del CRON (mismo patrón que LoL)
-  const authHeader = request.headers.get('authorization');
-  if (authHeader !== `Bearer ${process.env.CRON_SECRET}`) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

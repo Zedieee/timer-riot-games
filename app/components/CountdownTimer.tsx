@@ -21,6 +21,8 @@ interface SplitProgressState extends SplitDefinition {
   widthPercent: number;
   progressPercent: number;
   isCurrent: boolean;
+  isComplete: boolean;
+  isUpcoming: boolean;
 }
 
 interface CountdownTimerProps {
@@ -103,12 +105,16 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
         }
 
         const isCurrent = now >= splitStart && now < splitEnd;
+        const isComplete = now >= splitEnd;
+        const isUpcoming = now < splitStart;
 
         return {
           ...split,
           widthPercent: Math.min(Math.max(widthPercent, 0), 100),
           progressPercent: Math.min(Math.max(progressPercent, 0), 100),
           isCurrent,
+          isComplete,
+          isUpcoming,
         };
       });
 
@@ -215,26 +221,29 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
       </p>
       
       {/* Progress Card */}
-      <div className="max-w-[600px] w-full mx-auto mb-12 p-8 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl">
-        <div className="flex justify-between items-center mb-6">
-          <span className="text-sm font-semibold text-[#A09B8C] uppercase tracking-[0.05em]">
-            Season Progress
-          </span>
-          <span className="text-2xl font-bold text-[#C8AA6E] tabular-nums">
+      <div className="max-w-[640px] w-full mx-auto mb-12 p-6 sm:p-8 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl">
+        <div className="flex justify-between items-start gap-4 mb-5">
+          <div className="text-left">
+            <span className="text-sm font-semibold text-[#A09B8C] uppercase tracking-[0.05em]">
+              Season Progress
+            </span>
+            {currentSplitLabel && (
+              <p className="text-xs text-[#5B5A56] mt-1 normal-case tracking-normal">
+                Currently in {currentSplitLabel}
+              </p>
+            )}
+          </div>
+          <span className="text-2xl font-bold text-[#C8AA6E] tabular-nums shrink-0">
             {progress.toFixed(1)}%
           </span>
         </div>
-        <div className="h-[6px] bg-[rgba(200,170,110,0.1)] rounded-[3px] overflow-visible relative">
-          {splitProgress && splitProgress.length > 0 ? (
-            <div className="absolute inset-0 flex">
-              {splitProgress.map((split, index) => {
-                const startLabel = new Date(
-                  index === 0 ? startDate : split.startDate
-                ).toLocaleDateString('en-US', {
-                  month: 'short',
-                  day: 'numeric',
-                });
 
+        {splitProgress && splitProgress.length > 0 ? (
+          <>
+            {/* Split segments */}
+            <div className="flex gap-1.5 items-stretch">
+              {splitProgress.map((split, index) => {
+                const label = formatSplitLabel(split) || `Split ${split.splitNumber}`;
                 const endLabel = new Date(split.endDate).toLocaleDateString('en-US', {
                   month: 'short',
                   day: 'numeric',
@@ -243,95 +252,128 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
                 return (
                   <div
                     key={split.splitNumber}
-                    className="relative h-full"
+                    className="relative min-w-0"
                     style={{ flexBasis: `${split.widthPercent}%`, flexGrow: 0, flexShrink: 0 }}
                   >
-                    <div className="h-full w-full bg-[rgba(200,170,110,0.15)]" />
                     <div
-                      className={`absolute inset-y-0 left-0 bg-gradient-to-r from-[#0BC6E3] to-[#C8AA6E] transition-all duration-1000 ${
-                        split.isCurrent ? '' : 'opacity-60'
+                      className={`relative h-3 rounded-full overflow-hidden ${
+                        split.isUpcoming
+                          ? 'bg-[rgba(255,255,255,0.04)] ring-1 ring-inset ring-[rgba(200,170,110,0.08)]'
+                          : 'bg-[rgba(200,170,110,0.08)]'
                       }`}
-                      style={{ width: `${split.progressPercent}%` }}
-                    />
-                    {index < splitProgress.length - 1 && (
-                      <div className="absolute right-0 top-0 bottom-0 w-px bg-[rgba(200,170,110,0.35)]" />
-                    )}
+                    >
+                      {split.isComplete && (
+                        <div className="absolute inset-0 bg-gradient-to-r from-[#0BC6E3] to-[#0891b2] rounded-full" />
+                      )}
 
-                    {/* Fecha de inicio al inicio del segmento (solo texto pequeño pegado a la barra) */}
-                    {index === 0 && (
-                      <div className="absolute -top-5 left-0 text-[10px] text-[#5B5A56]">
-                        {startLabel}
-                      </div>
-                    )}
+                      {split.isCurrent && (
+                        <>
+                          <div
+                            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#C8AA6E] via-[#D4B574] to-[#E8C97A] transition-all duration-1000 shadow-[0_0_12px_rgba(200,170,110,0.35)]"
+                            style={{ width: `${split.progressPercent}%` }}
+                          />
+                          <div
+                            className="absolute top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#F0E6D2] shadow-[0_0_8px_rgba(240,230,210,0.8)] transition-all duration-1000"
+                            style={{ left: `calc(${split.progressPercent}% - 4px)` }}
+                          />
+                        </>
+                      )}
 
-                    {/* Fecha de fin al final de cada segmento */}
-                    <div className="absolute -top-5 right-0 text-[10px] text-[#5B5A56] text-right">
-                      {endLabel}
+                      {split.isUpcoming && (
+                        <div className="absolute inset-0 rounded-full bg-[repeating-linear-gradient(90deg,rgba(200,170,110,0.06)_0px,rgba(200,170,110,0.06)_4px,transparent_4px,transparent_8px)]" />
+                      )}
                     </div>
+
+                    {/* Junction marker */}
+                    {index < splitProgress.length - 1 && (
+                      <div
+                        className={`absolute -right-[5px] top-1/2 -translate-y-1/2 z-10 w-2.5 h-2.5 rounded-full border-2 ${
+                          split.isComplete
+                            ? 'bg-[#0BC6E3] border-[#111318]'
+                            : split.isCurrent
+                              ? 'bg-[#C8AA6E] border-[#111318] shadow-[0_0_6px_rgba(200,170,110,0.6)]'
+                              : 'bg-[#1a1f28] border-[rgba(200,170,110,0.2)]'
+                        }`}
+                      />
+                    )}
+
+                    {/* End date under segment */}
+                    <div className="mt-2 text-[10px] text-[#5B5A56] text-right truncate">{endLabel}</div>
+
+                    {/* Clickable split label */}
+                    <button
+                      type="button"
+                      className="mt-1 w-full text-left group"
+                      title={`${label} · Ends ${endLabel} · Click to focus countdown`}
+                      onClick={() => {
+                        if (selectedSplitNumber === split.splitNumber) {
+                          setSelectedSplitNumber(null);
+                          setTargetEndDate(endDate);
+                          setTargetLabel('season');
+                        } else {
+                          setSelectedSplitNumber(split.splitNumber);
+                          setTargetEndDate(split.endDate);
+                          setTargetLabel(label);
+                        }
+                      }}
+                    >
+                      <span
+                        className={`block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] truncate transition-colors ${
+                          selectedSplitNumber === split.splitNumber
+                            ? 'text-[#C8AA6E]'
+                            : split.isCurrent
+                              ? 'text-[#F0E6D2] group-hover:text-[#C8AA6E]'
+                              : split.isComplete
+                                ? 'text-[#0BC6E3]/80 group-hover:text-[#0BC6E3]'
+                                : 'text-[#5B5A56] group-hover:text-[#A09B8C]'
+                        }`}
+                      >
+                        {label}
+                      </span>
+                      <span
+                        className={`inline-flex mt-0.5 items-center gap-1 text-[9px] font-semibold uppercase tracking-wider ${
+                          split.isComplete
+                            ? 'text-[#0BC6E3]/70'
+                            : split.isCurrent
+                              ? 'text-[#C8AA6E]'
+                              : 'text-[#5B5A56]'
+                        }`}
+                      >
+                        {split.isComplete && (
+                          <>
+                            <svg className="w-2.5 h-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                              <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                            </svg>
+                            Done
+                          </>
+                        )}
+                        {split.isCurrent && (
+                          <>
+                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C8AA6E] animate-pulse" />
+                            Active
+                          </>
+                        )}
+                        {split.isUpcoming && 'Upcoming'}
+                      </span>
+                    </button>
                   </div>
                 );
               })}
             </div>
-          ) : (
-            <div 
-              className="h-full bg-gradient-to-r from-[#0BC6E3] to-[#C8AA6E] rounded-[3px] transition-all duration-1000"
+
+            <div className="mt-5 flex justify-center">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[rgba(200,170,110,0.06)] border border-[rgba(200,170,110,0.2)] text-[10px] font-medium text-[#A09B8C]">
+                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C8AA6E]" />
+                Tap a split to focus the countdown
+              </span>
+            </div>
+          </>
+        ) : (
+          <div className="h-3 bg-[rgba(200,170,110,0.1)] rounded-full overflow-hidden">
+            <div
+              className="h-full bg-gradient-to-r from-[#0BC6E3] to-[#C8AA6E] rounded-full transition-all duration-1000"
               style={{ width: `${progress}%` }}
             />
-          )}
-        </div>
-
-        {splitProgress && splitProgress.length > 0 && (
-          <div className="mt-3 flex text-[11px] uppercase tracking-[0.1em] text-[#5B5A56]">
-            {splitProgress.map((split) => {
-              const endDateShort = new Date(split.endDate).toLocaleDateString('en-US', {
-                month: 'short',
-                day: 'numeric',
-              });
-
-              const label = formatSplitLabel(split) || `Split ${split.splitNumber}`;
-
-              return (
-                <div
-                  key={split.splitNumber}
-                  className="text-center font-semibold cursor-pointer select-none"
-                  style={{ flexBasis: `${split.widthPercent}%`, flexGrow: 0, flexShrink: 0 }}
-                  title={`${label} · Ends ${endDateShort} · Click to focus countdown on this split`}
-                  onClick={() => {
-                    if (selectedSplitNumber === split.splitNumber) {
-                      // Si clickea otra vez el mismo split, volvemos al final de temporada
-                      setSelectedSplitNumber(null);
-                      setTargetEndDate(endDate);
-                      setTargetLabel('season');
-                    } else {
-                      setSelectedSplitNumber(split.splitNumber);
-                      setTargetEndDate(split.endDate);
-                      setTargetLabel(label);
-                    }
-                  }}
-                >
-                  <span
-                    className={
-                      selectedSplitNumber === split.splitNumber
-                        ? 'text-[#C8AA6E]'
-                        : split.isCurrent
-                        ? 'text-[#C8AA6E]'
-                        : 'text-[#5B5A56]'
-                    }
-                  >
-                    {label.toUpperCase()}
-                  </span>
-                </div>
-              );
-            })}
-          </div>
-        )}
-
-        {splitProgress && splitProgress.length > 0 && (
-          <div className="mt-3 flex justify-center">
-            <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-[rgba(200,170,110,0.06)] border border-[rgba(200,170,110,0.3)] text-[10px] font-medium text-[#A09B8C]">
-              <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C8AA6E]" />
-              Tap a split name to focus the countdown on that split.
-            </span>
           </div>
         )}
       </div>

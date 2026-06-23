@@ -16,6 +16,7 @@ import {
   setLastPerplexityRun,
 } from '@/lib/news/queue';
 import { processNewsCandidate } from '@/lib/news/process-article';
+import { isCronAuthorized } from '@/lib/cron-auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -30,16 +31,6 @@ const PERPLEXITY_INTERVAL_HOURS = Math.max(
   Number(process.env.NEWS_PERPLEXITY_INTERVAL_HOURS ?? 12),
   1
 );
-
-function isAuthorized(request: NextRequest): boolean {
-  const authHeader = request.headers.get('authorization');
-  const cronSecret = process.env.CRON_SECRET;
-  const isVercelCron = request.headers.get('user-agent')?.includes('vercel-cron');
-
-  if (isVercelCron) return true;
-  if (!cronSecret) return false;
-  return authHeader === `Bearer ${cronSecret}`;
-}
 
 async function handleCronRun(options: { forcePerplexity?: boolean } = {}) {
   if (process.env.NEWS_CRON_ENABLED !== 'true') {
@@ -127,7 +118,7 @@ async function handleCronRun(options: { forcePerplexity?: boolean } = {}) {
 }
 
 export async function GET(request: NextRequest) {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
