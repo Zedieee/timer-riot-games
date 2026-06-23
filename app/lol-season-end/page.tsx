@@ -5,44 +5,69 @@ import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
 import { getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
+import {
+  buildSeasonEndMetadata,
+  formatSeasonEndLabel,
+  getSeasonYear,
+} from '@/lib/seo/season-landing';
+import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: 'When Does LoL Season End? Live Countdown (2026)',
-  description: 'Exact League of Legends ranked season end countdown with split selector, reset timing, and reward FAQs. Updated automatically for every region.',
-  keywords: [
-    'when does LoL season end',
-    'LoL season end countdown',
-    'League of Legends ranked reset',
-    'LoL season end date',
-    'LoL split end timer',
-  ],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/lol-season-end',
-  },
-  openGraph: {
-    title: 'LoL Season End Countdown – Exact Reset Timer',
-    description: 'Live timer for the League of Legends ranked season end date with split and region details.',
-    url: 'https://endofseasontracker.com/lol-season-end',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'LoL Season End Countdown – Exact Reset Timer',
-    description: 'Track the League of Legends ranked season end date with a live countdown and FAQ.',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { endDate } = await getSeasonData();
+  const endLabel = formatSeasonEndLabel(endDate);
+  const year = getSeasonYear(endDate);
+
+  return buildSeasonEndMetadata({
+    path: '/lol-season-end',
+    title: `When Does LoL Season End? Live Countdown (${year}) – ${endLabel}`,
+    description: `Exact League of Legends ranked season end countdown to ${endLabel}. Split selector, ranked reset timing, regional timers (NA, EUW, LAN), and reward FAQs.`,
+    keywords: [
+      'when does LoL season end',
+      'LoL season end countdown',
+      'League of Legends ranked reset',
+      'LoL season end date',
+      'LoL split end timer',
+      `lol season ${year} end`,
+    ],
+    ogTitle: 'LoL Season End Countdown – Exact Reset Timer',
+  });
+}
 
 export default async function LolSeasonEndPage() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();
-  const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const endLabel = formatSeasonEndLabel(endDate);
+  const startLabel = formatSeasonEndLabel(startDate);
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const split = getActiveOrNextSplit(splits);
   const splitLabel = formatSplitLabel(split);
 
+  const faqItems = [
+    {
+      question: `When does the LoL ${seasonName} ranked season end?`,
+      answer: `The current League of Legends ranked season (${seasonName}) is scheduled to end on ${endLabel}. Use the live countdown above for the exact time remaining.`,
+    },
+    {
+      question: 'Do all regions end at the same time?',
+      answer:
+        'Riot uses one global season end date. The countdown hits zero at different local times on NA, EUW, LAN, and other servers. Use our regional pages for NA, EUW, and LAN.',
+    },
+    {
+      question: 'Can I still earn rewards if I decayed?',
+      answer:
+        'Rewards are based on your highest rank during the season. If you fell from Platinum to Gold, you still receive Platinum rewards as long as you keep Honor Level 2+.',
+    },
+    {
+      question: 'Where can I track split and TFT resets?',
+      answer:
+        'Use the split selector on the timer, or visit the split end countdown and TFT set end pages for dedicated timers.',
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+      <FaqJsonLd items={faqItems} />
       <Navigation />
 
       <div className="hidden xl:block">
@@ -62,7 +87,10 @@ export default async function LolSeasonEndPage() {
             When does the LoL ranked season end?
           </h1>
           <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">
-            The current League of Legends ranked season ends on <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. Use the live countdown and split selector to track the exact reset time and lock in your rewards before the season closes.
+            The current League of Legends ranked season ends on{' '}
+            <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. Use the live
+            countdown and split selector to track the exact reset time and lock in your rewards
+            before the season closes.
           </p>
         </section>
 
@@ -73,7 +101,7 @@ export default async function LolSeasonEndPage() {
           <ul className="grid md:grid-cols-3 gap-4 text-sm text-[#A09B8C]">
             <li className="bg-[#0D0F14] border border-[rgba(200,170,110,0.1)] rounded-lg p-4">Full season ends: {endLabel}</li>
             <li className="bg-[#0D0F14] border border-[rgba(200,170,110,0.1)] rounded-lg p-4">Current split: {splitLabel || 'Season-wide countdown'}</li>
-            <li className="bg-[#0D0F14] border border-[rgba(200,170,110,0.1)] rounded-lg p-4">Start date: {new Date(startDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</li>
+            <li className="bg-[#0D0F14] border border-[rgba(200,170,110,0.1)] rounded-lg p-4">Start date: {startLabel}</li>
           </ul>
         </section>
 
@@ -81,15 +109,18 @@ export default async function LolSeasonEndPage() {
           <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
             <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">What happens at season end?</h2>
             <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed mb-3">Ranks soft reset for the next season, and preseason begins with balance updates. End-of-season rewards are granted based on your highest rank with Honor Level 2 or higher.</p>
-            <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">If you want split-specific timers, visit the <Link href="/lol-split-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">split end countdown</Link> or jump straight to <Link href="/lol-ranked-reset" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">ranked reset timing</Link>.</p>
+            <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">For split-specific timers, visit the <Link href="/lol-split-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">split end countdown</Link> or jump straight to <Link href="/lol-ranked-reset" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">ranked reset timing</Link>.</p>
           </section>
 
           <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Rewards to lock in</h2>
-            <ul className="space-y-3 text-[#A09B8C] text-[0.95rem]">
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Victorious skin and ranked border for Gold+ in each queue.</li>
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Split milestone rewards that reset every split—claim them before the timer hits zero.</li>
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Placement seeding for next season based on your final MMR.</li>
+            <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Regional countdowns</h2>
+            <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed mb-3">
+              The global end date is the same, but local reset times differ by server region.
+            </p>
+            <ul className="space-y-2 text-sm">
+              <li><Link href="/lol-season-end-na" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">NA season end countdown</Link></li>
+              <li><Link href="/lol-season-end-euw" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">EUW season end countdown</Link></li>
+              <li><Link href="/lol-season-end-lan" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">LAN season end countdown</Link></li>
             </ul>
           </section>
         </div>
@@ -97,18 +128,12 @@ export default async function LolSeasonEndPage() {
         <section className="mt-12 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
           <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">FAQ</h2>
           <div className="space-y-5">
-            <div>
-              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">Do all regions end at the same time?</h3>
-              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">Riot synchronizes the global season end date, but the clock hits zero at different local times. Use the countdown above for your timezone and check our regional pages for NA, EUW, and LAN variations.</p>
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">Can I still earn rewards if I decayed?</h3>
-              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">Rewards are based on the highest rank you reached during the season. If you fell from Platinum to Gold, you still receive Platinum rewards as long as you keep Honor Level 2+.</p>
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">Where can I track other countdowns?</h3>
-              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">For split-specific timers, visit <Link href="/lol-split-1-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">Split 1</Link>, <Link href="/lol-split-2-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">Split 2</Link>, or <Link href="/lol-split-3-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">Split 3</Link>. For Teamfight Tactics, see the <Link href="/tft-set-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">TFT set end countdown</Link>.</p>
-            </div>
+            {faqItems.map((item) => (
+              <div key={item.question}>
+                <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">{item.question}</h3>
+                <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">{item.answer}</p>
+              </div>
+            ))}
           </div>
         </section>
 

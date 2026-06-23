@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import CountdownTimer from './components/CountdownTimer';
 import Navigation from './components/Navigation';
 import JsonLd from './components/JsonLd';
@@ -9,11 +10,32 @@ import Link from 'next/link';
 import { fetchSanity } from '@/lib/sanity/client';
 import { featuredArticlesQuery, type SanityArticleListItem } from '@/lib/sanity/queries';
 import { isSanityConfigured } from '@/sanity/env';
-import { pageMetadata } from '@/lib/seo/site';
+import {
+  buildSeasonEndMetadata,
+  formatSeasonEndLabel,
+  getSeasonYear,
+} from '@/lib/seo/season-landing';
 
-export const metadata = pageMetadata({
-  path: '/',
-});
+export async function generateMetadata(): Promise<Metadata> {
+  const { endDate } = await getSeasonData();
+  const endLabel = formatSeasonEndLabel(endDate);
+  const year = getSeasonYear(endDate);
+
+  return buildSeasonEndMetadata({
+    path: '/',
+    title: `When Does LoL Season End? Live Countdown (${year}) – ${endLabel}`,
+    description: `When does the League of Legends ranked season end? Live countdown to ${endLabel} with split timers, ranked reset timing, regional pages (NA, EUW, LAN), and reward FAQs.`,
+    keywords: [
+      'when does lol season end',
+      'lol season end countdown',
+      'league of legends ranked reset',
+      `lol season ${year} end date`,
+      'lol ranked reset timer',
+      'lol split end',
+    ],
+    ogTitle: `LoL Season End Countdown (${year}) – Exact Reset Timer`,
+  });
+}
 
 export const revalidate = 300; // Revalidar cada 5 minutos
 
@@ -443,7 +465,7 @@ export default async function Home() {
           <span>•</span>
           <Link href="/terms" className="hover:text-[#C8AA6E] transition-colors">Terms of Service</Link>
         </div>
-        <p>Live countdown timer for League of Legends Season 2025 end date. Track ranked season progress in real-time.</p>
+        <p>Live countdown timer for League of Legends ranked season end. Track season progress in real-time.</p>
         <p className="mt-1">© {new Date().getFullYear()} LoL Season Timer. Real-time LoL season tracking.</p>
       </footer>
     </div>

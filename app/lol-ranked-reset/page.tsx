@@ -5,44 +5,65 @@ import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
 import { getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
+import {
+  buildSeasonEndMetadata,
+  formatSeasonEndLabel,
+  getSeasonYear,
+} from '@/lib/seo/season-landing';
+import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: 'LoL Ranked Reset Timer – When Does Ranked Reset?',
-  description: 'Live League of Legends ranked reset countdown. See exactly when the ladder resets at season end, plus split-specific timers and FAQ.',
-  keywords: [
-    'when does LoL ranked reset',
-    'LoL ranked reset timer',
-    'League of Legends reset time',
-    'LoL reset countdown',
-    'ranked reset date',
-  ],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/lol-ranked-reset',
-  },
-  openGraph: {
-    title: 'LoL Ranked Reset Timer – Exact Countdown',
-    description: 'Track the exact time until the League of Legends ranked reset with live countdowns for the season and splits.',
-    url: 'https://endofseasontracker.com/lol-ranked-reset',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'LoL Ranked Reset Timer – Exact Countdown',
-    description: 'Live countdown for the League of Legends ranked reset with split timings and FAQs.',
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { endDate } = await getSeasonData();
+  const endLabel = formatSeasonEndLabel(endDate);
+  const year = getSeasonYear(endDate);
+
+  return buildSeasonEndMetadata({
+    path: '/lol-ranked-reset',
+    title: `When Does LoL Ranked Reset? Live Timer (${year}) – ${endLabel}`,
+    description: `Live League of Legends ranked reset countdown to ${endLabel}. See exactly when the ladder resets at season end, plus split-specific timers and FAQ.`,
+    keywords: [
+      'when does LoL ranked reset',
+      'LoL ranked reset timer',
+      'League of Legends reset time',
+      'LoL reset countdown',
+      'ranked reset date',
+      `lol ranked reset ${year}`,
+    ],
+    ogTitle: 'LoL Ranked Reset Timer – Exact Countdown',
+  });
+}
 
 export default async function LolRankedResetPage() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();
-  const resetLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const resetLabel = formatSeasonEndLabel(endDate);
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
   const split = getActiveOrNextSplit(splits);
   const splitLabel = formatSplitLabel(split);
 
+  const faqItems = [
+    {
+      question: 'When does LoL ranked reset?',
+      answer: `The ranked ladder resets when the season ends on ${resetLabel}. Use the live timer above to plan your last climb before placement matches begin.`,
+    },
+    {
+      question: 'Are split resets the same as the season reset?',
+      answer: `No. Splits reset your milestone track but keep most of your rank. The full season reset happens on ${resetLabel} and includes placement matches for the next season.`,
+    },
+    {
+      question: 'What is the current split?',
+      answer: `The active or next split is ${splitLabel || 'the main season countdown'}. Tap the split names in the progress bar to switch the countdown to a specific split.`,
+    },
+    {
+      question: 'Where can I see TFT resets?',
+      answer: 'Teamfight Tactics has its own cadence. Use the TFT set end countdown for the exact TFT reset time.',
+    },
+  ];
+
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+      <FaqJsonLd items={faqItems} />
       <Navigation />
 
       <div className="hidden xl:block">
@@ -76,18 +97,24 @@ export default async function LolRankedResetPage() {
         <section className="mt-10 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
           <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">FAQ</h2>
           <div className="space-y-5">
-            <div>
-              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">Are split resets the same as the season reset?</h3>
-              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">No. Splits reset your milestone track but keep most of your rank. The full season reset happens on {resetLabel} and includes placement matches for the next season.</p>
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">What is the current split?</h3>
-              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">The active or next split is {splitLabel || 'the main season countdown'}. Tap the split names in the progress bar to switch the countdown to a specific split.</p>
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">Where can I see TFT resets?</h3>
-              <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">Teamfight Tactics has its own cadence. Use the <Link href="/tft-set-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">TFT set end countdown</Link> for the exact TFT reset time.</p>
-            </div>
+            {faqItems.map((item) => (
+              <div key={item.question}>
+                <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">{item.question}</h3>
+                <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">
+                  {item.question === 'Where can I see TFT resets?' ? (
+                    <>
+                      Teamfight Tactics has its own cadence. Use the{' '}
+                      <Link href="/tft-set-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">
+                        TFT set end countdown
+                      </Link>{' '}
+                      for the exact TFT reset time.
+                    </>
+                  ) : (
+                    item.answer
+                  )}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 

@@ -2,21 +2,49 @@ import type { Metadata } from 'next';
 import CountdownTimer from '../components/CountdownTimer';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
+import RegionSeasonEndSections from '../components/RegionSeasonEndSections';
 import { getSeasonData } from '../api/lib/getSeasonData';
-import Link from 'next/link';
+import {
+  buildRegionFaqItems,
+  buildSeasonEndMetadata,
+  formatSeasonEndLabel,
+  formatSeasonEndTime,
+  getSeasonYear,
+} from '@/lib/seo/season-landing';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
-  title: 'LoL Season End NA – North America Countdown',
-  description: 'North America-specific League of Legends season end countdown with the exact reset time, split selector, and rewards checklist.',
-  alternates: { canonical: 'https://endofseasontracker.com/lol-season-end-na' },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { endDate } = await getSeasonData();
+  const endLabel = formatSeasonEndLabel(endDate);
+  const year = getSeasonYear(endDate);
+
+  return buildSeasonEndMetadata({
+    path: '/lol-season-end-na',
+    title: `When Does LoL Season End in NA? Live Countdown (${year}) – ${endLabel}`,
+    description: `North America LoL season end countdown to ${endLabel}. Exact NA ranked reset time in Pacific Time, split selector, and reward checklist.`,
+    keywords: [
+      'lol season end na',
+      'when does lol season end na',
+      'league of legends season end north america',
+      'lol ranked reset na',
+      'na season end countdown',
+    ],
+    ogTitle: `LoL Season End NA – Live Countdown (${year})`,
+  });
+}
 
 export default async function LolSeasonEndNaPage() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();
-  const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const endLabel = formatSeasonEndLabel(endDate);
+  const localTimeLabel = formatSeasonEndTime(endDate, 'America/Los_Angeles');
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const faqItems = buildRegionFaqItems({
+    region: 'na',
+    endLabel,
+    localTimeLabel,
+    seasonName,
+  });
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
@@ -35,16 +63,25 @@ export default async function LolSeasonEndNaPage() {
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <section className="mb-6 text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">LoL season end countdown (NA)</h1>
-          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">North America servers usually end the season late at night Pacific Time. The timer below shows the exact cutoff: <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>.</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">
+            When does the LoL season end in NA?
+          </h1>
+          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">
+            North America servers share the global season end date of{' '}
+            <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. The countdown
+            below shows the exact NA cutoff in Pacific Time ({localTimeLabel}).
+          </p>
         </section>
 
         <CountdownTimer startDate={startDate} endDate={endDate} seasonName={`${seasonName} – NA`} splits={splits} />
 
-        <section className="mt-8 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-2">Looking for other regions?</h2>
-          <p className="text-sm text-[#A09B8C] leading-relaxed">Switch to <Link href="/lol-season-end-euw" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">EUW</Link> or <Link href="/lol-season-end-lan" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">LAN</Link>. For a global overview, use the <Link href="/lol-season-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">main countdown</Link>.</p>
-        </section>
+        <RegionSeasonEndSections
+          region="na"
+          endLabel={endLabel}
+          localTimeLabel={localTimeLabel}
+          seasonName={seasonName}
+          faqItems={faqItems}
+        />
 
         <p className="text-center text-[11px] text-[#5B5A56] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
