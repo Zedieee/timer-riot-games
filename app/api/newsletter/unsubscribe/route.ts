@@ -1,21 +1,32 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase-admin';
 import { unsubscribeResendContact } from '@/lib/newsletter/resend-client';
+import { verifyUnsubscribeToken } from '@/lib/newsletter/unsubscribe-token';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   try {
-    const { email } = await request.json();
+    const { email, token } = await request.json();
 
-    if (!email || typeof email !== 'string') {
-      return NextResponse.json({ error: 'Email is required' }, { status: 400 });
+    if (!email || typeof email !== 'string' || !token || typeof token !== 'string') {
+      return NextResponse.json(
+        { error: 'A valid unsubscribe link is required.' },
+        { status: 400 }
+      );
     }
 
     const trimmedEmail = email.trim().toLowerCase();
 
     if (!EMAIL_REGEX.test(trimmedEmail)) {
-      return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
+      return NextResponse.json({ error: 'Invalid unsubscribe link.' }, { status: 400 });
+    }
+
+    if (!verifyUnsubscribeToken(trimmedEmail, token)) {
+      return NextResponse.json(
+        { error: 'Invalid or expired unsubscribe link.' },
+        { status: 403 }
+      );
     }
 
     if (!isSupabaseAdminConfigured()) {

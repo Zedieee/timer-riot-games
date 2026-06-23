@@ -1,7 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
 import { getSeasonData } from '@/app/api/lib/getSeasonData';
-import { absoluteUrl } from '@/lib/seo/site';
 import {
   buildReminderEmailHtml,
   buildReminderPreviewText,
@@ -12,6 +11,7 @@ import {
   sendSeasonReminderTestEmail,
   syncContactsToSegment,
 } from '@/lib/newsletter/resend-client';
+import { buildUnsubscribeUrl } from '@/lib/newsletter/unsubscribe-token';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -79,9 +79,7 @@ export async function POST(request: Request) {
         daysRemaining,
         seasonEndDate: season.endDate,
         seasonName: season.seasonName,
-        unsubscribeUrl: absoluteUrl(
-          `/unsubscribe?email=${encodeURIComponent(normalizedTestEmail)}`
-        ),
+        unsubscribeUrl: buildUnsubscribeUrl(normalizedTestEmail),
       });
 
       const testResult = await sendSeasonReminderTestEmail({
