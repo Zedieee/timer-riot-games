@@ -9,7 +9,6 @@ import { FaqJsonLd, type FaqItem } from '@/lib/seo/faq-json-ld';
 import { pageMetadata, absoluteUrl } from '@/lib/seo/site';
 import {
   CUTOFF_REGIONS,
-  CUTOFF_TIERS,
   REGION_LABELS,
   TIER_LABELS,
   parseRegionSlug,
@@ -21,15 +20,11 @@ import { summarizeCutoff } from '@/lib/cutoff/summarize';
 import type { ApexTier } from '@/lib/riot/apex-cutoff';
 import type { RiotRegion } from '@/lib/decay/types';
 
-export const revalidate = 600;
+// Rendered on demand (not prerendered at build) so it always reads the latest
+// Supabase snapshot at request time, then cached for a short window.
+export const revalidate = 300;
 
 type RouteParams = { region: string; tier: string };
-
-export function generateStaticParams(): RouteParams[] {
-  return CUTOFF_REGIONS.flatMap((region) =>
-    CUTOFF_TIERS.map((tier) => ({ region: regionSlug(region), tier }))
-  );
-}
 
 export async function generateMetadata({
   params,
