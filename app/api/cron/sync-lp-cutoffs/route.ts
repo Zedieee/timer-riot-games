@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isCronAuthorized } from '@/lib/cron-auth';
 import { isSupabaseAdminConfigured } from '@/lib/supabase-admin';
-import { fetchApexCutoff } from '@/lib/riot/apex-cutoff';
+import { fetchRegionCutoffs } from '@/lib/riot/apex-cutoff';
 import { saveCutoffSnapshot } from '@/lib/cutoff/storage';
 import { CUTOFF_REGIONS, CUTOFF_TIERS } from '@/lib/cutoff/config';
 
@@ -32,15 +32,32 @@ export async function GET(request: NextRequest) {
   const results: SyncEntryResult[] = [];
 
   for (const region of CUTOFF_REGIONS) {
+    let cutoffs;
+    try {
+      cutoffs = await fetchRegionCutoffs(region);
+    } catch (error) {
+      console.error(`❌ Cutoff sync failed (${region}):`, error);
+      for (const tier of CUTOFF_TIERS) {
+        results.push({
+          region,
+          tier,
+          status: 'error',
+          message: error instanceof Error ? error.message : String(error),
+        });
+      }
+      continue;
+    }
+
     for (const tier of CUTOFF_TIERS) {
+      const cutoff =
+        tier === 'challenger' ? cutoffs.challenger : cutoffs.grandmaster;
+
+      if (!cutoff) {
+        results.push({ region, tier, status: 'empty' });
+        continue;
+      }
+
       try {
-        const cutoff = await fetchApexCutoff(region, tier);
-
-        if (!cutoff) {
-          results.push({ region, tier, status: 'empty' });
-          continue;
-        }
-
         await saveCutoffSnapshot(region, tier, cutoff);
         results.push({
           region,
@@ -50,7 +67,7 @@ export async function GET(request: NextRequest) {
           playerCount: cutoff.playerCount,
         });
       } catch (error) {
-        console.error(`❌ Cutoff sync failed (${region}/${tier}):`, error);
+        console.error(`❌ Cutoff save failed (${region}/${tier}):`, error);
         results.push({
           region,
           tier,
