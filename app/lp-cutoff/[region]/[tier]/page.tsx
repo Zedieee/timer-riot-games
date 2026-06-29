@@ -17,7 +17,7 @@ import {
 } from '@/lib/cutoff/config';
 import { getCutoffSnapshots } from '@/lib/cutoff/storage';
 import { summarizeCutoff } from '@/lib/cutoff/summarize';
-import { fetchApexCutoff, type ApexTier } from '@/lib/riot/apex-cutoff';
+import type { ApexTier } from '@/lib/riot/apex-cutoff';
 import type { RiotRegion } from '@/lib/decay/types';
 
 // Rendered on demand (not prerendered at build) so it always reads the latest
@@ -108,28 +108,9 @@ export default async function LpCutoffPage({
   const tierLabel = TIER_LABELS[tier];
   const regionLabel = REGION_LABELS[region];
 
-  let series = await getCutoffSnapshots(region, tier, 30);
-
-  // Before the cron has stored any history, compute the cutoff live from Riot so
-  // the page never shows an empty "syncing" state. The chart still needs a few
-  // stored readings to render a trend.
-  if (series.length === 0) {
-    try {
-      const live = await fetchApexCutoff(region, tier);
-      if (live) {
-        series = [
-          {
-            cutoffLp: live.cutoffLp,
-            playerCount: live.playerCount,
-            capturedAt: new Date().toISOString(),
-          },
-        ];
-      }
-    } catch (error) {
-      console.error(`Live cutoff fallback failed (${region}/${tier}):`, error);
-    }
-  }
-
+  // Read only from our stored snapshots (populated by the cron). The Riot API is
+  // never called from page/request traffic so we stay well within rate limits.
+  const series = await getCutoffSnapshots(region, tier, 30);
   const { latest, deltaLp, comparisonHours } = summarizeCutoff(series, 48);
 
   const faqItems = buildFaq(region, tier, latest?.cutoffLp ?? null);

@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { parseRegionSlug, parseTierSlug } from '@/lib/cutoff/config';
 import { getCutoffSnapshots } from '@/lib/cutoff/storage';
 import { summarizeCutoff } from '@/lib/cutoff/summarize';
-import { fetchApexCutoff } from '@/lib/riot/apex-cutoff';
 
 export const runtime = 'nodejs';
 export const revalidate = 300;
@@ -19,24 +18,9 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  let series = await getCutoffSnapshots(region, tier, 30);
-
-  if (series.length === 0) {
-    try {
-      const live = await fetchApexCutoff(region, tier);
-      if (live) {
-        series = [
-          {
-            cutoffLp: live.cutoffLp,
-            playerCount: live.playerCount,
-            capturedAt: new Date().toISOString(),
-          },
-        ];
-      }
-    } catch (error) {
-      console.error(`Live cutoff fallback failed (${region}/${tier}):`, error);
-    }
-  }
+  // Served exclusively from stored snapshots (populated by the cron); never
+  // calls the Riot API on request traffic, to respect rate limits.
+  const series = await getCutoffSnapshots(region, tier, 30);
 
   const { latest, deltaLp, comparisonHours, series: sorted } = summarizeCutoff(series, 48);
 
