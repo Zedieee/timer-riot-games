@@ -17,7 +17,7 @@ import {
 } from '@/lib/cutoff/config';
 import { getCutoffSnapshots } from '@/lib/cutoff/storage';
 import { summarizeCutoff } from '@/lib/cutoff/summarize';
-import type { ApexTier } from '@/lib/riot/apex-cutoff';
+import { fetchApexCutoff, type ApexTier } from '@/lib/riot/apex-cutoff';
 import type { RiotRegion } from '@/lib/decay/types';
 
 // Rendered on demand (not prerendered at build) so it always reads the latest
@@ -79,11 +79,11 @@ function buildFaq(
   return [
     {
       question: `How much LP do you need for ${tierLabel} on ${region}?`,
-      answer: `You currently need about ${lpText} to reach ${tierLabel} on ${region} (${regionLabel}). The cutoff is the lowest LP among ${tierLabel} players and shifts as the ladder moves.`,
+      answer: `You currently need about ${lpText} to reach ${tierLabel} on ${region} (${regionLabel}). The cutoff is the LP of the last player inside the ${tierLabel} slots and shifts as the ladder moves.`,
     },
     {
       question: `How is the ${tierLabel} cutoff calculated?`,
-      answer: `It is the minimum League Points among all players currently in ${tierLabel} on ${region}, pulled directly from Riot's official League API. We refresh it every 30 minutes.`,
+      answer: `${tierLabel} is capped by slots, so we rank every apex player (Challenger, Grandmaster and Master) by League Points using Riot's official League API and read the LP at the ${tierLabel} cutoff position. This avoids counting decayed players Riot has not demoted yet. We refresh it every 30 minutes.`,
     },
     {
       question: `Does the ${tierLabel} LP cutoff change during the day?`,
@@ -108,7 +108,28 @@ export default async function LpCutoffPage({
   const tierLabel = TIER_LABELS[tier];
   const regionLabel = REGION_LABELS[region];
 
-  const series = await getCutoffSnapshots(region, tier, 30);
+  let series = await getCutoffSnapshots(region, tier, 30);
+
+  // Before the cron has stored any history, compute the cutoff live from Riot so
+  // the page never shows an empty "syncing" state. The chart still needs a few
+  // stored readings to render a trend.
+  if (series.length === 0) {
+    try {
+      const live = await fetchApexCutoff(region, tier);
+      if (live) {
+        series = [
+          {
+            cutoffLp: live.cutoffLp,
+            playerCount: live.playerCount,
+            capturedAt: new Date().toISOString(),
+          },
+        ];
+      }
+    } catch (error) {
+      console.error(`Live cutoff fallback failed (${region}/${tier}):`, error);
+    }
+  }
+
   const { latest, deltaLp, comparisonHours } = summarizeCutoff(series, 48);
 
   const faqItems = buildFaq(region, tier, latest?.cutoffLp ?? null);
