@@ -7,12 +7,12 @@
   },
   "crons": [
     {
-      "path": "/api/cron/update-season",
-      "schedule": "0 0 * * *"
+      "path": "/api/cron/sync-patch-schedules",
+      "schedule": "0 2 * * *"
     },
     {
-      "path": "/api/cron/update-tft-season",
-      "schedule": "0 1 * * *"
+      "path": "/api/cron/sync-lp-cutoffs",
+      "schedule": "*/30 * * * *"
     },
     {
       "path": "/api/cron/news/run",

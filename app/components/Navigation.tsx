@@ -57,6 +57,7 @@ const navGroups: NavGroup[] = [
     label: 'Tools',
     links: [
       { href: '/tools', label: 'All Tools', description: 'Browse every calculator' },
+      { href: '/lp-cutoff/na/challenger', label: 'LP Cutoff', description: 'Challenger & GM cutoff by server' },
       { href: '/lol-decay-calculator', label: 'Decay Calculator' },
       { href: '/tools/rank-calculator', label: 'Rank Climb Calculator' },
       { href: '/tools/games-calculator', label: 'Games Calculator' },

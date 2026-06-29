@@ -1,4 +1,7 @@
 import { getRedisClient } from './redis';
+import { syncLolSchedule } from '@/lib/riot/sync-to-redis';
+
+type RedisClient = Awaited<ReturnType<typeof getRedisClient>>;
 
 export interface Split {
   splitNumber: number;
@@ -141,6 +144,50 @@ If you find Split dates instead of Season dates, ignore them and search for the 
   }
 }
 
+async function readSeasonFromRedis(redis: RedisClient): Promise<SeasonData | null> {
+  const startDate = await redis.get<string>('lol_season_start');
+  const endDate = await redis.get<string>('lol_season_end');
+  const seasonName = await redis.get<string>('lol_season_name');
+  const splitsRaw = await redis.get('lol_season_splits');
+
+  let splits: Split[] | undefined;
+  if (splitsRaw) {
+    try {
+      // Caso 1: Vercel KV / Upstash ya devuelven el JSON parseado
+      if (Array.isArray(splitsRaw)) {
+        splits = splitsRaw as Split[];
+      } else if (typeof splitsRaw === 'object') {
+        const maybeSplits = (splitsRaw as { splits?: unknown }).splits;
+        if (Array.isArray(maybeSplits)) {
+          splits = maybeSplits as Split[];
+        }
+      }
+      // Caso 2: valor string que contiene JSON
+      else if (typeof splitsRaw === 'string') {
+        const parsed: unknown = JSON.parse(splitsRaw);
+
+        if (Array.isArray(parsed)) {
+          splits = parsed as Split[];
+        } else if (
+          parsed &&
+          typeof parsed === 'object' &&
+          Array.isArray((parsed as { splits?: unknown }).splits)
+        ) {
+          splits = (parsed as { splits: Split[] }).splits;
+        }
+      }
+    } catch (e) {
+      console.warn('⚠️ No se pudieron parsear los splits desde Redis (lol_season_splits):', e);
+    }
+  }
+
+  if (startDate && endDate && seasonName) {
+    return { startDate, endDate, seasonName, splits };
+  }
+
+  return null;
+}
+
 export async function getSeasonData(): Promise<SeasonData> {
   const isDev = !process.env.UPSTASH_REDIS_REST_URL && !process.env.KV_REST_API_URL;
 
@@ -157,58 +204,32 @@ export async function getSeasonData(): Promise<SeasonData> {
   try {
     const redis = await getRedisClient();
 
-    const startDate = await redis.get<string>('lol_season_start');
-    const endDate = await redis.get<string>('lol_season_end');
-    const seasonName = await redis.get<string>('lol_season_name');
-    const splitsRaw = await redis.get('lol_season_splits');
-
-    let splits: Split[] | undefined;
-    if (splitsRaw) {
-      try {
-        // Caso 1: Vercel KV / Upstash ya devuelven el JSON parseado
-        if (Array.isArray(splitsRaw)) {
-          splits = splitsRaw as Split[];
-        } else if (typeof splitsRaw === 'object' && (splitsRaw as any) !== null) {
-          const maybeSplits = (splitsRaw as any).splits;
-          if (Array.isArray(maybeSplits)) {
-            splits = maybeSplits as Split[];
-          }
-        }
-        // Caso 2: valor string que contiene JSON
-        else if (typeof splitsRaw === 'string') {
-          const parsed = JSON.parse(splitsRaw);
-
-          if (Array.isArray(parsed)) {
-            splits = parsed as Split[];
-          } else if (parsed && Array.isArray((parsed as any).splits)) {
-            splits = (parsed as any).splits as Split[];
-          }
-        }
-      } catch (e) {
-        console.warn('⚠️ No se pudieron parsear los splits desde Redis (lol_season_splits):', e);
-      }
-    }
-
-    if (startDate && endDate && seasonName) {
+    const fromRedis = await readSeasonFromRedis(redis);
+    if (fromRedis) {
       console.log('✅ Datos obtenidos de Redis');
-      return { startDate, endDate, seasonName, splits };
+      return fromRedis;
     }
 
-    // Si no hay datos en Redis, obtener de Perplexity
-    console.log('⚠️ No hay datos en Redis, obteniendo de Perplexity...');
-    const aiData = await fetchSeasonDataFromAI();
+    // Sin datos en Redis: sincronizar una vez desde el patch schedule oficial de Riot
+    console.log('⚠️ No hay datos en Redis, sincronizando desde Riot...');
+    try {
+      const { season } = await syncLolSchedule(redis);
+      if (season) {
+        return {
+          startDate: season.startDate,
+          endDate: season.endDate,
+          seasonName: season.seasonName,
+          splits: season.splits,
+        };
+      }
+    } catch (syncError) {
+      console.error('❌ Error sincronizando desde Riot:', syncError);
+    }
 
-    // Guardar en Redis
-    await redis.set('lol_season_start', aiData.startDate);
-    await redis.set('lol_season_end', aiData.endDate);
-    await redis.set('lol_season_name', aiData.seasonName);
-    // Nota: los splits se gestionan aparte en la clave lol_season_splits
-
-    console.log('✅ Datos guardados en Redis');
-    return aiData;
+    // Fallback de emergencia (Perplexity), solo si Riot falla
+    return fetchSeasonDataFromAI();
   } catch (error) {
     console.error('❌ Error obteniendo datos:', error);
-    // Fallback a Perplexity
     return fetchSeasonDataFromAI();
   }
 }

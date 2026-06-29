@@ -1,4 +1,5 @@
 import tftSetsData from '@/lib/tft-sets.json';
+import { getRedisClient } from './redis';
 
 export interface TftSeasonData {
   setNumber: number;
@@ -16,7 +17,7 @@ export interface TftSetRange {
   end: string;
 }
 
-const tftSets = (tftSetsData as TftSetRange[])
+const fallbackSets = (tftSetsData as TftSetRange[])
   .slice()
   .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 
@@ -83,13 +84,49 @@ function validateTftSetSchedule(setRanges: TftSetRange[]): string[] {
   return issues;
 }
 
-const tftScheduleValidationIssues = validateTftSetSchedule(tftSets);
+const tftScheduleValidationIssues = validateTftSetSchedule(fallbackSets);
 
 if (tftScheduleValidationIssues.length > 0) {
   console.warn('⚠️ Validacion de tft-sets.json con inconsistencias:');
   for (const issue of tftScheduleValidationIssues) {
     console.warn(` - ${issue}`);
   }
+}
+
+function sortSets(sets: TftSetRange[]): TftSetRange[] {
+  return sets
+    .slice()
+    .sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+}
+
+async function loadTftSets(): Promise<TftSetRange[]> {
+  const isDev = !process.env.UPSTASH_REDIS_REST_URL && !process.env.KV_REST_API_URL;
+  if (isDev) {
+    return fallbackSets;
+  }
+
+  try {
+    const redis = await getRedisClient();
+    const raw = await redis.get('tft_sets');
+
+    let sets: TftSetRange[] | null = null;
+    if (Array.isArray(raw)) {
+      sets = raw as TftSetRange[];
+    } else if (typeof raw === 'string') {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        sets = parsed as TftSetRange[];
+      }
+    }
+
+    if (sets && sets.length > 0) {
+      return sortSets(sets);
+    }
+  } catch (error) {
+    console.error('❌ Error obteniendo sets de TFT desde Redis:', error);
+  }
+
+  return fallbackSets;
 }
 
 function normalizeTftSetRange(setRange: TftSetRange): TftSeasonData {
@@ -105,10 +142,13 @@ function normalizeTftSetRange(setRange: TftSetRange): TftSeasonData {
   };
 }
 
-export function getTftSetByDate(referenceDate: Date = new Date()): TftSetRange | null {
-  if (tftSets.length === 0) return null;
+export function getTftSetByDate(
+  sets: TftSetRange[],
+  referenceDate: Date = new Date()
+): TftSetRange | null {
+  if (sets.length === 0) return null;
 
-  const activeSet = tftSets.find((setRange) => {
+  const activeSet = sets.find((setRange) => {
     const start = new Date(setRange.start);
     const end = new Date(setRange.end);
     return referenceDate >= start && referenceDate < end;
@@ -116,14 +156,15 @@ export function getTftSetByDate(referenceDate: Date = new Date()): TftSetRange |
 
   if (activeSet) return activeSet;
 
-  const nextSet = tftSets.find((setRange) => new Date(setRange.start) > referenceDate);
+  const nextSet = sets.find((setRange) => new Date(setRange.start) > referenceDate);
   if (nextSet) return nextSet;
 
-  return tftSets[tftSets.length - 1];
+  return sets[sets.length - 1];
 }
 
 export async function getTftSeasonData(): Promise<TftSeasonData> {
-  const currentSet = getTftSetByDate(new Date());
+  const sets = await loadTftSets();
+  const currentSet = getTftSetByDate(sets, new Date());
 
   if (currentSet) {
     return normalizeTftSetRange(currentSet);
@@ -144,7 +185,7 @@ export function updateDevTftSeasonData(startDate: string, endDate: string, seaso
   const inferredSetNumber =
     typeof setNumber === 'number'
       ? setNumber
-      : (tftSets[tftSets.length - 1]?.setNumber ?? 15) + 1;
+      : (fallbackSets[fallbackSets.length - 1]?.setNumber ?? 15) + 1;
 
   const nextSet: TftSetRange = {
     setNumber: inferredSetNumber,
@@ -153,6 +194,6 @@ export function updateDevTftSeasonData(startDate: string, endDate: string, seaso
     end: endDate,
   };
 
-  tftSets.push(nextSet);
-  tftSets.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
+  fallbackSets.push(nextSet);
+  fallbackSets.sort((a, b) => new Date(a.start).getTime() - new Date(b.start).getTime());
 }
