@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 interface AdSenseProps {
   adSlot: string;
   adFormat?: string;
+  adLayout?: string;
   fullWidthResponsive?: boolean;
   style?: React.CSSProperties;
 }
@@ -12,6 +13,7 @@ interface AdSenseProps {
 export default function AdSense({ 
   adSlot, 
   adFormat = 'auto',
+  adLayout,
   fullWidthResponsive = true,
   style = { display: 'block' }
 }: AdSenseProps) {
@@ -26,9 +28,11 @@ export default function AdSense({
       return;
     }
 
-    // Evitar ejecutar AdSense si el contenedor no está visible o no tiene ancho
+    // Evitar ejecutar AdSense si el contenedor no está visible o no tiene ancho.
+    // Solo comprobamos el ancho: las unidades responsive/fluid (p.ej. in-article)
+    // empiezan con altura 0 hasta que se rellena el anuncio.
     const node = adRef.current as unknown as HTMLElement | null;
-    if (!node || node.offsetWidth === 0 || node.offsetHeight === 0) {
+    if (!node || node.offsetWidth === 0) {
       return;
     }
 
@@ -80,6 +84,7 @@ export default function AdSense({
       data-ad-client={adClient}
       data-ad-slot={adSlot}
       data-ad-format={adFormat}
+      {...(adLayout ? { 'data-ad-layout': adLayout } : {})}
       data-full-width-responsive={fullWidthResponsive.toString()}
     />
   );
