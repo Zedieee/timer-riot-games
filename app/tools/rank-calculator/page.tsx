@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import Navigation from '@/app/components/Navigation';
+import SideRailAds from '@/app/components/SideRailAds';
 import { 
   RANKS, 
   getDivisionsBetween, 
@@ -118,6 +119,7 @@ export default function RankCalculatorPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
       <Navigation />
+      <SideRailAds />
 
       <main className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
         {/* Header */}

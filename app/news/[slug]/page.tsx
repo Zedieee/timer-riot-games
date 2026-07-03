@@ -1,5 +1,6 @@
 import { notFound } from 'next/navigation';
 import Navigation from '@/app/components/Navigation';
+import SideRailAds from '@/app/components/SideRailAds';
 import ArticleViewTracker from '@/app/components/ArticleViewTracker';
 import ArticlePortableText from '@/lib/sanity/portable-text';
 import { fetchSanity } from '@/lib/sanity/client';
@@ -116,6 +117,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <ArticleViewTracker slug={slug} />
       <Navigation />
+      <SideRailAds />
 
       <article>
         <div className="relative h-[42vh] min-h-[320px] max-h-[520px] overflow-hidden">

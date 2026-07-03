@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import Navigation from '../components/Navigation';
+import SideRailAds from '../components/SideRailAds';
 import SupportButton from '../components/SupportButton';
 import { pageMetadata } from '@/lib/seo/site';
 
@@ -13,6 +14,7 @@ export default function AboutPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
       <Navigation />
+      <SideRailAds />
 
       <main className="max-w-4xl mx-auto px-6 sm:px-8 py-16">
         <h1 className="text-3xl font-bold text-[#F0E6D2] mb-10 tracking-tight">About LoL Season Timer</h1>

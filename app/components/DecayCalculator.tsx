@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Navigation from '@/app/components/Navigation';
+import SideRailAds from '@/app/components/SideRailAds';
 import RankEmblem from '@/app/components/RankEmblem';
 import SupportButton from '@/app/components/SupportButton';
 import { getRankEmblemUrl, getTierTheme } from '@/lib/decay/rankAssets';
@@ -462,6 +463,7 @@ export default function DecayCalculator() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] via-[#07090D] to-[#0A0E12]">
       <Navigation />
+      <SideRailAds />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">

@@ -1,4 +1,5 @@
 import Navigation from '../components/Navigation';
+import SideRailAds from '../components/SideRailAds';
 import { fetchSanity } from '@/lib/sanity/client';
 import {
   articlesByCategoryCountQuery,
@@ -121,6 +122,7 @@ export default async function NewsPage({
 
       <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
         <Navigation />
+        <SideRailAds />
 
         <main className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
           <div className="mb-12">
