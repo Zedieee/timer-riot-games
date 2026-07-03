@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import Navigation from '@/app/components/Navigation';
 import SideRailAds from '@/app/components/SideRailAds';
+import InContentAd from '@/app/components/InContentAd';
 import ArticleViewTracker from '@/app/components/ArticleViewTracker';
 import ArticlePortableText from '@/lib/sanity/portable-text';
 import { fetchSanity } from '@/lib/sanity/client';
@@ -176,6 +177,8 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           <div className="article-body">
             <ArticlePortableText value={article.body} />
           </div>
+
+          <InContentAd />
 
           <div className="mt-12 pt-8 border-t border-[rgba(200,170,110,0.12)]">
             <a

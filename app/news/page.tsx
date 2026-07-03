@@ -1,5 +1,6 @@
 import Navigation from '../components/Navigation';
 import SideRailAds from '../components/SideRailAds';
+import InContentAd from '../components/InContentAd';
 import { fetchSanity } from '@/lib/sanity/client';
 import {
   articlesByCategoryCountQuery,
@@ -218,6 +219,8 @@ export default async function NewsPage({
               ))}
             </div>
           )}
+
+          <InContentAd />
 
           {totalPages > 1 && (
             <div className="mt-12">
