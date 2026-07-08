@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Analytics } from '@vercel/analytics/react';
 import AnnouncementBanner from "./components/AnnouncementBanner";
+import EvadavInPage from "./components/EvadavInPage";
 import "./globals.css";
 
 const inter = Inter({
@@ -77,6 +78,7 @@ export default function RootLayout({
       >
         <AnnouncementBanner />
         {children}
+        <EvadavInPage />
         <Analytics />
       </body>
     </html>
