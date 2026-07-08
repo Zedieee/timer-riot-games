@@ -1,0 +1,12 @@
+---
+description: Monetization — AdSense only; no risky secondary ad networks
+alwaysApply: true
+---
+
+# Monetization policy
+
+- **Primary (and only) ad network:** Google AdSense. Protect the account — do not add popunders, pop-ups, or networks that serve adult/+18 creatives on the same pages.
+- **Evadav was removed** after +18 ads appeared on mobile despite "Mainstream" category. Do not re-add without explicit user approval and written mainstream-only guarantee from the network.
+- **Revenue scales with traffic**, not more ad scripts. Prioritize SEO/tools: LP cutoff, season end landings, news, calculators.
+- **Ad placements in code:** `SideRailAds` (desktop xl+), `InContentAd` (news, mobile-friendly in-article slot `8028003136`). No ads on `/embed`, `/studio`, `/unsubscribe`.
+- **Analytics:** Vercel Analytics in root layout; Google Search Console verified via layout metadata. Use both to track growth before considering Mediavine (~50k sessions/mo).

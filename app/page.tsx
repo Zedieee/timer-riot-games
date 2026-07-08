@@ -135,6 +135,8 @@ export default async function Home() {
             <Link href="/lol-split-end" className="underline decoration-[#C8AA6E]/50 hover:text-[#F0E6D2]">Split end countdown</Link>
             <span className="text-[#5B5A56]">•</span>
             <Link href="/tft-set-end" className="underline decoration-[#C8AA6E]/50 hover:text-[#F0E6D2]">TFT set end</Link>
+            <span className="text-[#5B5A56]">•</span>
+            <Link href="/lp-cutoff/na/challenger" className="underline decoration-[#C8AA6E]/50 hover:text-[#F0E6D2]">LP cutoff</Link>
           </div>
         </section>
 
@@ -235,6 +237,13 @@ export default async function Home() {
                   <span className="text-[11px] text-[#5B5A56]">NA • EUW • LAN</span>
                 </div>
                 <p>Region-specific countdowns for NA, EUW, and LAN.</p>
+              </Link>
+              <Link href="/lp-cutoff/na/challenger" className="group border border-[rgba(200,170,110,0.12)] rounded-lg p-4 hover:border-[rgba(200,170,110,0.35)] transition-colors">
+                <div className="flex justify-between items-center mb-1">
+                  <span className="text-[#F0E6D2] font-semibold">LP cutoff tracker</span>
+                  <span className="text-[11px] text-[#5B5A56]">Challenger & GM</span>
+                </div>
+                <p>Live Challenger and Grandmaster LP cutoff for every server.</p>
               </Link>
             </div>
           </section>

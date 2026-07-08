@@ -32,6 +32,14 @@ export const metadata: Metadata = pageMetadata({
 export default function ToolsPage() {
   const tools = [
     {
+      title: 'LP Cutoff Tracker',
+      description: 'Live Challenger and Grandmaster LP cutoff for every server, with 30-day trend charts',
+      href: '/lp-cutoff/na/challenger',
+      icon: '🏆',
+      features: ['All 11 regions', 'Challenger & GM', '48h LP delta', '30-day chart'],
+      tag: 'New',
+    },
+    {
       title: 'LoL Decay Calculator',
       description: 'Free decay calculator for Diamond, Master, Grandmaster and Challenger — banked days, LP risk, and last ranked game',
       href: '/lol-decay-calculator',

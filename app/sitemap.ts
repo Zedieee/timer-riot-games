@@ -3,6 +3,7 @@ import { fetchSanity } from '@/lib/sanity/client';
 import { sitemapArticlesQuery } from '@/lib/sanity/queries';
 import { isSanityConfigured } from '@/sanity/env';
 import { SITE_URL } from '@/lib/seo/site';
+import { CUTOFF_REGIONS, CUTOFF_TIERS, regionSlug } from '@/lib/cutoff/config';
 
 export const revalidate = 3600;
 
@@ -82,5 +83,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   }
 
-  return [...staticRoutes, ...articleRoutes];
+  const lpCutoffRoutes: MetadataRoute.Sitemap = CUTOFF_REGIONS.flatMap((region) =>
+    CUTOFF_TIERS.map((tier) => {
+      const path = `/lp-cutoff/${regionSlug(region)}/${tier}`;
+      const isTopLanding =
+        tier === 'challenger' && (region === 'NA' || region === 'EUW' || region === 'KR');
+      return {
+        url: `${SITE_URL}${path}`,
+        lastModified: now,
+        changeFrequency: 'daily' as const,
+        priority: isTopLanding ? 0.92 : 0.86,
+      };
+    })
+  );
+
+  return [...staticRoutes, ...lpCutoffRoutes, ...articleRoutes];
 }
