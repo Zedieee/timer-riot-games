@@ -18,6 +18,7 @@ export async function GET(request: NextRequest) {
       lol: {
         changed: lol.changed,
         updatedAt: lol.updatedAt,
+        skippedDueToManualLock: lol.skippedDueToManualLock ?? false,
         startDate: lol.season?.startDate ?? null,
         endDate: lol.season?.endDate ?? null,
         seasonName: lol.season?.seasonName ?? null,

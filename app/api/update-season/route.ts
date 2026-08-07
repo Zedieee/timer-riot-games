@@ -1,90 +1,132 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRedisClient } from '../lib/redis';
+import { writeLolSeasonToRedis } from '@/lib/riot/season-redis';
+import type { LolSplit } from '@/lib/riot/lol-schedule';
 
 export const runtime = 'edge';
+
+function parseSplits(raw: unknown): LolSplit[] | null {
+  if (raw == null) return null;
+  if (!Array.isArray(raw) || raw.length === 0) {
+    throw new Error('splits must be a non-empty array');
+  }
+
+  const splits: LolSplit[] = [];
+  for (const item of raw) {
+    if (!item || typeof item !== 'object') {
+      throw new Error('each split must be an object');
+    }
+    const split = item as Record<string, unknown>;
+    const splitNumber = Number(split.splitNumber);
+    const startDate = String(split.startDate ?? '');
+    const endDate = String(split.endDate ?? '');
+    if (!Number.isFinite(splitNumber) || !startDate || !endDate) {
+      throw new Error('each split needs splitNumber, startDate, endDate');
+    }
+    if (isNaN(new Date(startDate).getTime()) || isNaN(new Date(endDate).getTime())) {
+      throw new Error(`invalid split dates for split ${splitNumber}`);
+    }
+    splits.push({
+      splitNumber,
+      splitName:
+        split.splitName == null || split.splitName === ''
+          ? null
+          : String(split.splitName),
+      startDate: new Date(startDate).toISOString(),
+      endDate: new Date(endDate).toISOString(),
+    });
+  }
+
+  return splits.sort((a, b) => a.splitNumber - b.splitNumber);
+}
 
 export async function POST(request: NextRequest) {
   try {
     const body = await request.json();
-    const { startDate, endDate, seasonName, apiKey } = body;
-    
-    // Proteger la ruta con una API key
+    const { startDate, endDate, seasonName, apiKey, manualLock } = body;
+
     if (apiKey !== process.env.UPDATE_API_KEY) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
-    
-    if (!endDate) {
+
+    if (!endDate && !startDate && !seasonName && body.splits == null) {
       return NextResponse.json(
-        { error: 'endDate is required' },
+        { error: 'Provide at least one of: startDate, endDate, seasonName, splits' },
         { status: 400 }
       );
     }
-    
-    // Validar que las fechas sean válidas
-    const end = new Date(endDate);
-    if (isNaN(end.getTime())) {
-      return NextResponse.json(
-        { error: 'Invalid endDate format' },
-        { status: 400 }
-      );
+
+    let end: Date | null = null;
+    if (endDate) {
+      end = new Date(endDate);
+      if (isNaN(end.getTime())) {
+        return NextResponse.json({ error: 'Invalid endDate format' }, { status: 400 });
+      }
     }
 
     let start: Date | null = null;
     if (startDate) {
       start = new Date(startDate);
       if (isNaN(start.getTime())) {
-        return NextResponse.json(
-          { error: 'Invalid startDate format' },
-          { status: 400 }
-        );
+        return NextResponse.json({ error: 'Invalid startDate format' }, { status: 400 });
       }
-      
-      // Verificar que el inicio sea antes del fin
-      if (start >= end) {
+      if (end && start >= end) {
         return NextResponse.json(
           { error: 'startDate must be before endDate' },
           { status: 400 }
         );
       }
     }
-    
-    // En desarrollo sin Redis, usar variable en memoria
-    const isDev = process.env.NODE_ENV === 'development' && 
-                  !process.env.KV_REST_API_URL && 
-                  !process.env.UPSTASH_REDIS_REST_URL;
-    
+
+    let splits: LolSplit[] | null = null;
+    try {
+      splits = parseSplits(body.splits);
+    } catch (error) {
+      return NextResponse.json(
+        { error: error instanceof Error ? error.message : 'Invalid splits' },
+        { status: 400 }
+      );
+    }
+
+    const isDev =
+      process.env.NODE_ENV === 'development' &&
+      !process.env.KV_REST_API_URL &&
+      !process.env.UPSTASH_REDIS_REST_URL;
+
     if (isDev) {
-      // En modo desarrollo, solo validamos pero no guardamos
       return NextResponse.json({
         success: true,
         startDate: start?.toISOString(),
-        endDate: end.toISOString(),
-        seasonName: seasonName || 'Season 2025',
+        endDate: end?.toISOString(),
+        seasonName: seasonName || undefined,
+        splits: splits ?? undefined,
+        manualLock: manualLock !== false,
         message: 'Season data updated successfully (dev mode - not persisted)',
-        devMode: true
+        devMode: true,
       });
     }
-    
-    // En producción, actualizar en Redis
+
+    // Write the LIVE keys that getSeasonData() reads (not the legacy *_date keys).
+    // Also set lol_season_manual_lock so the daily sync-patch-schedules cron
+    // cannot overwrite these values with heuristic patch-derived dates.
     const redis = await getRedisClient();
-    
-    if (start) {
-      await redis.set('lol_season_start_date', start.toISOString());
-    }
-    await redis.set('lol_season_end_date', end.toISOString());
-    if (seasonName) {
-      await redis.set('lol_season_name', seasonName);
-    }
-    
+    await writeLolSeasonToRedis(redis, {
+      startDate: start?.toISOString(),
+      endDate: end?.toISOString(),
+      seasonName: seasonName || undefined,
+      splits: splits ?? undefined,
+      manualLock: manualLock !== false,
+    });
+
     return NextResponse.json({
       success: true,
       startDate: start?.toISOString(),
-      endDate: end.toISOString(),
-      seasonName: seasonName || 'Season 2025',
-      message: 'Season data updated successfully'
+      endDate: end?.toISOString(),
+      seasonName: seasonName || undefined,
+      splits: splits ?? undefined,
+      manualLock: manualLock !== false,
+      message:
+        'Season data updated successfully (manual lock enabled — sync will not overwrite)',
     });
   } catch (error) {
     console.error('Error updating season data:', error);
@@ -97,12 +139,35 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
   return NextResponse.json({
-    message: 'Use POST to update the season data',
+    message: 'Use POST to update the season data (writes live Redis keys + sets manual lock)',
     example: {
-      startDate: '2025-09-03T00:00:00Z',
-      endDate: '2025-12-09T23:59:59Z',
-      seasonName: 'Season 2025 - Split 3',
-      apiKey: 'your-secret-key'
-    }
+      startDate: '2026-01-08T00:00:00Z',
+      endDate: '2027-01-08T00:00:00Z',
+      seasonName: 'Season 15 - Trials of Twilight',
+      splits: [
+        {
+          splitNumber: 1,
+          splitName: 'For Demacia',
+          startDate: '2026-01-08T00:00:00Z',
+          endDate: '2026-04-30T23:59:59Z',
+        },
+        {
+          splitNumber: 2,
+          splitName: null,
+          startDate: '2026-05-01T00:00:00Z',
+          endDate: '2026-08-31T23:59:59Z',
+        },
+        {
+          splitNumber: 3,
+          splitName: null,
+          startDate: '2026-09-01T00:00:00Z',
+          endDate: '2027-01-08T00:00:00Z',
+        },
+      ],
+      manualLock: true,
+      apiKey: 'your-secret-key',
+    },
+    note:
+      'Set manualLock:false only if you want the daily patch-schedule sync to take over again.',
   });
 }
