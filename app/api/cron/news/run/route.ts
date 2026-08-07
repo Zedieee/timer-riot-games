@@ -17,6 +17,7 @@ import {
 } from '@/lib/news/queue';
 import { processNewsCandidate } from '@/lib/news/process-article';
 import { isCronAuthorized } from '@/lib/cron-auth';
+import { isNewsPerplexityEnabled } from '@/lib/news/perplexity-enabled';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
@@ -44,18 +45,26 @@ async function handleCronRun(options: { forcePerplexity?: boolean } = {}) {
   const legacyCleared = await clearLegacySeenKey();
 
   const utcHour = new Date().getUTCHours();
+  const perplexityEnabled = isNewsPerplexityEnabled();
 
   const lastPerplexityRun = await getLastPerplexityRun();
   const hoursSincePerplexity = (Date.now() - lastPerplexityRun) / (1000 * 60 * 60);
   const runPerplexity =
-    Boolean(options.forcePerplexity) || hoursSincePerplexity >= PERPLEXITY_INTERVAL_HOURS;
+    perplexityEnabled &&
+    (Boolean(options.forcePerplexity) ||
+      hoursSincePerplexity >= PERPLEXITY_INTERVAL_HOURS);
 
   const riotDiscovery = await discoverRiotNewsCandidates(8);
 
-  let perplexityDiscovery: Awaited<ReturnType<typeof discoverPerplexityNewsCandidates>> | null = null;
+  let perplexityDiscovery: Awaited<ReturnType<typeof discoverPerplexityNewsCandidates>> | null =
+    null;
   if (runPerplexity) {
     perplexityDiscovery = await discoverPerplexityNewsCandidates();
     await setLastPerplexityRun();
+  } else if (!perplexityEnabled) {
+    console.log(
+      '⏭️ Perplexity news discovery disabled (set NEWS_PERPLEXITY_ENABLED=true to re-enable)'
+    );
   }
 
   const queueItems = await dequeueArticles(MAX_ARTICLES_PER_RUN);
@@ -86,7 +95,10 @@ async function handleCronRun(options: { forcePerplexity?: boolean } = {}) {
       sourceUrl: item.sourceUrl,
       title: item.title,
       attempts: item.attempts ?? 0,
-      requeued: !result.success && !result.permanent && (item.attempts ?? 0) + 1 < MAX_QUEUE_ATTEMPTS,
+      requeued:
+        !result.success &&
+        !result.permanent &&
+        (item.attempts ?? 0) + 1 < MAX_QUEUE_ATTEMPTS,
       ...result,
     });
   }
@@ -100,6 +112,7 @@ async function handleCronRun(options: { forcePerplexity?: boolean } = {}) {
     legacySeenKeyCleared: legacyCleared > 0,
     riotDiscovered: riotDiscovery.candidates.length,
     riotEnqueued: riotDiscovery.enqueued,
+    perplexityEnabled,
     perplexityRun: runPerplexity,
     hoursSincePerplexity: Number(hoursSincePerplexity.toFixed(1)),
     perplexityDiscovered: perplexityDiscovery?.candidates.length ?? 0,
@@ -129,7 +142,10 @@ export async function GET(request: NextRequest) {
   } catch (error) {
     console.error('News cron error:', error);
     return NextResponse.json(
-      { error: 'News cron failed', details: error instanceof Error ? error.message : 'Unknown error' },
+      {
+        error: 'News cron failed',
+        details: error instanceof Error ? error.message : 'Unknown error',
+      },
       { status: 500 }
     );
   }

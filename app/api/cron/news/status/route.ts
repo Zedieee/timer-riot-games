@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRedisClient } from '@/app/api/lib/redis';
 import { getLastPerplexityRun, getQueueStats } from '@/lib/news/queue';
+import { isNewsPerplexityEnabled } from '@/lib/news/perplexity-enabled';
 import { isSanityConfigured } from '@/sanity/env';
 
 export const runtime = 'nodejs';
@@ -48,12 +49,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       newsCronEnabled: process.env.NEWS_CRON_ENABLED === 'true',
+      newsPerplexityEnabled: isNewsPerplexityEnabled(),
       maxArticlesPerRun: Number(process.env.NEWS_MAX_ARTICLES_PER_RUN ?? 2),
       config: {
         sanity: isSanityConfigured(),
         sanityWriteToken: Boolean(process.env.SANITY_API_WRITE_TOKEN),
         deepseek: Boolean(process.env.DEEPSEEK_API_KEY),
-        perplexity: Boolean(process.env.PERPLEXITY_API_KEY),
+        perplexityKeyPresent: Boolean(process.env.PERPLEXITY_API_KEY),
+        perplexityDiscoveryEnabled: isNewsPerplexityEnabled(),
         cloudinary: Boolean(
           process.env.CLOUDINARY_CLOUD_NAME &&
             process.env.CLOUDINARY_API_KEY &&
@@ -66,10 +69,14 @@ export async function GET(request: NextRequest) {
       },
       queue,
       perplexity: {
+        enabled: isNewsPerplexityEnabled(),
         lastRunAt: lastPerplexityRun ? new Date(lastPerplexityRun).toISOString() : null,
         hoursSince: lastPerplexityRun
           ? Number(((Date.now() - lastPerplexityRun) / (1000 * 60 * 60)).toFixed(1))
           : null,
+        hint: isNewsPerplexityEnabled()
+          ? undefined
+          : 'Perplexity discovery is OFF. Set NEWS_PERPLEXITY_ENABLED=true when credits are available again.',
       },
       lastRun,
       recentFailures: failures,
