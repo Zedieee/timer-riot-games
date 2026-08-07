@@ -167,80 +167,35 @@ export async function fetchWikiWikitext(pageTitle: string): Promise<string | nul
 }
 
 /**
- * Cloudflare often challenges Node's undici `fetch` (`cf-mitigated: challenge`)
- * while allowing curl from the same host. Try fetch first, then curl.
+ * Fetch wiki API JSON via standard fetch (Edge + Node safe).
+ * No Node built-ins — this module can be imported by Edge routes only through
+ * the Node cron orchestrator (`sync-schedules.ts`), not via getSeasonData.
  */
 async function fetchWikiJson(url: string): Promise<string | null> {
-  try {
-    const response = await fetch(url, {
-      headers: {
-        'User-Agent': USER_AGENT,
-        Accept: 'application/json,text/plain,*/*',
-        'Accept-Language': 'en-US,en;q=0.9',
-        Referer: 'https://wiki.leagueoflegends.com/en-us/',
-      },
-      cache: 'no-store',
-    });
+  const response = await fetch(url, {
+    headers: {
+      'User-Agent': USER_AGENT,
+      Accept: 'application/json,text/plain,*/*',
+      'Accept-Language': 'en-US,en;q=0.9',
+      Referer: 'https://wiki.leagueoflegends.com/en-us/',
+    },
+    cache: 'no-store',
+  });
 
-    if (response.status === 404) {
-      return null;
-    }
-
-    if (response.ok) {
-      return await response.text();
-    }
-
-    // 403 from CF challenge → fall through to curl.
-    if (response.status !== 403) {
-      throw new Error(`Wiki API HTTP ${response.status}`);
-    }
-  } catch (error) {
-    // Network / parse errors: still try curl before giving up.
-    console.warn('⚠️ Wiki fetch() failed, trying curl fallback:', error);
+  if (response.status === 404) {
+    return null;
   }
 
-  return fetchWikiJsonViaCurl(url);
-}
-
-async function fetchWikiJsonViaCurl(url: string): Promise<string | null> {
-  try {
-    const { execFile } = await import('node:child_process');
-    const { promisify } = await import('node:util');
-    const execFileAsync = promisify(execFile);
-
-    const { stdout } = await execFileAsync(
-      'curl',
-      [
-        '-sL',
-        '--max-time',
-        '20',
-        '-A',
-        USER_AGENT,
-        '-H',
-        'Accept: application/json',
-        '-H',
-        'Accept-Language: en-US,en;q=0.9',
-        '-H',
-        'Referer: https://wiki.leagueoflegends.com/en-us/',
-        url,
-      ],
-      { maxBuffer: 5_000_000, encoding: 'utf8' }
-    );
-
-    const text = typeof stdout === 'string' ? stdout.trim() : '';
-    if (!text) {
-      return null;
-    }
-    // CF challenge HTML would not start with '{'
-    if (!text.startsWith('{')) {
-      throw new Error('curl fallback received non-JSON (likely blocked)');
-    }
-    return text;
-  } catch (error) {
-    throw new Error(
-      `Wiki curl fallback failed: ${error instanceof Error ? error.message : String(error)}`
-    );
+  if (!response.ok) {
+    throw new Error(`Wiki API HTTP ${response.status}`);
   }
+
+  const text = (await response.text()).trim();
+  // Cloudflare challenge pages are HTML, not JSON.
+  if (!text.startsWith('{')) {
+    throw new Error('Wiki API returned non-JSON (likely blocked by Cloudflare)');
+  }
+  return text;
 }
 
 function defaultCycleEnd(year: number): Date {
