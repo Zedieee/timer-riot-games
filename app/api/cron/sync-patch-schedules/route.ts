@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { isCronAuthorized } from '@/lib/cron-auth';
-import { syncPatchSchedules } from '@/lib/riot/sync-to-redis';
+import { syncPatchSchedules } from '@/lib/riot/sync-schedules';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -14,7 +14,7 @@ export async function GET(request: NextRequest) {
     const { lol, tft } = await syncPatchSchedules();
 
     return NextResponse.json({
-      message: 'Patch schedules synced from Riot support',
+      message: 'Patch schedules synced from Riot support / wiki Annual Cycle',
       lol: {
         changed: lol.changed,
         updatedAt: lol.updatedAt,
