@@ -100,22 +100,22 @@ export async function POST(request: NextRequest) {
         endDate: end?.toISOString(),
         seasonName: seasonName || undefined,
         splits: splits ?? undefined,
-        manualLock: manualLock !== false,
+        manualLock: manualLock === true,
         message: 'Season data updated successfully (dev mode - not persisted)',
         devMode: true,
       });
     }
 
     // Write the LIVE keys that getSeasonData() reads (not the legacy *_date keys).
-    // Also set lol_season_manual_lock so the daily sync-patch-schedules cron
-    // cannot overwrite these values with heuristic patch-derived dates.
+    // By default leave sync unlocked so the daily wiki Annual Cycle sync can refresh dates.
+    // Pass manualLock:true only for an emergency override that must not be overwritten.
     const redis = await getRedisClient();
     await writeLolSeasonToRedis(redis, {
       startDate: start?.toISOString(),
       endDate: end?.toISOString(),
       seasonName: seasonName || undefined,
       splits: splits ?? undefined,
-      manualLock: manualLock !== false,
+      manualLock: typeof manualLock === 'boolean' ? manualLock : undefined,
     });
 
     return NextResponse.json({
@@ -124,9 +124,11 @@ export async function POST(request: NextRequest) {
       endDate: end?.toISOString(),
       seasonName: seasonName || undefined,
       splits: splits ?? undefined,
-      manualLock: manualLock !== false,
+      manualLock: manualLock === true,
       message:
-        'Season data updated successfully (manual lock enabled — sync will not overwrite)',
+        manualLock === true
+          ? 'Season data updated (manual lock ON — wiki/patch sync will not overwrite)'
+          : 'Season data updated (sync still active — wiki Annual Cycle can refresh dates)',
     });
   } catch (error) {
     console.error('Error updating season data:', error);
@@ -139,35 +141,36 @@ export async function POST(request: NextRequest) {
 
 export async function GET() {
   return NextResponse.json({
-    message: 'Use POST to update the season data (writes live Redis keys + sets manual lock)',
+    message:
+      'Use POST to update season data (live Redis keys). Prefer leaving sync unlocked so wiki Annual Cycle stays the source of truth.',
     example: {
       startDate: '2026-01-08T00:00:00Z',
       endDate: '2027-01-08T00:00:00Z',
-      seasonName: 'Season 15 - Trials of Twilight',
+      seasonName: 'Season 2026',
       splits: [
         {
           splitNumber: 1,
           splitName: 'For Demacia',
           startDate: '2026-01-08T00:00:00Z',
-          endDate: '2026-04-30T23:59:59Z',
+          endDate: '2026-04-29T00:00:00Z',
         },
         {
           splitNumber: 2,
-          splitName: null,
-          startDate: '2026-05-01T00:00:00Z',
-          endDate: '2026-08-31T23:59:59Z',
+          splitName: 'Pandemonium',
+          startDate: '2026-04-29T00:00:00Z',
+          endDate: '2026-07-29T00:00:00Z',
         },
         {
           splitNumber: 3,
-          splitName: null,
-          startDate: '2026-09-01T00:00:00Z',
+          splitName: 'Classic',
+          startDate: '2026-07-29T00:00:00Z',
           endDate: '2027-01-08T00:00:00Z',
         },
       ],
-      manualLock: true,
+      manualLock: false,
       apiKey: 'your-secret-key',
     },
     note:
-      'Set manualLock:false only if you want the daily patch-schedule sync to take over again.',
+      'Daily sync reads https://wiki.leagueoflegends.com/en-us/{year}_Annual_Cycle. Set manualLock:true only if you need to freeze dates temporarily.',
   });
 }

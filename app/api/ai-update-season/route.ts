@@ -202,7 +202,8 @@ NO agregues explicaciones, SOLO el JSON.`
         startDate: startDate.toISOString(),
         endDate: endDate.toISOString(),
         seasonName: seasonData.seasonName || 'Season 2025',
-        manualLock: true,
+        // Keep sync unlocked so wiki Annual Cycle remains source of truth.
+        manualLock: false,
       });
     }
 
@@ -214,10 +215,10 @@ NO agregues explicaciones, SOLO el JSON.`
       source: 'Perplexity AI (with web search)',
       aiResponse,
       saved: !isDev,
-      manualLock: !isDev,
+      manualLock: false,
       message: isDev 
         ? 'Season data fetched from AI (dev mode - not persisted)' 
-        : 'Season data fetched from AI and saved (manual lock enabled)'
+        : 'Season data fetched from AI and saved (sync still active)'
     });
 
   } catch (error) {
