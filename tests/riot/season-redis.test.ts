@@ -20,7 +20,7 @@ describe('season-redis helpers', () => {
     expect(isTruthyLock(null)).toBe(false);
   });
 
-  it('writes live season keys (not legacy *_date) and enables the manual lock by default', async () => {
+  it('writes live season keys (not legacy *_date) and does not lock by default', async () => {
     const store = new Map<string, string>();
     const redis = {
       get: async <T = unknown>(key: string) => (store.get(key) as T) ?? null,
@@ -49,12 +49,12 @@ describe('season-redis helpers', () => {
     expect(store.get(LOL_SEASON_END_KEY)).toBe('2027-01-08T00:00:00.000Z');
     expect(store.get(LOL_SEASON_NAME_KEY)).toBe('Season 15');
     expect(store.get(LOL_SEASON_SPLITS_KEY)).toBe(JSON.stringify(splits));
-    expect(store.get(LOL_SEASON_MANUAL_LOCK_KEY)).toBe('1');
+    expect(store.has(LOL_SEASON_MANUAL_LOCK_KEY)).toBe(false);
     expect(store.has('lol_season_start_date')).toBe(false);
     expect(store.has('lol_season_end_date')).toBe(false);
   });
 
-  it('can unlock when manualLock is explicitly false', async () => {
+  it('can lock or unlock when manualLock is explicit', async () => {
     const store = new Map<string, string>();
     const redis = {
       get: async <T = unknown>(key: string) => (store.get(key) as T) ?? null,
@@ -65,9 +65,14 @@ describe('season-redis helpers', () => {
 
     await writeLolSeasonToRedis(redis, {
       endDate: '2027-01-08T00:00:00.000Z',
+      manualLock: true,
+    });
+    expect(store.get(LOL_SEASON_MANUAL_LOCK_KEY)).toBe('1');
+
+    await writeLolSeasonToRedis(redis, {
+      endDate: '2027-01-08T00:00:00.000Z',
       manualLock: false,
     });
-
     expect(store.get(LOL_SEASON_MANUAL_LOCK_KEY)).toBe('0');
   });
 });

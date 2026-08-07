@@ -11,8 +11,8 @@ export const LOL_SEASON_SPLITS_KEY = 'lol_season_splits';
 
 /**
  * When set to "1" / "true", `syncLolSchedule` will not overwrite season/split dates.
- * Manual updates via `/api/update-season` set this automatically so the daily
- * patch-schedule cron cannot wipe operator fixes.
+ * Emergency override only — leave unlocked so the daily wiki Annual Cycle sync
+ * can keep dates fresh. Set via `/api/update-season` with `manualLock: true`.
  */
 export const LOL_SEASON_MANUAL_LOCK_KEY = 'lol_season_manual_lock';
 
@@ -42,7 +42,7 @@ export interface WriteLolSeasonInput {
   endDate?: string;
   seasonName?: string;
   splits?: LolSplit[];
-  /** Defaults to true — protect against the daily sync overwrite. */
+  /** When true, blocks wiki/patch sync overwrites. Defaults to false so sync stays active. */
   manualLock?: boolean;
 }
 
@@ -63,8 +63,10 @@ export async function writeLolSeasonToRedis(
     await redis.set(LOL_SEASON_SPLITS_KEY, JSON.stringify(input.splits));
   }
 
-  const lock = input.manualLock !== false;
-  await setLolSeasonManualLock(redis, lock);
+  // Only touch the lock key when the caller is explicit about it.
+  if (typeof input.manualLock === 'boolean') {
+    await setLolSeasonManualLock(redis, input.manualLock);
+  }
 }
 
 export async function writeDerivedLolSeason(

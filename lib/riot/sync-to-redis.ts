@@ -16,11 +16,13 @@ import {
   isLolSeasonManualLock,
   writeDerivedLolSeason,
 } from './season-redis';
+import { fetchLolSeasonFromWiki } from './wiki-annual-cycle';
 
 // Manual override keys (edit in KV to set thematic names without a redeploy):
 //   lol_split_names → { "2026": { "1": "For Demacia" } }
 //   tft_set_names   → { "16": "Lore & Legends" }
-//   lol_season_manual_lock → "1" blocks sync overwrite of season/split dates
+//   lol_season_manual_lock → "1" emergency-only: blocks ALL LoL season overwrites
+//     (prefer leaving unlocked so wiki Annual Cycle sync can keep dates fresh)
 const LOL_SPLIT_NAMES_KEY = 'lol_split_names';
 const TFT_SET_NAMES_KEY = 'tft_set_names';
 
@@ -28,6 +30,8 @@ export interface LolSyncResult {
   changed: boolean;
   updatedAt: string;
   season: LolSeason | null;
+  source?: 'wiki' | 'patches';
+  sourceUrl?: string;
   skippedDueToManualLock?: boolean;
 }
 
@@ -76,41 +80,74 @@ export async function syncLolSchedule(
   redis: RedisClient,
   now: Date = new Date()
 ): Promise<LolSyncResult> {
-  const article = await fetchSupportArticle(LOL_PATCH_SCHEDULE);
-  const patches = parsePatchTable(article.content);
-  const splitNameOverrides =
-    (await readJsonOverride<SplitNameOverrides>(redis, LOL_SPLIT_NAMES_KEY)) ?? {};
-  const season = buildLolSeasonFromPatches(patches, now, splitNameOverrides);
+  // Primary source: League wiki Annual Cycle pages
+  //   https://wiki.leagueoflegends.com/en-us/{year}_Annual_Cycle
+  // (year rolls automatically; linked Thematic Season pages carry real split dates).
+  // Fallback: heuristic derivation from Riot's patch-schedule support article.
+  let season: LolSeason | null = null;
+  let source: 'wiki' | 'patches' = 'patches';
+  let sourceUrl: string | undefined;
+  let updatedAt = '';
 
-  if (!season) {
-    return { changed: false, updatedAt: article.updatedAt, season: null };
+  try {
+    const fromWiki = await fetchLolSeasonFromWiki(now);
+    if (fromWiki) {
+      season = fromWiki.season;
+      source = 'wiki';
+      sourceUrl = fromWiki.sourceUrl;
+      updatedAt = now.toISOString();
+      console.log(
+        `✅ LoL season synced from wiki (${fromWiki.year}): ${fromWiki.sourceUrl}`
+      );
+    }
+  } catch (error) {
+    console.warn('⚠️ Wiki Annual Cycle sync failed, falling back to patch schedule:', error);
   }
 
-  // Operator/manual season dates take precedence over heuristic patch-derived ones.
-  // Without this lock, the daily sync-patch-schedules cron rewrites splits whenever
-  // the Riot support article changes and wipes manual corrections.
+  if (!season) {
+    const article = await fetchSupportArticle(LOL_PATCH_SCHEDULE);
+    const patches = parsePatchTable(article.content);
+    const splitNameOverrides =
+      (await readJsonOverride<SplitNameOverrides>(redis, LOL_SPLIT_NAMES_KEY)) ??
+      {};
+    season = buildLolSeasonFromPatches(patches, now, splitNameOverrides);
+    updatedAt = article.updatedAt;
+    source = 'patches';
+  }
+
+  if (!season) {
+    return { changed: false, updatedAt, season: null, source };
+  }
+
+  // Emergency-only: when set, skip overwrites so a temporary manual correction sticks.
+  // Leave unlocked in normal operation so wiki sync can keep dates fresh.
   if (await isLolSeasonManualLock(redis)) {
     console.log(
       '🔒 lol_season_manual_lock active — skipping overwrite of season/split dates'
     );
     return {
       changed: false,
-      updatedAt: article.updatedAt,
+      updatedAt,
       season,
+      source,
+      sourceUrl,
       skippedDueToManualLock: true,
     };
   }
 
-  const signature = JSON.stringify(season);
+  const signature = JSON.stringify({ source, season });
   const changed = await writeIfChanged(redis, 'lol_schedule_signature', signature);
 
   if (changed) {
     await writeDerivedLolSeason(redis, season);
     await redis.set('lol_schedule_signature', signature);
-    await redis.set('lol_schedule_updated_at', article.updatedAt);
+    await redis.set('lol_schedule_updated_at', updatedAt);
+    if (sourceUrl) {
+      await redis.set('lol_schedule_source_url', sourceUrl);
+    }
   }
 
-  return { changed, updatedAt: article.updatedAt, season };
+  return { changed, updatedAt, season, source, sourceUrl };
 }
 
 export async function syncTftSchedule(
