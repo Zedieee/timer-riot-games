@@ -2,6 +2,7 @@ import { discoverAllPerplexityArticles } from './perplexity-discovery';
 import { discoverRiotCandidates } from './riot-sources';
 import { enqueueCandidates } from './queue';
 import type { NewsCandidate } from './types';
+import { isNewsPerplexityEnabled } from './perplexity-enabled';
 
 function dedupeBySourceUrl(candidates: NewsCandidate[]): NewsCandidate[] {
   const seen = new Set<string>();
@@ -37,11 +38,18 @@ export async function discoverRiotNewsCandidates(limitPerSource = 8) {
   return { candidates, enqueued, source: 'riot' as const };
 }
 
-/** Perplexity discovery — intended to run once per day */
+/** Perplexity discovery — gated by NEWS_PERPLEXITY_ENABLED (default off). */
 export async function discoverPerplexityNewsCandidates() {
+  if (!isNewsPerplexityEnabled()) {
+    console.log(
+      '⏭️ Perplexity news discovery skipped (NEWS_PERPLEXITY_ENABLED is not "true")'
+    );
+    return { candidates: [], enqueued: 0, source: 'perplexity' as const, skipped: true };
+  }
+
   const candidates = dedupeBySourceUrl(await discoverAllPerplexityArticles());
   const enqueued = await enqueueCandidates(candidates);
-  return { candidates, enqueued, source: 'perplexity' as const };
+  return { candidates, enqueued, source: 'perplexity' as const, skipped: false };
 }
 
 /** Full discovery (manual/debug) */
@@ -51,10 +59,10 @@ export async function discoverNewsCandidates(): Promise<{
   riot: NewsCandidate[];
   perplexity: NewsCandidate[];
 }> {
-  const [riot, perplexity] = await Promise.all([
-    discoverRiotCandidates(5),
-    discoverAllPerplexityArticles(),
-  ]);
+  const riot = await discoverRiotCandidates(5);
+  const perplexity = isNewsPerplexityEnabled()
+    ? await discoverAllPerplexityArticles()
+    : [];
 
   const candidates = dedupeBySourceUrl([...riot, ...perplexity]);
   const enqueued = await enqueueCandidates(candidates);

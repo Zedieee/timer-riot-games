@@ -1,4 +1,5 @@
 import type { NewsCandidate, NewsCategory } from './types';
+import { isNewsPerplexityEnabled } from './perplexity-enabled';
 
 interface PerplexityTopic {
   category: NewsCategory;
@@ -128,6 +129,10 @@ export async function discoverPerplexityTopic(
   topic: PerplexityTopic,
   limit = 2
 ): Promise<NewsCandidate[]> {
+  if (!isNewsPerplexityEnabled()) {
+    return [];
+  }
+
   const apiKey = process.env.PERPLEXITY_API_KEY;
   if (!apiKey) {
     console.warn('PERPLEXITY_API_KEY not configured');
@@ -237,6 +242,10 @@ Rules:
 }
 
 export async function discoverAllPerplexityArticles(): Promise<NewsCandidate[]> {
+  if (!isNewsPerplexityEnabled()) {
+    return [];
+  }
+
   const results = await Promise.all(
     PERPLEXITY_TOPICS.map((topic) => discoverPerplexityTopic(topic, 2))
   );
