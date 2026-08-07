@@ -7,6 +7,8 @@ import { CUTOFF_REGIONS, CUTOFF_TIERS } from '@/lib/cutoff/config';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
+/** 11 regions × 3 Riot league calls can exceed the default serverless timeout. */
+export const maxDuration = 300;
 
 interface SyncEntryResult {
   region: string;
@@ -30,6 +32,7 @@ export async function GET(request: NextRequest) {
   }
 
   const results: SyncEntryResult[] = [];
+  const startedAt = Date.now();
 
   for (const region of CUTOFF_REGIONS) {
     let cutoffs;
@@ -79,11 +82,28 @@ export async function GET(request: NextRequest) {
   }
 
   const saved = results.filter((r) => r.status === 'saved').length;
+  const errors = results.filter((r) => r.status === 'error').length;
+  const durationMs = Date.now() - startedAt;
 
-  return NextResponse.json({
-    message: 'LP cutoffs synced',
+  const payload = {
+    message: saved === 0 ? 'LP cutoffs sync saved nothing' : 'LP cutoffs synced',
     saved,
+    errors,
     total: results.length,
+    durationMs,
     results,
-  });
+  };
+
+  // Return 500 when nothing was persisted so Vercel marks the cron as failed
+  // (instead of a silent 200 that leaves cutoffs stale for days).
+  if (saved === 0) {
+    console.error('❌ LP cutoff sync completed with 0 saves:', payload);
+    return NextResponse.json(payload, { status: 500 });
+  }
+
+  if (errors > 0) {
+    console.warn(`⚠️ LP cutoff sync partial success: saved=${saved} errors=${errors}`);
+  }
+
+  return NextResponse.json(payload);
 }

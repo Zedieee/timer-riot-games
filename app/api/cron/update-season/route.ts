@@ -123,10 +123,15 @@ export async function GET(request: NextRequest) {
       const newSeasonData = await fetchNewSeasonDataFromAI();
       
       if (newSeasonData) {
-        // Actualizar Redis con los nuevos datos
-        await redis.set('lol_season_start', newSeasonData.startDate);
-        await redis.set('lol_season_end', newSeasonData.endDate);
-        await redis.set('lol_season_name', newSeasonData.seasonName);
+        // Actualizar Redis con los nuevos datos (live keys)
+        const { writeLolSeasonToRedis } = await import('@/lib/riot/season-redis');
+        await writeLolSeasonToRedis(redis, {
+          startDate: newSeasonData.startDate,
+          endDate: newSeasonData.endDate,
+          seasonName: newSeasonData.seasonName,
+          // Keep existing lock state preference: unlocking lets patch sync resume later.
+          manualLock: false,
+        });
         
         return NextResponse.json({
           message: 'Season data updated from Perplexity AI',
@@ -145,9 +150,13 @@ export async function GET(request: NextRequest) {
       const newEndDate = new Date(now);
       newEndDate.setMonth(newEndDate.getMonth() + 3);
       
-      await redis.set('lol_season_start', newStartDate.toISOString());
-      await redis.set('lol_season_end', newEndDate.toISOString());
-      await redis.set('lol_season_name', 'Season ' + now.getFullYear());
+      const { writeLolSeasonToRedis } = await import('@/lib/riot/season-redis');
+      await writeLolSeasonToRedis(redis, {
+        startDate: newStartDate.toISOString(),
+        endDate: newEndDate.toISOString(),
+        seasonName: 'Season ' + now.getFullYear(),
+        manualLock: false,
+      });
       
       return NextResponse.json({
         message: 'Season dates updated (fallback)',

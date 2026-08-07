@@ -12,10 +12,15 @@ import {
 } from './lol-schedule';
 import { buildTftSetsFromPatches, type TftSetRange } from './tft-schedule';
 import { fetchTftSetNames } from './tft-set-names';
+import {
+  isLolSeasonManualLock,
+  writeDerivedLolSeason,
+} from './season-redis';
 
 // Manual override keys (edit in KV to set thematic names without a redeploy):
 //   lol_split_names → { "2026": { "1": "For Demacia" } }
 //   tft_set_names   → { "16": "Lore & Legends" }
+//   lol_season_manual_lock → "1" blocks sync overwrite of season/split dates
 const LOL_SPLIT_NAMES_KEY = 'lol_split_names';
 const TFT_SET_NAMES_KEY = 'tft_set_names';
 
@@ -23,6 +28,7 @@ export interface LolSyncResult {
   changed: boolean;
   updatedAt: string;
   season: LolSeason | null;
+  skippedDueToManualLock?: boolean;
 }
 
 export interface TftSyncResult {
@@ -80,14 +86,26 @@ export async function syncLolSchedule(
     return { changed: false, updatedAt: article.updatedAt, season: null };
   }
 
+  // Operator/manual season dates take precedence over heuristic patch-derived ones.
+  // Without this lock, the daily sync-patch-schedules cron rewrites splits whenever
+  // the Riot support article changes and wipes manual corrections.
+  if (await isLolSeasonManualLock(redis)) {
+    console.log(
+      '🔒 lol_season_manual_lock active — skipping overwrite of season/split dates'
+    );
+    return {
+      changed: false,
+      updatedAt: article.updatedAt,
+      season,
+      skippedDueToManualLock: true,
+    };
+  }
+
   const signature = JSON.stringify(season);
   const changed = await writeIfChanged(redis, 'lol_schedule_signature', signature);
 
   if (changed) {
-    await redis.set('lol_season_start', season.startDate);
-    await redis.set('lol_season_end', season.endDate);
-    await redis.set('lol_season_name', season.seasonName);
-    await redis.set('lol_season_splits', JSON.stringify(season.splits));
+    await writeDerivedLolSeason(redis, season);
     await redis.set('lol_schedule_signature', signature);
     await redis.set('lol_schedule_updated_at', article.updatedAt);
   }

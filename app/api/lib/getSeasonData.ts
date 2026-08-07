@@ -145,10 +145,18 @@ If you find Split dates instead of Season dates, ignore them and search for the 
 }
 
 async function readSeasonFromRedis(redis: RedisClient): Promise<SeasonData | null> {
-  const startDate = await redis.get<string>('lol_season_start');
-  const endDate = await redis.get<string>('lol_season_end');
+  let startDate = await redis.get<string>('lol_season_start');
+  let endDate = await redis.get<string>('lol_season_end');
   const seasonName = await redis.get<string>('lol_season_name');
   const splitsRaw = await redis.get('lol_season_splits');
+
+  // Legacy keys written by older /api/update-season versions (UI never read these).
+  if (!startDate) {
+    startDate = await redis.get<string>('lol_season_start_date');
+  }
+  if (!endDate) {
+    endDate = await redis.get<string>('lol_season_end_date');
+  }
 
   let splits: Split[] | undefined;
   if (splitsRaw) {

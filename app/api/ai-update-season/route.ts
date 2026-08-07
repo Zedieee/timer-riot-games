@@ -190,16 +190,20 @@ NO agregues explicaciones, SOLO el JSON.`
       );
     }
 
-    // Guardar en la base de datos
+    // Guardar en la base de datos (LIVE keys + manual lock so daily sync cannot wipe this)
     const isDev = process.env.NODE_ENV === 'development' && 
                   !process.env.KV_REST_API_URL && 
                   !process.env.UPSTASH_REDIS_REST_URL;
     
     if (!isDev) {
+      const { writeLolSeasonToRedis } = await import('@/lib/riot/season-redis');
       const redis = await getRedisClient();
-      await redis.set('lol_season_start_date', startDate.toISOString());
-      await redis.set('lol_season_end_date', endDate.toISOString());
-      await redis.set('lol_season_name', seasonData.seasonName || 'Season 2025');
+      await writeLolSeasonToRedis(redis, {
+        startDate: startDate.toISOString(),
+        endDate: endDate.toISOString(),
+        seasonName: seasonData.seasonName || 'Season 2025',
+        manualLock: true,
+      });
     }
 
     return NextResponse.json({
@@ -210,9 +214,10 @@ NO agregues explicaciones, SOLO el JSON.`
       source: 'Perplexity AI (with web search)',
       aiResponse,
       saved: !isDev,
+      manualLock: !isDev,
       message: isDev 
         ? 'Season data fetched from AI (dev mode - not persisted)' 
-        : 'Season data fetched from AI and saved to database'
+        : 'Season data fetched from AI and saved (manual lock enabled)'
     });
 
   } catch (error) {
