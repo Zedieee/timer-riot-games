@@ -4,7 +4,7 @@ import { getCutoffSnapshots } from '@/lib/cutoff/storage';
 import { summarizeCutoff } from '@/lib/cutoff/summarize';
 
 export const runtime = 'nodejs';
-export const revalidate = 300;
+export const dynamic = 'force-dynamic';
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
