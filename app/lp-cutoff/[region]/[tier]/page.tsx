@@ -20,9 +20,10 @@ import { summarizeCutoff } from '@/lib/cutoff/summarize';
 import type { ApexTier } from '@/lib/riot/apex-cutoff';
 import type { RiotRegion } from '@/lib/decay/types';
 
-// Rendered on demand (not prerendered at build) so it always reads the latest
-// Supabase snapshot at request time, then cached for a short window.
-export const revalidate = 300;
+// Always read the latest Supabase snapshots on each request (no ISR stale window).
+// The cron writes every 30 minutes; caching here previously masked fresh inserts.
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
 
 type RouteParams = { region: string; tier: string };
 
