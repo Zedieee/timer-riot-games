@@ -84,13 +84,16 @@ export function getActiveAnnualCycleFixture(
   return candidates[candidates.length - 1] ?? null;
 }
 
+type SeasonLike = {
+  splits?: ReadonlyArray<{ splitName?: string | null }> | null;
+} | null | undefined;
+
 /**
  * True when stored season data still looks like the old patch-schedule heuristic
  * (generic "YYYY Split N" names) — safe to replace with the wiki fixture.
+ * Accepts both LolSeason and API SeasonData (optional splits).
  */
-export function looksLikePatchHeuristicSeason(
-  current: LolSeason | null | undefined
-): boolean {
+export function looksLikePatchHeuristicSeason(current: SeasonLike): boolean {
   if (!current?.splits?.length) return true;
   return current.splits.every((split) =>
     GENERIC_SPLIT_NAME.test(split.splitName ?? '')

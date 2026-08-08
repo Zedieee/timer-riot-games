@@ -3,6 +3,7 @@ import {
   getActiveAnnualCycleFixture,
   looksLikePatchHeuristicSeason,
 } from '../../lib/riot/annual-cycle-fixture';
+import type { LolSeason } from '../../lib/riot/lol-schedule';
 
 describe('annual-cycle-fixture', () => {
   it('returns the 2026 wiki fixture for mid-2026', () => {
@@ -26,36 +27,34 @@ describe('annual-cycle-fixture', () => {
   });
 
   it('detects generic patch-heuristic split names', () => {
-    expect(
-      looksLikePatchHeuristicSeason({
-        startDate: '2026-01-08T08:00:00.000Z',
-        endDate: '2027-01-08T08:00:00.000Z',
-        seasonName: 'Season 2026',
-        splits: [
-          {
-            splitNumber: 1,
-            splitName: '2026 Split 1',
-            startDate: '2026-01-08T08:00:00.000Z',
-            endDate: '2026-04-01T07:00:00.000Z',
-          },
-        ],
-      })
-    ).toBe(true);
+    const heuristic: LolSeason = {
+      startDate: '2026-01-08T08:00:00.000Z',
+      endDate: '2027-01-08T08:00:00.000Z',
+      seasonName: 'Season 2026',
+      splits: [
+        {
+          splitNumber: 1,
+          splitName: '2026 Split 1',
+          startDate: '2026-01-08T08:00:00.000Z',
+          endDate: '2026-04-01T07:00:00.000Z',
+        },
+      ],
+    };
+    expect(looksLikePatchHeuristicSeason(heuristic)).toBe(true);
 
-    expect(
-      looksLikePatchHeuristicSeason({
-        startDate: '2026-01-08T08:00:00.000Z',
-        endDate: '2027-01-08T08:00:00.000Z',
-        seasonName: 'Season 2026',
-        splits: [
-          {
-            splitNumber: 1,
-            splitName: 'For Demacia',
-            startDate: '2026-01-08T08:00:00.000Z',
-            endDate: '2026-04-29T07:00:00.000Z',
-          },
-        ],
-      })
-    ).toBe(false);
+    const thematic: LolSeason = {
+      startDate: '2026-01-08T08:00:00.000Z',
+      endDate: '2027-01-08T08:00:00.000Z',
+      seasonName: 'Season 2026',
+      splits: [
+        {
+          splitNumber: 1,
+          splitName: 'For Demacia',
+          startDate: '2026-01-08T08:00:00.000Z',
+          endDate: '2026-04-29T07:00:00.000Z',
+        },
+      ],
+    };
+    expect(looksLikePatchHeuristicSeason(thematic)).toBe(false);
   });
 });
