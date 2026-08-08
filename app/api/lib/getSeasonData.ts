@@ -1,5 +1,13 @@
 import { getRedisClient } from './redis';
 import { syncLolSchedule } from '@/lib/riot/sync-to-redis';
+import {
+  getActiveAnnualCycleFixture,
+  looksLikePatchHeuristicSeason,
+} from '@/lib/riot/annual-cycle-fixture';
+import {
+  isLolSeasonManualLock,
+  writeDerivedLolSeason,
+} from '@/lib/riot/season-redis';
 
 type RedisClient = Awaited<ReturnType<typeof getRedisClient>>;
 
@@ -213,9 +221,54 @@ export async function getSeasonData(): Promise<SeasonData> {
     const redis = await getRedisClient();
 
     const fromRedis = await readSeasonFromRedis(redis);
+    const fixture = getActiveAnnualCycleFixture();
+
+    // Heal stale patch-heuristic Redis data (generic "2026 Split N" + wrong dates)
+    // with the checked-in wiki Annual Cycle fixture. Skips if manual lock is on.
+    if (
+      fixture &&
+      looksLikePatchHeuristicSeason(fromRedis) &&
+      !(await isLolSeasonManualLock(redis))
+    ) {
+      console.log(
+        `♻️ Replacing patch-heuristic season data with wiki fixture (${fixture.year})`
+      );
+      try {
+        await writeDerivedLolSeason(redis, fixture.season);
+        await redis.set(
+          'lol_schedule_signature',
+          JSON.stringify({ source: 'fixture', season: fixture.season })
+        );
+        await redis.set('lol_schedule_source_url', fixture.sourceUrl);
+      } catch (writeError) {
+        console.warn('⚠️ Could not persist wiki fixture to Redis:', writeError);
+      }
+      return {
+        startDate: fixture.season.startDate,
+        endDate: fixture.season.endDate,
+        seasonName: fixture.season.seasonName,
+        splits: fixture.season.splits,
+      };
+    }
+
     if (fromRedis) {
       console.log('✅ Datos obtenidos de Redis');
       return fromRedis;
+    }
+
+    if (fixture) {
+      console.log(`✅ Using checked-in wiki fixture (${fixture.year})`);
+      try {
+        await writeDerivedLolSeason(redis, fixture.season);
+      } catch {
+        // read-only fallback is fine
+      }
+      return {
+        startDate: fixture.season.startDate,
+        endDate: fixture.season.endDate,
+        seasonName: fixture.season.seasonName,
+        splits: fixture.season.splits,
+      };
     }
 
     // Sin datos en Redis: sincronizar una vez desde el patch schedule oficial de Riot

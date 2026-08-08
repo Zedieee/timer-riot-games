@@ -31,7 +31,7 @@ export interface LolSyncResult {
   changed: boolean;
   updatedAt: string;
   season: LolSeason | null;
-  source?: 'wiki' | 'patches';
+  source?: 'wiki' | 'fixture' | 'patches';
   sourceUrl?: string;
   skippedDueToManualLock?: boolean;
 }
