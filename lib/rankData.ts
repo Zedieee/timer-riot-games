@@ -1,4 +1,4 @@
-// League of Legends Ranked System Data - 2025
+// League of Legends Ranked climb math
 
 export const RANKS = [
   'Iron IV', 'Iron III', 'Iron II', 'Iron I',
@@ -8,10 +8,10 @@ export const RANKS = [
   'Platinum IV', 'Platinum III', 'Platinum II', 'Platinum I',
   'Emerald IV', 'Emerald III', 'Emerald II', 'Emerald I',
   'Diamond IV', 'Diamond III', 'Diamond II', 'Diamond I',
-  'Master', 'Grandmaster', 'Challenger'
+  'Master', 'Grandmaster', 'Challenger',
 ] as const;
 
-export type Rank = typeof RANKS[number];
+export type Rank = (typeof RANKS)[number];
 
 export const TIER_COLORS: Record<string, string> = {
   Iron: '#5C5C5C',
@@ -26,90 +26,204 @@ export const TIER_COLORS: Record<string, string> = {
   Challenger: '#F4E5C2',
 };
 
-// LP needed per division (0-100 LP per division)
 export const LP_PER_DIVISION = 100;
 
-// Average LP gains/losses
-export const AVG_LP_GAIN = 20; // Average LP gain per win
-export const AVG_LP_LOSS = 18; // Average LP loss per defeat
+/** Defaults when the player has not set custom LP swings. */
+export const AVG_LP_GAIN = 20;
+export const AVG_LP_LOSS = 18;
 
-// Calculate divisions between two ranks
-export function getDivisionsBetween(currentRank: Rank, targetRank: Rank): number {
-  const currentIndex = RANKS.indexOf(currentRank);
-  const targetIndex = RANKS.indexOf(targetRank);
-  return targetIndex - currentIndex;
+/** Fallback apex cutoffs when Supabase has no snapshot yet. */
+export const FALLBACK_GM_CUTOFF = 400;
+export const FALLBACK_CHALLENGER_CUTOFF = 800;
+
+export function isApexRank(rank: Rank): boolean {
+  return rank === 'Master' || rank === 'Grandmaster' || rank === 'Challenger';
 }
 
-// Get tier from rank (e.g., "Gold III" -> "Gold")
+export function getDivisionsBetween(currentRank: Rank, targetRank: Rank): number {
+  return RANKS.indexOf(targetRank) - RANKS.indexOf(currentRank);
+}
+
 export function getTier(rank: Rank): string {
-  if (rank.includes('Master') || rank.includes('Grandmaster') || rank.includes('Challenger')) {
-    return rank;
-  }
+  if (isApexRank(rank)) return rank;
   return rank.split(' ')[0];
 }
 
-// Calculate games needed based on winrate
-export function calculateGamesNeeded(
-  lpNeeded: number,
-  winrate: number
-): { best: number; average: number; worst: number } {
-  const lpGain = AVG_LP_GAIN;
-  const lpLoss = AVG_LP_LOSS;
-  
-  // Expected LP per game based on winrate
-  const expectedLpPerGame = (winrate / 100) * lpGain - ((100 - winrate) / 100) * lpLoss;
-  
-  // If winrate is too low (below ~47%), climbing becomes extremely difficult
-  // We cap the calculations to prevent infinity/negative numbers
-  if (expectedLpPerGame <= 0.5) {
-    // At this winrate, climbing is nearly impossible - show very high numbers
+/** Map Riot league-v4 tier + division into our Rank union. */
+export function riotTierToRank(tier: string, division: string): Rank | null {
+  const normalizedTier = tier.trim().toUpperCase();
+  const div = division.trim().toUpperCase();
+
+  if (normalizedTier === 'MASTER') return 'Master';
+  if (normalizedTier === 'GRANDMASTER') return 'Grandmaster';
+  if (normalizedTier === 'CHALLENGER') return 'Challenger';
+
+  const tierName =
+    normalizedTier.charAt(0) + normalizedTier.slice(1).toLowerCase();
+  const roman =
+    div === 'IV' || div === 'III' || div === 'II' || div === 'I' ? div : null;
+  if (!roman) return null;
+
+  const candidate = `${tierName} ${roman}` as Rank;
+  return RANKS.includes(candidate) ? candidate : null;
+}
+
+export interface ApexCutoffs {
+  grandmaster: number | null;
+  challenger: number | null;
+}
+
+export interface LpNeededResult {
+  lpNeeded: number;
+  /** Human-readable note (e.g. which cutoff was used). */
+  note: string | null;
+  usedFallbackCutoff: boolean;
+}
+
+/**
+ * LP required to go from current → target.
+ * Below Master: 100 LP per division.
+ * Apex: uses live GM / Challenger cutoffs (Master LP ladder).
+ */
+export function calculateLpNeeded(options: {
+  currentRank: Rank;
+  currentLP: number;
+  targetRank: Rank;
+  cutoffs?: ApexCutoffs;
+}): LpNeededResult {
+  const { currentRank, targetRank } = options;
+  const currentLP = Math.max(0, options.currentLP);
+  const currentIndex = RANKS.indexOf(currentRank);
+  const targetIndex = RANKS.indexOf(targetRank);
+
+  if (targetIndex <= currentIndex && !(isApexRank(currentRank) && isApexRank(targetRank))) {
+    // Same non-apex or going down — caller should validate. Still handle apex LP climb.
+    if (targetIndex < currentIndex) {
+      return { lpNeeded: 0, note: 'Target is not above current rank', usedFallbackCutoff: false };
+    }
+  }
+
+  if (targetIndex < currentIndex) {
+    return { lpNeeded: 0, note: 'Target is below current rank', usedFallbackCutoff: false };
+  }
+
+  const gmCutoff =
+    options.cutoffs?.grandmaster && options.cutoffs.grandmaster > 0
+      ? options.cutoffs.grandmaster
+      : FALLBACK_GM_CUTOFF;
+  const challCutoff =
+    options.cutoffs?.challenger && options.cutoffs.challenger > 0
+      ? options.cutoffs.challenger
+      : FALLBACK_CHALLENGER_CUTOFF;
+  const usedFallbackCutoff =
+    (targetRank === 'Grandmaster' &&
+      !(options.cutoffs?.grandmaster && options.cutoffs.grandmaster > 0)) ||
+    (targetRank === 'Challenger' &&
+      !(options.cutoffs?.challenger && options.cutoffs.challenger > 0));
+
+  const masterIndex = RANKS.indexOf('Master');
+
+  // Both in apex: climb by LP toward the target cutoff (or 0 if already there).
+  if (isApexRank(currentRank) && isApexRank(targetRank)) {
+    if (targetRank === 'Master') {
+      return { lpNeeded: 0, note: null, usedFallbackCutoff: false };
+    }
+    const targetLp = targetRank === 'Grandmaster' ? gmCutoff : challCutoff;
+    const lpNeeded = Math.max(0, targetLp - currentLP);
     return {
-      best: Math.ceil(lpNeeded / lpGain),
-      average: Math.ceil(lpNeeded / 0.5), // Assuming barely positive LP gain
-      worst: Math.ceil(lpNeeded / 0.3)
+      lpNeeded,
+      note: `Needs ${targetLp} LP for ${targetRank} on this server`,
+      usedFallbackCutoff,
     };
   }
-  
-  // Average case
-  const avgGames = Math.ceil(lpNeeded / expectedLpPerGame);
-  
-  // Best case (winning streak)
-  const bestGames = Math.ceil(lpNeeded / lpGain);
-  
-  // Worst case (with bad luck)
-  const worstLpPerGame = Math.max(0.3, expectedLpPerGame * 0.7); // Don't go below 0.3 LP per game
-  const worstGames = Math.ceil(lpNeeded / worstLpPerGame);
-  
-  // Safety check: ensure numbers are reasonable (max 10000 games)
+
+  // Target is below Master (division climb only).
+  if (targetIndex < masterIndex) {
+    const divisionsBetween = targetIndex - currentIndex;
+    const lpToNextDivision = LP_PER_DIVISION - Math.min(currentLP, LP_PER_DIVISION);
+    const lpNeeded =
+      divisionsBetween <= 0
+        ? 0
+        : lpToNextDivision + (divisionsBetween - 1) * LP_PER_DIVISION;
+    return { lpNeeded, note: null, usedFallbackCutoff: false };
+  }
+
+  // Target is Master / GM / Challenger — first reach Master (0 LP), then apex LP.
+  let lpToMaster = 0;
+  if (currentIndex < masterIndex) {
+    const divisionsToMaster = masterIndex - currentIndex;
+    const lpToNextDivision = LP_PER_DIVISION - Math.min(currentLP, LP_PER_DIVISION);
+    lpToMaster =
+      lpToNextDivision + Math.max(0, divisionsToMaster - 1) * LP_PER_DIVISION;
+  }
+
+  if (targetRank === 'Master') {
+    return {
+      lpNeeded: lpToMaster,
+      note: lpToMaster > 0 ? 'LP to promote into Master' : null,
+      usedFallbackCutoff: false,
+    };
+  }
+
+  const apexTargetLp = targetRank === 'Grandmaster' ? gmCutoff : challCutoff;
+  // Enter Master at ~0 LP, then grind to the cutoff.
+  const lpNeeded = lpToMaster + apexTargetLp;
+
   return {
-    best: Math.min(Math.max(bestGames, 1), 10000),
-    average: Math.min(Math.max(avgGames, 1), 10000),
-    worst: Math.min(Math.max(worstGames, 1), 10000)
+    lpNeeded,
+    note: `Includes ${apexTargetLp} LP Master ladder for ${targetRank}`,
+    usedFallbackCutoff,
   };
 }
 
-// Calculate success probability
+export function calculateGamesNeeded(
+  lpNeeded: number,
+  winrate: number,
+  lpGain: number = AVG_LP_GAIN,
+  lpLoss: number = AVG_LP_LOSS
+): { best: number; average: number; worst: number } {
+  const gain = Math.max(1, lpGain);
+  const loss = Math.max(0, lpLoss);
+  const wr = Math.min(100, Math.max(0, winrate)) / 100;
+
+  const expectedLpPerGame = wr * gain - (1 - wr) * loss;
+
+  if (expectedLpPerGame <= 0.5) {
+    return {
+      best: Math.ceil(lpNeeded / gain),
+      average: Math.ceil(lpNeeded / 0.5),
+      worst: Math.ceil(lpNeeded / 0.3),
+    };
+  }
+
+  const avgGames = Math.ceil(lpNeeded / expectedLpPerGame);
+  const bestGames = Math.ceil(lpNeeded / gain);
+  const worstLpPerGame = Math.max(0.3, expectedLpPerGame * 0.7);
+  const worstGames = Math.ceil(lpNeeded / worstLpPerGame);
+
+  return {
+    best: Math.min(Math.max(bestGames, 1), 10000),
+    average: Math.min(Math.max(avgGames, 1), 10000),
+    worst: Math.min(Math.max(worstGames, 1), 10000),
+  };
+}
+
 export function calculateSuccessProbability(
   gamesNeeded: number,
   daysRemaining: number,
   winrate: number
 ): number {
-  const gamesPerDay = gamesNeeded / daysRemaining;
-  
-  // Factors affecting success:
-  // 1. Feasibility (games per day)
+  const gamesPerDay = gamesNeeded / Math.max(daysRemaining, 1);
+
   let feasibilityScore = 100;
   if (gamesPerDay > 10) feasibilityScore = 20;
   else if (gamesPerDay > 7) feasibilityScore = 40;
   else if (gamesPerDay > 5) feasibilityScore = 60;
   else if (gamesPerDay > 3) feasibilityScore = 80;
-  
-  // 2. Winrate quality
+
   let winrateScore = winrate;
-  if (winrate < 48) winrateScore = winrate * 0.7; // Penalize low winrate
-  
-  // Combined probability
-  const probability = (feasibilityScore * 0.4 + winrateScore * 0.6);
-  
-  return Math.min(Math.max(probability, 5), 95); // Between 5% and 95%
+  if (winrate < 48) winrateScore = winrate * 0.7;
+
+  const probability = feasibilityScore * 0.4 + winrateScore * 0.6;
+  return Math.min(Math.max(probability, 5), 95);
 }
