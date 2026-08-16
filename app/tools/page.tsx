@@ -49,18 +49,20 @@ export default function ToolsPage() {
     },
     {
       title: 'Rank Climb Calculator',
-      description: 'Advanced calculator with LP tracking, daily requirements, and success probability analysis',
+      description:
+        'Load your Riot account, pick a server, and climb with live GM/Challenger LP cutoffs plus custom +LP/−LP swings',
       href: '/tools/rank-calculator',
       icon: '📊',
-      features: ['Exact LP calculations', 'Daily game requirements', 'Success probability', 'Time estimates'],
+      features: ['Account lookup', 'Live server cutoffs', '+LP / −LP swings', 'Success probability'],
       tag: 'Most Popular',
     },
     {
       title: 'Games Calculator',
-      description: 'Quick and simple estimator for games needed between any two ranks',
+      description:
+        'Quick games-needed estimate with region cutoffs, account import, and editable LP gains',
       href: '/tools/games-calculator',
       icon: '🎮',
-      features: ['Quick estimates', 'Best/worst scenarios', 'Time breakdown', 'Simple interface'],
+      features: ['Account lookup', 'Server cutoffs', 'Custom LP swings', 'Best/worst scenarios'],
       tag: 'Quick & Easy',
     },
   ];
@@ -164,8 +166,9 @@ export default function ToolsPage() {
                 Do these tools require my Riot account?
               </h3>
               <p className="text-[#A09B8C] leading-relaxed">
-                No! All calculators work completely offline and don&apos;t require any login or API connection. 
-                Simply input your information manually and get instant results.
+                Optional. You can type rank and LP by hand, or look up your Riot ID to autofill Solo/Duo
+                rank, LP and winrate. Apex climbs also pull live Grandmaster / Challenger cutoffs for
+                the server you pick.
               </p>
             </div>
 
