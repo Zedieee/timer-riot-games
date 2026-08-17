@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import Navigation from '../components/Navigation';
 import SupportButton from '../components/SupportButton';
 import AdSense from '../components/AdSense';
@@ -136,15 +137,14 @@ export default function GuidesPage() {
             </ul>
             <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">
               Use the{' '}
-              <span className="text-[#C8AA6E] font-semibold">
-                Games Calculator
-              </span>{' '}
-              if you only care about rough estimates. For example, you can check
-              how many games it would take to go from Gold IV to Platinum IV with
-              your current winrate, then decide how to distribute those games
-              across the remaining weeks. Combine that with the countdown on the
-              home page to avoid stacking all the pressure into the last days of
-              the season.
+              <Link href="/tools/rank-calculator" className="text-[#C8AA6E] font-semibold hover:underline">
+                Rank Climb Calculator
+              </Link>{' '}
+              to estimate how many games it would take to go from Gold IV to
+              Platinum IV with your current winrate, then decide how to distribute
+              those games across the remaining weeks. Combine that with the
+              countdown on the home page to avoid stacking all the pressure into
+              the last days of the season.
             </p>
           </section>
 

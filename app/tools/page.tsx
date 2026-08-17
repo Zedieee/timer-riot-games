@@ -56,15 +56,6 @@ export default function ToolsPage() {
       features: ['Account lookup', 'Live server cutoffs', '+LP / −LP swings', 'Success probability'],
       tag: 'Most Popular',
     },
-    {
-      title: 'Games Calculator',
-      description:
-        'Quick games-needed estimate with region cutoffs, account import, and editable LP gains',
-      href: '/tools/games-calculator',
-      icon: '🎮',
-      features: ['Account lookup', 'Server cutoffs', 'Custom LP swings', 'Best/worst scenarios'],
-      tag: 'Quick & Easy',
-    },
   ];
 
   return (
@@ -152,12 +143,12 @@ export default function ToolsPage() {
 
             <div>
               <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
-                Which calculator should I use?
+                What does the Rank Climb Calculator show?
               </h3>
               <p className="text-[#A09B8C] leading-relaxed">
-                Use the <strong className="text-[#C8AA6E]">Rank Climb Calculator</strong> if you want detailed analysis 
-                including your exact LP, daily requirements, and success probability. Use the{' '}
-                <strong className="text-[#C8AA6E]">Games Calculator</strong> for a quick estimate without specific LP tracking.
+                The <strong className="text-[#C8AA6E]">Rank Climb Calculator</strong> estimates games needed,
+                daily pace, and success probability from your current rank/LP to a target — including live
+                Grandmaster and Challenger cutoffs when you aim for apex.
               </p>
             </div>
 

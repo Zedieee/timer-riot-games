@@ -22,8 +22,6 @@ import { REGION_LABELS, CUTOFF_REGIONS } from '@/lib/cutoff/config';
 import type { RiotRegion } from '@/lib/decay/types';
 import type { DecayApiResponse } from '@/lib/decay/types';
 
-type Mode = 'full' | 'quick';
-
 interface CutoffState {
   grandmaster: number | null;
   challenger: number | null;
@@ -115,17 +113,11 @@ function SelectField({
 }
 
 export default function ClimbCalculator({
-  mode,
   title,
   subtitle,
-  alternateHref,
-  alternateLabel,
 }: {
-  mode: Mode;
   title: string;
   subtitle: string;
-  alternateHref: string;
-  alternateLabel: string;
 }) {
   const [region, setRegion] = useState<RiotRegion>('NA');
   const [currentRank, setCurrentRank] = useState<Rank>('Gold III');
@@ -227,44 +219,29 @@ export default function ClimbCalculator({
       worst: (games.worst * minutesPerGame) / 60,
     };
 
-    if (mode === 'full') {
-      const gamesPerDay = {
-        best: games.best / daysRemaining,
-        average: games.average / daysRemaining,
-        worst: games.worst / daysRemaining,
-      };
-      const timePerDay = {
-        best: (gamesPerDay.best * minutesPerGame) / 60,
-        average: (gamesPerDay.average * minutesPerGame) / 60,
-        worst: (gamesPerDay.worst * minutesPerGame) / 60,
-      };
+    const gamesPerDay = {
+      best: games.best / daysRemaining,
+      average: games.average / daysRemaining,
+      worst: games.worst / daysRemaining,
+    };
+    const timePerDay = {
+      best: (gamesPerDay.best * minutesPerGame) / 60,
+      average: (gamesPerDay.average * minutesPerGame) / 60,
+      worst: (gamesPerDay.worst * minutesPerGame) / 60,
+    };
 
-      if (timePerDay.average > 18) {
-        return {
-          error:
-            'Impossible with that deadline — you would need more than 18 hours a day. Add days or lower the goal.',
-        };
-      }
-
-      const probability = calculateSuccessProbability(
-        games.average,
-        daysRemaining,
-        winrate
-      );
-
+    if (timePerDay.average > 18) {
       return {
-        error: null as string | null,
-        lpNeeded,
-        note,
-        usedFallbackCutoff,
-        games,
-        winsNeeded,
-        totalHours,
-        gamesPerDay,
-        timePerDay,
-        probability,
+        error:
+          'Impossible with that deadline — you would need more than 18 hours a day. Add days or lower the goal.',
       };
     }
+
+    const probability = calculateSuccessProbability(
+      games.average,
+      daysRemaining,
+      winrate
+    );
 
     return {
       error: null as string | null,
@@ -274,6 +251,9 @@ export default function ClimbCalculator({
       games,
       winsNeeded,
       totalHours,
+      gamesPerDay,
+      timePerDay,
+      probability,
     };
   }, [
     currentRank,
@@ -286,7 +266,6 @@ export default function ClimbCalculator({
     cutoffs.grandmaster,
     cutoffs.challenger,
     region,
-    mode,
     lpMax,
   ]);
 
@@ -535,15 +514,13 @@ export default function ClimbCalculator({
                 max={50}
                 hint="−LP when you lose"
               />
-              {mode === 'full' ? (
-                <NumberField
-                  label="Days remaining"
-                  value={daysRemaining}
-                  onChange={setDaysRemaining}
-                  min={1}
-                  max={120}
-                />
-              ) : null}
+              <NumberField
+                label="Days remaining"
+                value={daysRemaining}
+                onChange={setDaysRemaining}
+                min={1}
+                max={120}
+              />
             </div>
 
             <p className="mt-5 text-xs leading-relaxed text-[#5B5A56]">
@@ -561,29 +538,17 @@ export default function ClimbCalculator({
               </div>
             ) : (
               <>
-                {mode === 'full' && 'probability' in result ? (
-                  <div className="rounded-[1.5rem] border border-[rgba(200,170,110,0.14)] bg-gradient-to-br from-[#C8AA6E]/10 to-[#111318] p-8 text-center">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5B5A56]">
-                      Success chance
-                    </p>
-                    <p className={`mt-2 text-6xl font-bold ${probabilityColor}`}>
-                      {Math.round(result.probability ?? 0)}%
-                    </p>
-                    <p className="mt-2 text-sm text-[#A09B8C]">
-                      Based on {daysRemaining} days and {winrate}% WR
-                    </p>
-                  </div>
-                ) : (
-                  <div className="rounded-[1.5rem] border border-[rgba(200,170,110,0.14)] bg-gradient-to-br from-[#C8AA6E]/10 to-[#111318] p-8 text-center">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5B5A56]">
-                      Most likely
-                    </p>
-                    <p className="mt-2 text-6xl font-bold text-[#C8AA6E]">
-                      {result.games?.average}
-                    </p>
-                    <p className="mt-2 text-lg text-[#F0E6D2]">games needed</p>
-                  </div>
-                )}
+                <div className="rounded-[1.5rem] border border-[rgba(200,170,110,0.14)] bg-gradient-to-br from-[#C8AA6E]/10 to-[#111318] p-8 text-center">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5B5A56]">
+                    Success chance
+                  </p>
+                  <p className={`mt-2 text-6xl font-bold ${probabilityColor}`}>
+                    {Math.round(result.probability ?? 0)}%
+                  </p>
+                  <p className="mt-2 text-sm text-[#A09B8C]">
+                    Based on {daysRemaining} days and {winrate}% WR
+                  </p>
+                </div>
 
                 <div className="rounded-[1.5rem] border border-[rgba(200,170,110,0.12)] bg-[#111318]/95 p-6">
                   <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
@@ -644,7 +609,7 @@ export default function ClimbCalculator({
                         {result.totalHours?.average.toFixed(1)} hours
                       </span>
                     </div>
-                    {mode === 'full' && 'gamesPerDay' in result && result.gamesPerDay ? (
+                    {result.gamesPerDay ? (
                       <div className="flex justify-between">
                         <span className="text-[#A09B8C]">Per day</span>
                         <span className="text-[#F0E6D2]">
@@ -665,14 +630,6 @@ export default function ClimbCalculator({
                 </div>
               </>
             )}
-
-            <Link
-              href={alternateHref}
-              className="flex items-center justify-between rounded-2xl border border-[rgba(200,170,110,0.12)] bg-[#111318]/80 px-5 py-4 transition hover:border-[#C8AA6E]/35"
-            >
-              <span className="text-sm text-[#A09B8C]">{alternateLabel}</span>
-              <span className="text-sm font-semibold text-[#C8AA6E]">Open →</span>
-            </Link>
 
             <p className="text-center text-xs text-[#5B5A56]">
               Cutoffs from{' '}

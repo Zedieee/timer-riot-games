@@ -51,5 +51,5 @@ Non-obvious notes:
 - **No env vars are required to boot the dev server.** The app degrades gracefully: with no Redis/KV env vars set, `app/api/lib/getSeasonData.ts` logs `🔧 Modo desarrollo: usando datos en memoria` and serves hardcoded in-memory season data. Sanity/Supabase/Cloudinary/Riot/Perplexity/etc. are all feature-gated and no-op or return "not configured" when their env vars are absent, so core pages (homepage countdown, `/tools/*` calculators, `/lol-decay-calculator`, `/lp-cutoff/*`) work with zero external services. To exercise those specific integrations you must supply their env vars (see the "Guardas y secrets" list plus Sanity/Supabase/Riot keys).
 - There is **no `.env.example`** in the repo despite README references; all env vars are optional for local dev.
 - The only service needed for end-to-end local dev is the Next.js dev server (`npm run dev`, port 3000).
-- `npm run lint` currently reports pre-existing errors/warnings in the repo (e.g. `app/tools/games-calculator/page.tsx`, `lib/tft-support-scraper.ts`); these are not environment problems.
+- `npm run lint` currently reports pre-existing errors/warnings in the repo (e.g. `lib/tft-support-scraper.ts`); these are not environment problems.
 - `npm run test` runs Vitest (`tests/**`) with the `@` → repo-root alias from `vitest.config.ts`; tests need no services or env vars.
