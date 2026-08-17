@@ -21,6 +21,11 @@ const nextConfig: NextConfig = {
         destination: "/lol-decay-calculator",
         permanent: true,
       },
+      {
+        source: "/tools/games-calculator",
+        destination: "/tools/rank-calculator",
+        permanent: true,
+      },
     ];
   },
 };
