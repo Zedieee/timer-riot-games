@@ -22,6 +22,14 @@ const components: PortableTextComponents = {
         {children}
       </blockquote>
     ),
+    // Fallback for legacy blocks saved with style:"bullet" or style:"number"
+    // (the AI used to emit those instead of the correct listItem structure).
+    bullet: ({ children }) => (
+      <li className="text-[#A09B8C] leading-relaxed ml-6 list-disc">{children}</li>
+    ),
+    number: ({ children }) => (
+      <li className="text-[#A09B8C] leading-relaxed ml-6 list-decimal">{children}</li>
+    ),
   },
   list: {
     bullet: ({ children }) => (
