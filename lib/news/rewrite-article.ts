@@ -30,12 +30,25 @@ function block(
   };
 }
 
+const VALID_BLOCK_STYLES: PortableTextBlockInput['style'][] = ['normal', 'h2', 'h3', 'blockquote'];
+
 function parseAiBlocks(rawBlocks: Array<{ style?: string; text?: string; listItem?: string }>): PortableTextBlockInput[] {
   return rawBlocks
     .filter((item) => item.text?.trim())
     .map((item) => {
-      const style = (item.style || 'normal') as PortableTextBlockInput['style'];
-      const listItem = item.listItem as PortableTextBlockInput['listItem'] | undefined;
+      let style = (item.style || 'normal') as PortableTextBlockInput['style'];
+      let listItem = item.listItem as PortableTextBlockInput['listItem'] | undefined;
+
+      // The AI sometimes emits style:"bullet" or style:"number" instead of the
+      // correct Sanity structure (style:"normal" + listItem:"bullet"). Normalise
+      // those so @portabletext/react never sees an unknown block style.
+      if (style === ('bullet' as string) || style === ('number' as string)) {
+        listItem = style as PortableTextBlockInput['listItem'];
+        style = 'normal';
+      } else if (!VALID_BLOCK_STYLES.includes(style)) {
+        style = 'normal';
+      }
+
       return block(style, item.text!.trim(), listItem);
     });
 }
