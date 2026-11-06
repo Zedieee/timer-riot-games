@@ -30,8 +30,9 @@ export default function ContactPage() {
               <p className="text-gray-300">
                 For general inquiries, feedback, or support:
               </p>
-              <a href="mailto:hello@endofseasontracker.com" className="text-blue-400 hover:underline">
-                hello@endofseasontracker.com
+              <a href="mailto:contact@endofseasontracker.com" className="text-blue-400 hover:underline">
+                
+              contact@endofseasontracker.com
               </a>
             </div>
 
