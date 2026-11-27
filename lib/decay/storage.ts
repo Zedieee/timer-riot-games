@@ -14,14 +14,23 @@ function queueModeOf(account: SavedDecayAccount): DecayQueueMode {
   return account.queueMode ?? account.cachedData?.queueMode ?? "solo";
 }
 
+/** Same Riot ID even when older rows were stored under a different puuid. */
+export function playerIdentity(account: {
+  gameName: string;
+  tagLine: string;
+  region: string;
+}): string {
+  return `${account.gameName.trim().toLowerCase()}#${account.tagLine.trim().toLowerCase()}|${account.region}`;
+}
+
 /** Keep every queue cache, but cap how many distinct Riot accounts are stored. */
 function trimByPlayer(accounts: SavedDecayAccount[]): SavedDecayAccount[] {
   const keep = new Set<string>();
   for (const account of accounts) {
-    keep.add(account.puuid);
+    keep.add(playerIdentity(account));
     if (keep.size >= MAX_SAVED_PLAYERS) break;
   }
-  return accounts.filter((account) => keep.has(account.puuid));
+  return accounts.filter((account) => keep.has(playerIdentity(account)));
 }
 
 export type SavedPlayerGroup = {
@@ -35,16 +44,32 @@ export type SavedPlayerGroup = {
   representative: SavedDecayAccount;
 };
 
-/** One row per Riot account. Queue caches stay separate underneath. */
-export function groupSavedAccounts(accounts: SavedDecayAccount[]): SavedPlayerGroup[] {
+export type GroupSavedAccountsOptions = {
+  /** Only these queues appear in suggestions (e.g. TFT page hides Solo/Flex). */
+  modes?: DecayQueueMode[];
+  /** Emblem and puuid come from this queue when the player has it saved. */
+  preferQueue?: DecayQueueMode;
+};
+
+/** One row per Riot ID. Queue caches stay separate underneath. */
+export function groupSavedAccounts(
+  accounts: SavedDecayAccount[],
+  options?: GroupSavedAccountsOptions
+): SavedPlayerGroup[] {
+  const allowed = options?.modes;
+  const preferQueue = options?.preferQueue;
+  const visible = allowed
+    ? accounts.filter((account) => allowed.includes(queueModeOf(account)))
+    : accounts;
   const groups = new Map<string, SavedPlayerGroup>();
 
-  for (const account of accounts) {
+  for (const account of visible) {
     const mode = queueModeOf(account);
-    const existing = groups.get(account.puuid);
+    const key = playerIdentity(account);
+    const existing = groups.get(key);
 
     if (!existing) {
-      groups.set(account.puuid, {
+      groups.set(key, {
         puuid: account.puuid,
         gameName: account.gameName,
         tagLine: account.tagLine,
@@ -60,8 +85,16 @@ export function groupSavedAccounts(accounts: SavedDecayAccount[]): SavedPlayerGr
       existing.queues.push(mode);
     }
 
-    if (account.savedAt >= existing.representative.savedAt) {
+    const preferThis =
+      preferQueue !== undefined && mode === preferQueue;
+    const preferExisting =
+      preferQueue !== undefined &&
+      queueModeOf(existing.representative) === preferQueue;
+    const newer = account.savedAt >= existing.representative.savedAt;
+
+    if ((preferThis && !preferExisting) || (preferThis === preferExisting && newer)) {
       existing.representative = account;
+      existing.puuid = account.puuid;
       existing.gameName = account.gameName;
       existing.tagLine = account.tagLine;
       existing.region = account.region;
@@ -78,6 +111,18 @@ export function groupSavedAccounts(accounts: SavedDecayAccount[]): SavedPlayerGr
   return [...groups.values()];
 }
 
+function dedupeQueueRows(accounts: SavedDecayAccount[]): SavedDecayAccount[] {
+  const newest = new Map<string, SavedDecayAccount>();
+  for (const account of accounts) {
+    const key = `${playerIdentity(account)}|${queueModeOf(account)}`;
+    const current = newest.get(key);
+    if (!current || account.savedAt >= current.savedAt) {
+      newest.set(key, account);
+    }
+  }
+  return accounts.filter((account) => newest.get(`${playerIdentity(account)}|${queueModeOf(account)}`) === account);
+}
+
 export function loadSavedAccounts(): SavedDecayAccount[] {
   if (typeof window === "undefined") return [];
 
@@ -86,10 +131,15 @@ export function loadSavedAccounts(): SavedDecayAccount[] {
     if (!raw) return [];
     const parsed = JSON.parse(raw) as SavedDecayAccount[];
     if (!Array.isArray(parsed)) return [];
-    return parsed.map((account) => ({
+    const normalized = parsed.map((account) => ({
       ...account,
       queueMode: account.queueMode ?? account.cachedData?.queueMode ?? "solo",
     }));
+    const deduped = dedupeQueueRows(normalized);
+    if (deduped.length !== normalized.length) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(deduped));
+    }
+    return deduped;
   } catch {
     return [];
   }
@@ -101,7 +151,6 @@ export function saveAccountFromResponse(
 ): SavedDecayAccount[] {
   const accounts = loadSavedAccounts();
   const queueMode = response.queueMode;
-  const key = accountStorageKey(response.puuid, queueMode);
   const next: SavedDecayAccount = {
     puuid: response.puuid,
     gameName: response.gameName,
@@ -113,8 +162,13 @@ export function saveAccountFromResponse(
     savedAt: Date.now(),
   };
 
+  const identity = playerIdentity(next);
   const filtered = accounts.filter(
-    (a) => accountStorageKey(a.puuid, a.queueMode ?? "solo") !== key
+    (account) =>
+      !(
+        playerIdentity(account) === identity &&
+        queueModeOf(account) === queueMode
+      )
   );
   const updated = trimByPlayer([next, ...filtered]);
 
