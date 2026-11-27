@@ -56,4 +56,18 @@ describe('groupSavedAccounts', () => {
     expect(groups[0]?.representative.queueMode).toBe('tft');
     expect(groups[1]?.gameName).toBe('Other');
   });
+
+  it('hides other tools and collapses the same Riot ID even if puuids differ', () => {
+    const groups = groupSavedAccounts(
+      [
+        account({ puuid: 'lol-puuid', queueMode: 'solo', savedAt: 1 }),
+        account({ puuid: 'tft-puuid', queueMode: 'tft', savedAt: 2 }),
+      ],
+      { modes: ['tft'], preferQueue: 'tft' }
+    );
+
+    expect(groups).toHaveLength(1);
+    expect(groups[0]?.queues).toEqual(['tft']);
+    expect(groups[0]?.puuid).toBe('tft-puuid');
+  });
 });

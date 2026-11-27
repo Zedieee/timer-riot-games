@@ -303,11 +303,8 @@ function CachedAccountPicker({
         {filtered.map((player) => {
           const tier = player.representative.cachedData.decay.tier;
           const theme = getTierTheme(tier);
-          const queues = player.queues
-            .map((mode) => DECAY_QUEUE_CONFIG[mode].shortLabel)
-            .join(' · ');
           return (
-            <li key={player.puuid}>
+            <li key={`${player.gameName}#${player.tagLine}|${player.region}`}>
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
@@ -326,7 +323,7 @@ function CachedAccountPicker({
                     <span className="text-[#C8AA6E]">#{player.tagLine}</span>
                   </p>
                   <p className="text-xs" style={{ color: theme.accent }}>
-                    {player.region} · {queues}
+                    {player.region} · {formatTier(tier)}
                   </p>
                 </div>
               </button>
@@ -548,7 +545,14 @@ export default function DecayCalculator({
     }
   };
 
-  const savedPlayers = useMemo(() => groupSavedAccounts(accounts), [accounts]);
+  const savedPlayers = useMemo(
+    () =>
+      groupSavedAccounts(accounts, {
+        modes: allowedQueueModes,
+        preferQueue: queueMode,
+      }),
+    [accounts, allowedQueueModes, queueMode]
+  );
 
   const tagSuggestions = useMemo(() => {
     const normalizedName = gameName.trim().toLowerCase();
