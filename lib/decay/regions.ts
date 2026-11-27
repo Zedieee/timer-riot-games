@@ -35,3 +35,34 @@ export function getContinent(region: string): string | null {
 export function isValidRegion(region: string): region is RiotRegion {
   return VALID_REGIONS.includes(region as RiotRegion);
 }
+
+/**
+ * Regional routing host for match/account cluster APIs (match-v5, tft-match-v1).
+ * League/TFT league endpoints use {@link getContinent} from the UI region or platform mapping.
+ */
+const PLATFORM_TO_REGIONAL_ROUTING: Record<string, string> = {
+  na1: "americas",
+  br1: "americas",
+  la1: "americas",
+  la2: "americas",
+  euw1: "europe",
+  eun1: "europe",
+  tr1: "europe",
+  ru: "europe",
+  me1: "europe",
+  kr: "asia",
+  jp1: "asia",
+  oc1: "sea",
+  sg2: "sea",
+  tw2: "sea",
+  vn2: "sea",
+  ph2: "sea",
+  th2: "sea",
+  id2: "sea",
+};
+
+/** Maps a platform host (e.g. na1) to tft-match-v1 / match-v5 routing (e.g. americas). */
+export function getRegionalRoutingForPlatform(platform: string): string | null {
+  const key = platform.trim().toLowerCase();
+  return PLATFORM_TO_REGIONAL_ROUTING[key] ?? null;
+}
