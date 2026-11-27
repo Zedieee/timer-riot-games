@@ -2,6 +2,26 @@ type RiotApiError = { error: unknown; status: number };
 
 export type RiotApiResult<T> = T | RiotApiError;
 
+/** LoL product key vs TFT product key (separate dev portal applications). */
+export type RiotApiProduct = "lol" | "tft";
+
+export function getRiotApiKey(product: RiotApiProduct = "lol"): string {
+  const key =
+    product === "tft"
+      ? process.env.NEXT_API_RIOT_API_KEY_TFT
+      : process.env.NEXT_API_RIOT_API_KEY;
+
+  if (!key) {
+    throw new Error(
+      product === "tft"
+        ? "TFT Riot API key is not set (NEXT_API_RIOT_API_KEY_TFT)"
+        : "Riot API key is not set (NEXT_API_RIOT_API_KEY)"
+    );
+  }
+
+  return key;
+}
+
 export function isRiotApiError<T>(
   value: RiotApiResult<T>
 ): value is RiotApiError {
@@ -15,17 +35,15 @@ export function isRiotApiError<T>(
 
 export async function fetchRiotApi<T>(
   url: string,
-  options?: RequestInit
+  options?: RequestInit & { product?: RiotApiProduct }
 ): Promise<RiotApiResult<T>> {
-  const apiKey = process.env.NEXT_API_RIOT_API_KEY;
-  if (!apiKey) {
-    throw new Error("Riot API key is not set in environment variables");
-  }
+  const { product = "lol", ...fetchOptions } = options ?? {};
+  const apiKey = getRiotApiKey(product);
 
   const response = await fetch(url, {
-    ...options,
+    ...fetchOptions,
     headers: {
-      ...options?.headers,
+      ...fetchOptions.headers,
       "X-Riot-Token": apiKey,
     },
     next: { revalidate: 0 },

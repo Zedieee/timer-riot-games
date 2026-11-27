@@ -21,6 +21,7 @@
 /build
 
 # misc
+/timer-riot-games/
 .DS_Store
 *.pem
 

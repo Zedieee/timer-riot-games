@@ -5,7 +5,7 @@ const canonical = 'https://endofseasontracker.com/lol-decay-calculator';
 export const metadata: Metadata = {
   title: 'LoL Decay Calculator – Ranked LP & Banked Days Tracker',
   description:
-    'Free League of Legends decay calculator. Check banked days, LP decay risk, and your last ranked solo game for Diamond, Master, Grandmaster, and Challenger.',
+    'Free League of Legends decay calculator for Solo/Duo and Flex. Check banked days, LP decay risk, and your last ranked game for Diamond, Master, Grandmaster, and Challenger.',
   keywords: [
     'lol decay calculator',
     'decay calculator lol',

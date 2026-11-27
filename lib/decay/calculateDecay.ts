@@ -1,17 +1,29 @@
-import type { DecayConfig, DecayResult, MatchSummary, RankData } from "./types";
+import type { DecayConfig, DecayResult, MatchSummary, RankData } from './types';
+import type { DecayRuleset } from './queues';
 
 const MS_PER_DAY = 1000 * 60 * 60 * 24;
 
-const NO_DECAY_TIERS = new Set([
-  "IRON",
-  "BRONZE",
-  "SILVER",
-  "GOLD",
-  "PLATINUM",
-  "EMERALD",
+const LOL_NO_DECAY_TIERS = new Set([
+  'IRON',
+  'BRONZE',
+  'SILVER',
+  'GOLD',
+  'PLATINUM',
+  'EMERALD',
 ]);
 
-const DECAY_CONFIG: Record<string, DecayConfig> = {
+/** TFT: LP decay only applies at Master and above (Diamond is protected). */
+const TFT_NO_DECAY_TIERS = new Set([
+  'IRON',
+  'BRONZE',
+  'SILVER',
+  'GOLD',
+  'PLATINUM',
+  'EMERALD',
+  'DIAMOND',
+]);
+
+const LOL_DECAY_CONFIG: Record<string, DecayConfig> = {
   DIAMOND: {
     bankedDaysPerMatch: 7,
     maxBankedDays: 28,
@@ -38,12 +50,29 @@ const DECAY_CONFIG: Record<string, DecayConfig> = {
   },
 };
 
+const TFT_DECAY_CONFIG: Record<string, DecayConfig> = {
+  MASTER: {
+    bankedDaysPerMatch: 1,
+    maxBankedDays: 14,
+    initialDays: 0,
+    lpLossPerDecay: 50,
+  },
+  GRANDMASTER: {
+    bankedDaysPerMatch: 1,
+    maxBankedDays: 14,
+    initialDays: 0,
+    lpLossPerDecay: 150,
+  },
+  CHALLENGER: {
+    bankedDaysPerMatch: 1,
+    maxBankedDays: 14,
+    initialDays: 0,
+    lpLossPerDecay: 250,
+  },
+};
+
 function daysBetween(fromMs: number, toMs: number): number {
   return Math.floor((toMs - fromMs) / MS_PER_DAY);
-}
-
-function getDecayConfig(tier: string): DecayConfig | null {
-  return DECAY_CONFIG[tier.toUpperCase()] ?? null;
 }
 
 function emptyDecayResult(overrides: Partial<DecayResult> = {}): DecayResult {
@@ -62,45 +91,57 @@ function emptyDecayResult(overrides: Partial<DecayResult> = {}): DecayResult {
   };
 }
 
+export interface CalculateDecayOptions {
+  queueType: string;
+  ruleset: DecayRuleset;
+}
+
 /**
- * Simulates Riot's banked-days decay system using ranked solo queue match timestamps.
+ * Simulates Riot's banked inactivity decay using ranked match timestamps.
  *
- * Rules (Diamond+):
- * - Entering the tier grants initialDays of banked protection.
- * - Each ranked game adds bankedDaysPerMatch (capped at maxBankedDays).
+ * LoL (Solo/Flex) — Diamond+:
+ * - Entering the tier grants initial banked days.
+ * - Each ranked game adds banked days (capped).
  * - Each calendar day without playing consumes 1 banked day.
- * - At 0 banked days, LP is lost daily (lpLossPerDecay).
+ *
+ * TFT — Master+ only (per Riot FAQ):
+ * - Bank up to 14 games; 1 banked game removed per idle day.
+ * - LP loss: Master −50, Grandmaster −150, Challenger −250.
  */
 export function calculateDecay(
   rankData: RankData[],
   matchHistory: MatchSummary[],
+  options: CalculateDecayOptions,
   nowMs: number = Date.now()
 ): DecayResult {
-  const soloQueue = rankData.find((q) => q.queueType === "RANKED_SOLO_5x5");
+  const queueEntry = rankData.find((q) => q.queueType === options.queueType);
 
-  if (!soloQueue) {
+  if (!queueEntry) {
     return emptyDecayResult();
   }
 
-  const tier = soloQueue.tier.toUpperCase();
+  const tier = queueEntry.tier.toUpperCase();
+  const noDecayTiers =
+    options.ruleset === 'tft' ? TFT_NO_DECAY_TIERS : LOL_NO_DECAY_TIERS;
+  const decayConfigTable =
+    options.ruleset === 'tft' ? TFT_DECAY_CONFIG : LOL_DECAY_CONFIG;
 
-  if (NO_DECAY_TIERS.has(tier)) {
+  if (noDecayTiers.has(tier)) {
     return emptyDecayResult({
       tier,
-      leaguePoints: soloQueue.leaguePoints,
+      leaguePoints: queueEntry.leaguePoints,
       bankedDays: Infinity,
       maxBankedDays: Infinity,
       daysUntilDecay: Infinity,
     });
   }
 
-  const config = getDecayConfig(tier);
+  const config = decayConfigTable[tier];
   if (!config) {
-    return emptyDecayResult({ tier, leaguePoints: soloQueue.leaguePoints });
+    return emptyDecayResult({ tier, leaguePoints: queueEntry.leaguePoints });
   }
 
-  const { maxBankedDays, bankedDaysPerMatch, initialDays, lpLossPerDecay } =
-    config;
+  const { maxBankedDays, bankedDaysPerMatch, initialDays, lpLossPerDecay } = config;
 
   if (matchHistory.length === 0) {
     return {
@@ -113,7 +154,7 @@ export function calculateDecay(
       lastMatchAt: null,
       daysSinceLastGame: Infinity,
       tier,
-      leaguePoints: soloQueue.leaguePoints,
+      leaguePoints: queueEntry.leaguePoints,
     };
   }
 
@@ -124,7 +165,6 @@ export function calculateDecay(
   const oldestMatch = sortedMatches[0];
   const latestMatch = sortedMatches[sortedMatches.length - 1];
 
-  // Start with full initial protection at the oldest visible match window.
   let bankedDays = initialDays;
   let cursor = oldestMatch.timestamp;
 
@@ -150,6 +190,6 @@ export function calculateDecay(
     lastMatchAt: latestMatch.timestamp,
     daysSinceLastGame,
     tier,
-    leaguePoints: soloQueue.leaguePoints,
+    leaguePoints: queueEntry.leaguePoints,
   };
 }

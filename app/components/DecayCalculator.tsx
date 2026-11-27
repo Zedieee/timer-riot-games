@@ -12,6 +12,10 @@ import {
   updateCachedData,
 } from '@/lib/decay/storage';
 import { VALID_REGIONS } from '@/lib/decay/regions';
+import {
+  DECAY_QUEUE_CONFIG,
+  type DecayQueueMode,
+} from '@/lib/decay/queues';
 import type { DecayApiResponse, RiotRegion, SavedDecayAccount } from '@/lib/decay/types';
 
 function formatDate(timestamp: number | null): string {
@@ -36,15 +40,19 @@ function formatTier(tier: string | null): string {
   return tier.charAt(0) + tier.slice(1).toLowerCase();
 }
 
-function getStatusMeta(data: DecayApiResponse) {
+function getStatusMeta(
+  data: DecayApiResponse,
+  queueConfig: (typeof DECAY_QUEUE_CONFIG)[DecayQueueMode]
+) {
   const { decay } = data;
+  const minTierLabel = queueConfig.ruleset === 'tft' ? 'Master' : 'Diamond';
 
   if (!decay.isDecayEligible) {
     return {
       tone: 'safe' as const,
       title: 'No decay risk',
-      subtitle: `Below Diamond · LP is safe at ${formatTier(decay.tier)}`,
-      detail: 'Ranked decay only applies to Diamond and above.',
+      subtitle: `Below ${minTierLabel} · LP is safe at ${formatTier(decay.tier)}`,
+      detail: `Ranked decay only applies to ${minTierLabel} and above.`,
     };
   }
 
@@ -53,7 +61,7 @@ function getStatusMeta(data: DecayApiResponse) {
       tone: 'danger' as const,
       title: 'Decay active',
       subtitle: `Losing ${decay.lpLossPerDecay} LP every day`,
-      detail: 'Play a ranked solo game to start banking days again.',
+      detail: `Play a ${queueConfig.playNoun} to start banking protection again.`,
       progress: 0,
     };
   }
@@ -93,8 +101,14 @@ const toneStyles = {
   },
 };
 
-function DecayStatusCard({ data }: { data: DecayApiResponse }) {
-  const meta = getStatusMeta(data);
+function DecayStatusCard({
+  data,
+  queueConfig,
+}: {
+  data: DecayApiResponse;
+  queueConfig: (typeof DECAY_QUEUE_CONFIG)[DecayQueueMode];
+}) {
+  const meta = getStatusMeta(data, queueConfig);
   const styles = toneStyles[meta.tone];
   const progress = 'progress' in meta ? meta.progress : 100;
 
@@ -138,10 +152,12 @@ function DecayStatusCard({ data }: { data: DecayApiResponse }) {
 
 function ResultsPanel({
   data,
+  queueConfig,
   refreshing,
   onRefresh,
 }: {
   data: DecayApiResponse | null;
+  queueConfig: (typeof DECAY_QUEUE_CONFIG)[DecayQueueMode];
   refreshing: boolean;
   onRefresh: () => void;
 }) {
@@ -158,9 +174,9 @@ function ResultsPanel({
     );
   }
 
-  const meta = getStatusMeta(data);
+  const meta = getStatusMeta(data, queueConfig);
   const { decay, rankData } = data;
-  const soloQueue = rankData.find((q) => q.queueType === 'RANKED_SOLO_5x5');
+  const activeQueue = rankData.find((q) => q.queueType === queueConfig.rankQueueType);
 
   const stats = [
     {
@@ -173,7 +189,11 @@ function ResultsPanel({
       value: decay.isDecayEligible
         ? `${decay.bankedDays}/${decay.maxBankedDays}`
         : 'N/A',
-      hint: decay.isDecayEligible ? `${decay.lpLossPerDecay} LP/day` : 'Diamond+ only',
+      hint: decay.isDecayEligible
+        ? `${decay.lpLossPerDecay} LP/day`
+        : queueConfig.ruleset === 'tft'
+          ? 'Master+ only'
+          : 'Diamond+ only',
     },
     {
       label: 'Matches',
@@ -214,14 +234,14 @@ function ResultsPanel({
 
       <div className="flex flex-1 flex-col gap-5 p-5">
         <RankEmblem
-          tier={soloQueue?.tier}
-          rank={soloQueue?.rank}
-          leaguePoints={soloQueue?.leaguePoints}
-          wins={soloQueue?.wins}
-          losses={soloQueue?.losses}
+          tier={activeQueue?.tier}
+          rank={activeQueue?.rank}
+          leaguePoints={activeQueue?.leaguePoints}
+          wins={activeQueue?.wins}
+          losses={activeQueue?.losses}
         />
 
-        <DecayStatusCard data={data} />
+        <DecayStatusCard data={data} queueConfig={queueConfig} />
 
         <div className="grid grid-cols-3 gap-3">
           {stats.map((stat) => (
@@ -313,7 +333,25 @@ function CachedAccountPicker({
   );
 }
 
-export default function DecayCalculator() {
+export type DecayCalculatorProps = {
+  /** Queue tracked by this page instance */
+  initialQueueMode?: DecayQueueMode;
+  /** When more than one, a queue switcher is shown (e.g. Solo / Flex) */
+  allowedQueueModes?: DecayQueueMode[];
+  title?: string;
+  subtitle?: string;
+  badge?: string;
+};
+
+export default function DecayCalculator({
+  initialQueueMode = 'solo',
+  allowedQueueModes = ['solo'],
+  title = 'LoL Decay Calculator',
+  subtitle = 'Free ranked decay calculator for Diamond, Master, and Challenger.',
+  badge = 'Diamond+',
+}: DecayCalculatorProps) {
+  const [queueMode, setQueueMode] = useState<DecayQueueMode>(initialQueueMode);
+  const queueConfig = DECAY_QUEUE_CONFIG[queueMode];
   const [accounts, setAccounts] = useState<SavedDecayAccount[]>([]);
   const [selectedPuuid, setSelectedPuuid] = useState<string | null>(null);
   const [activeData, setActiveData] = useState<DecayApiResponse | null>(null);
@@ -330,15 +368,21 @@ export default function DecayCalculator() {
   useEffect(() => {
     const saved = loadSavedAccounts();
     setAccounts(saved);
-    if (saved.length > 0) {
-      const first = saved[0];
+    const forQueue = saved.filter(
+      (a) => (a.queueMode ?? a.cachedData.queueMode ?? 'solo') === queueMode
+    );
+    if (forQueue.length > 0) {
+      const first = forQueue[0];
       setSelectedPuuid(first.puuid);
       setActiveData(first.cachedData);
       setGameName(first.gameName);
       setTagLine(first.tagLine);
       setRegion(first.region);
+    } else {
+      setSelectedPuuid(null);
+      setActiveData(null);
     }
-  }, []);
+  }, [queueMode]);
 
   useEffect(() => {
     function handlePointerDown(event: MouseEvent) {
@@ -407,7 +451,8 @@ export default function DecayCalculator() {
       (account) =>
         account.gameName.toLowerCase() === trimmedName.toLowerCase() &&
         account.tagLine.toLowerCase() === trimmedTag.toLowerCase() &&
-        account.region === region
+        account.region === region &&
+        (account.queueMode ?? account.cachedData.queueMode ?? 'solo') === queueMode
     );
 
     if (cachedMatch) {
@@ -421,6 +466,7 @@ export default function DecayCalculator() {
         gameName: trimmedName,
         tagLine: trimmedTag,
         region,
+        queue: queueMode,
       });
       await fetchDecay(params);
     } catch (err) {
@@ -431,7 +477,11 @@ export default function DecayCalculator() {
   };
 
   const handleRefresh = async () => {
-    const account = accounts.find((a) => a.puuid === selectedPuuid);
+    const account = accounts.find(
+      (a) =>
+        a.puuid === selectedPuuid &&
+        (a.queueMode ?? a.cachedData.queueMode ?? 'solo') === queueMode
+    );
     if (!account) return;
 
     setError(null);
@@ -442,6 +492,7 @@ export default function DecayCalculator() {
         gameName: account.gameName,
         tagLine: account.tagLine,
         region: account.region,
+        queue: queueMode,
       });
       await fetchDecay(params, { refresh: true, account });
     } catch (err) {
@@ -469,16 +520,37 @@ export default function DecayCalculator() {
         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.22em] text-[#C8AA6E]">
-              Diamond+
+              {badge}
             </p>
             <h1 className="text-3xl font-bold tracking-tight text-[#F0E6D2] sm:text-4xl">
-              LoL Decay Calculator
+              {title}
             </h1>
           </div>
-          <p className="max-w-md text-sm text-[#A09B8C] sm:text-right">
-            Free ranked decay calculator for Diamond, Master, and Challenger.
-          </p>
+          <p className="max-w-md text-sm text-[#A09B8C] sm:text-right">{subtitle}</p>
         </div>
+
+        {allowedQueueModes.length > 1 ? (
+          <div className="mb-5 flex flex-wrap gap-2">
+            {allowedQueueModes.map((mode) => {
+              const cfg = DECAY_QUEUE_CONFIG[mode];
+              const active = mode === queueMode;
+              return (
+                <button
+                  key={mode}
+                  type="button"
+                  onClick={() => setQueueMode(mode)}
+                  className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                    active
+                      ? 'border-[#C8AA6E]/50 bg-[#C8AA6E]/12 text-[#F0E6D2]'
+                      : 'border-[rgba(200,170,110,0.12)] bg-[#111318]/80 text-[#A09B8C] hover:border-[#C8AA6E]/30'
+                  }`}
+                >
+                  {cfg.label}
+                </button>
+              );
+            })}
+          </div>
+        ) : null}
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,380px)_1fr] lg:gap-6">
           <section className="rounded-[1.5rem] border border-[rgba(200,170,110,0.12)] bg-[#111318]/90 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.28)] backdrop-blur-sm">
@@ -571,14 +643,22 @@ export default function DecayCalculator() {
                 </div>
               ) : null}
 
-              {accounts.length > 0 ? (
+              {accounts.filter(
+                (a) => (a.queueMode ?? a.cachedData.queueMode ?? 'solo') === queueMode
+              ).length > 0 ? (
                 <div className="flex flex-wrap gap-1.5 pt-1">
-                {accounts.slice(0, 6).map((account) => {
+                {accounts
+                  .filter(
+                    (a) =>
+                      (a.queueMode ?? a.cachedData.queueMode ?? 'solo') === queueMode
+                  )
+                  .slice(0, 6)
+                  .map((account) => {
                   const isActive = account.puuid === selectedPuuid;
                   const tier = account.cachedData.decay.tier;
                   return (
                     <button
-                      key={account.puuid}
+                      key={`${account.puuid}:${account.queueMode ?? 'solo'}`}
                       type="button"
                       onClick={() => applyCachedAccount(account)}
                       className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs transition ${
@@ -605,6 +685,7 @@ export default function DecayCalculator() {
 
           <ResultsPanel
             data={activeData}
+            queueConfig={queueConfig}
             refreshing={refreshing}
             onRefresh={handleRefresh}
           />
@@ -615,10 +696,24 @@ export default function DecayCalculator() {
             How decay is calculated
           </summary>
           <div className="mt-3 grid gap-2 pb-1 text-sm text-[#A09B8C] sm:grid-cols-2">
-            <p>Diamond: 28 initial days, +7 per game, max 28, −50 LP/day.</p>
-            <p>Master+: 14 initial days, +1 per game, max 14, −75 LP/day.</p>
-            <p>Based on your latest ~20 ranked solo games (queue 420).</p>
-            <p>Refresh syncs rank, Riot ID, and match history from Riot.</p>
+            {queueConfig.ruleset === 'tft' ? (
+              <>
+                <p>Master: bank up to 14 games, −50 LP per idle day.</p>
+                <p>Grandmaster: −150 LP/day · Challenger: −250 LP/day.</p>
+                <p>Based on your latest ~20 TFT ranked games (queue 1100).</p>
+                <p>Diamond and below do not decay in TFT.</p>
+              </>
+            ) : (
+              <>
+                <p>Diamond: 28 initial days, +7 per game, max 28, −50 LP/day.</p>
+                <p>Master+: 14 initial days, +1 per game, max 14, −75 LP/day.</p>
+                <p>
+                  Based on your latest ~20 {queueConfig.label} games (queue{' '}
+                  {queueConfig.matchQueueId}).
+                </p>
+                <p>Refresh syncs rank, Riot ID, and match history from Riot.</p>
+              </>
+            )}
           </div>
         </details>
       </main>
