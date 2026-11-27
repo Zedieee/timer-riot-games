@@ -1,3 +1,5 @@
+import type { DecayQueueMode } from './queues';
+
 export type RiotRegion =
   | "NA"
   | "EUW"
@@ -51,6 +53,7 @@ export type DecayApiResponse = {
   tagLine: string;
   region: string;
   regionServer: string;
+  queueMode: DecayQueueMode;
   rankData: RankData[];
   matchHistory: MatchSummary[];
   decay: DecayResult;
@@ -63,6 +66,7 @@ export type SavedDecayAccount = {
   tagLine: string;
   region: RiotRegion;
   regionServer: string;
+  queueMode: DecayQueueMode;
   cachedData: DecayApiResponse;
   savedAt: number;
 };

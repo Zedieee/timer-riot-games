@@ -41,11 +41,21 @@ export default function ToolsPage() {
     },
     {
       title: 'LoL Decay Calculator',
-      description: 'Free decay calculator for Diamond, Master, Grandmaster and Challenger — banked days, LP risk, and last ranked game',
+      description:
+        'Solo/Duo or Flex — banked days, LP risk, and last ranked game for Diamond+',
       href: '/lol-decay-calculator',
       icon: '⏳',
-      features: ['Banked days estimate', 'Last ranked game', 'Browser cache', 'Riot API refresh'],
+      features: ['Solo & Flex queues', 'Banked days', 'Last ranked game', 'Riot API refresh'],
       tag: 'Diamond+',
+    },
+    {
+      title: 'TFT Decay Calculator',
+      description:
+        'TFT ranked decay for Master+ — banked games, LP loss rates, and your last ranked TFT match',
+      href: '/tft-decay-calculator',
+      icon: '🎲',
+      features: ['Master+ only', 'Banked games', 'LP/day by tier', 'TFT match history'],
+      tag: 'TFT',
     },
     {
       title: 'Rank Climb Calculator',
