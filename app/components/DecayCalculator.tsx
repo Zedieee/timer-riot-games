@@ -7,9 +7,11 @@ import RankEmblem from '@/app/components/RankEmblem';
 import SupportButton from '@/app/components/SupportButton';
 import { getRankEmblemUrl, getTierTheme } from '@/lib/decay/rankAssets';
 import {
+  groupSavedAccounts,
   loadSavedAccounts,
   saveAccountFromResponse,
   updateCachedData,
+  type SavedPlayerGroup,
 } from '@/lib/decay/storage';
 import { VALID_REGIONS } from '@/lib/decay/regions';
 import {
@@ -267,46 +269,49 @@ function ResultsPanel({
 }
 
 function CachedAccountPicker({
-  accounts,
+  players,
   query,
   onSelect,
   visible,
 }: {
-  accounts: SavedDecayAccount[];
+  players: SavedPlayerGroup[];
   query: string;
-  onSelect: (account: SavedDecayAccount) => void;
+  onSelect: (player: SavedPlayerGroup) => void;
   visible: boolean;
 }) {
   const filtered = useMemo(() => {
     const normalized = query.trim().toLowerCase();
-    if (!normalized) return accounts.slice(0, 6);
+    if (!normalized) return players.slice(0, 6);
 
-    return accounts
-      .filter((account) => {
-        const full = `${account.gameName}#${account.tagLine}`.toLowerCase();
+    return players
+      .filter((player) => {
+        const full = `${player.gameName}#${player.tagLine}`.toLowerCase();
         return (
           full.includes(normalized) ||
-          account.gameName.toLowerCase().includes(normalized) ||
-          account.tagLine.toLowerCase().includes(normalized)
+          player.gameName.toLowerCase().includes(normalized) ||
+          player.tagLine.toLowerCase().includes(normalized)
         );
       })
       .slice(0, 6);
-  }, [accounts, query]);
+  }, [players, query]);
 
   if (!visible || filtered.length === 0) return null;
 
   return (
     <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-[rgba(200,170,110,0.16)] bg-[#0A0E12]/98 shadow-2xl shadow-black/40 backdrop-blur-xl">
       <ul className="max-h-48 overflow-y-auto py-1">
-        {filtered.map((account) => {
-          const tier = account.cachedData.decay.tier;
+        {filtered.map((player) => {
+          const tier = player.representative.cachedData.decay.tier;
           const theme = getTierTheme(tier);
+          const queues = player.queues
+            .map((mode) => DECAY_QUEUE_CONFIG[mode].shortLabel)
+            .join(' · ');
           return (
-            <li key={account.puuid}>
+            <li key={player.puuid}>
               <button
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
-                onClick={() => onSelect(account)}
+                onClick={() => onSelect(player)}
                 className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[#C8AA6E]/8"
               >
                 <img
@@ -317,11 +322,11 @@ function CachedAccountPicker({
                 />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-medium text-[#F0E6D2]">
-                    {account.gameName}
-                    <span className="text-[#C8AA6E]">#{account.tagLine}</span>
+                    {player.gameName}
+                    <span className="text-[#C8AA6E]">#{player.tagLine}</span>
                   </p>
                   <p className="text-xs" style={{ color: theme.accent }}>
-                    {account.region} · {formatTier(tier)}
+                    {player.region} · {queues}
                   </p>
                 </div>
               </button>
@@ -437,6 +442,47 @@ export default function DecayCalculator({
     setTagFocused(false);
   };
 
+  const syncSavedPlayer = async (player: {
+    puuid: string;
+    gameName: string;
+    tagLine: string;
+    region: RiotRegion;
+  }) => {
+    setError(null);
+    setGameName(player.gameName);
+    setTagLine(player.tagLine);
+    setRegion(player.region);
+    setNameFocused(false);
+    setTagFocused(false);
+    setLoading(true);
+
+    const existing = accounts.find(
+      (account) =>
+        account.puuid === player.puuid &&
+        (account.queueMode ?? account.cachedData.queueMode ?? 'solo') === queueMode
+    );
+
+    try {
+      const params = new URLSearchParams({
+        gameName: player.gameName,
+        tagLine: player.tagLine,
+        region: player.region,
+        queue: queueMode,
+      });
+      await fetchDecay(
+        params,
+        existing ? { refresh: true, account: existing } : undefined
+      );
+    } catch (err) {
+      if (existing) {
+        applyCachedAccount(existing);
+      }
+      setError(err instanceof Error ? err.message : 'Something went wrong');
+    } finally {
+      setLoading(false);
+    }
+  };
+
   const handleSearch = async (event: React.FormEvent) => {
     event.preventDefault();
     setError(null);
@@ -502,14 +548,16 @@ export default function DecayCalculator({
     }
   };
 
+  const savedPlayers = useMemo(() => groupSavedAccounts(accounts), [accounts]);
+
   const tagSuggestions = useMemo(() => {
     const normalizedName = gameName.trim().toLowerCase();
     if (!normalizedName) return [];
 
-    return accounts.filter(
-      (account) => account.gameName.toLowerCase() === normalizedName
+    return savedPlayers.filter(
+      (player) => player.gameName.toLowerCase() === normalizedName
     );
-  }, [accounts, gameName]);
+  }, [savedPlayers, gameName]);
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-[#000000] via-[#07090D] to-[#0A0E12]">
@@ -569,10 +617,12 @@ export default function DecayCalculator({
                   className="w-full rounded-xl border border-[rgba(200,170,110,0.14)] bg-[#0A0E12]/90 px-3.5 py-3 text-sm text-[#F0E6D2] outline-none transition placeholder:text-[#5B5A56] focus:border-[#C8AA6E]/60 focus:ring-2 focus:ring-[#C8AA6E]/15"
                 />
                 <CachedAccountPicker
-                  accounts={accounts}
+                  players={savedPlayers}
                   query={gameName}
                   visible={nameFocused}
-                  onSelect={applyCachedAccount}
+                  onSelect={(player) => {
+                    void syncSavedPlayer(player);
+                  }}
                 />
               </div>
 
@@ -593,16 +643,18 @@ export default function DecayCalculator({
                   {tagFocused && tagSuggestions.length > 0 ? (
                     <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-[rgba(200,170,110,0.16)] bg-[#0A0E12]/98 shadow-2xl backdrop-blur-xl">
                       <ul className="py-1">
-                        {tagSuggestions.map((account) => (
-                          <li key={account.puuid}>
+                        {tagSuggestions.map((player) => (
+                          <li key={player.puuid}>
                             <button
                               type="button"
                               onMouseDown={(event) => event.preventDefault()}
-                              onClick={() => applyCachedAccount(account)}
+                              onClick={() => {
+                                void syncSavedPlayer(player);
+                              }}
                               className="flex w-full items-center justify-between px-3 py-2 text-left text-sm transition hover:bg-[#C8AA6E]/8"
                             >
-                              <span className="text-[#F0E6D2]">#{account.tagLine}</span>
-                              <span className="text-xs text-[#A09B8C]">{account.region}</span>
+                              <span className="text-[#F0E6D2]">#{player.tagLine}</span>
+                              <span className="text-xs text-[#A09B8C]">{player.region}</span>
                             </button>
                           </li>
                         ))}
