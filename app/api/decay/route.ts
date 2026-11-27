@@ -142,10 +142,18 @@ export async function GET(request: NextRequest) {
   ]);
 
   if ("error" in rankResult) {
+    const httpStatus =
+      rankResult.status === 403 || rankResult.status === 401 ? 503 : rankResult.status;
     return NextResponse.json(
       { error: rankResult.error },
-      { status: rankResult.status }
+      { status: httpStatus }
     );
+  }
+
+  if (queueConfig.riotAccountGame === "tft" && rankResult.length === 0) {
+    return NextResponse.json({
+      error: "This Riot account has no TFT ranked games on this server yet.",
+    }, { status: 404 });
   }
 
   const decay = calculateDecay(rankResult, matchHistory, {
@@ -219,14 +227,22 @@ async function getRankDataFromPuuid(
   product: RiotApiProduct
 ): Promise<RankData[] | { error: string; status: number }> {
   if (queueConfig.riotAccountGame === "tft") {
-    const url = `https://${regionServer}.api.riotgames.com/tft/league/v1/entries/by-puuid/${puuid}`;
+    const url = `https://${regionServer}.api.riotgames.com/tft/league/v1/by-puuid/${puuid}`;
     const response = await fetchRiotApi<TftLeagueEntry[]>(url, { product: "tft" });
 
     if (isRiotApiError(response)) {
+      if (response.status === 404) {
+        return [];
+      }
       return { error: "Error retrieving TFT rank data", status: response.status };
     }
 
-    const entries: RankData[] = (response ?? []).map((row) => ({
+    const rows = Array.isArray(response) ? response : [];
+    const rankedTft = rows.filter(
+      (row) => row.queueType === queueConfig.rankQueueType || !row.queueType
+    );
+
+    const entries: RankData[] = rankedTft.map((row) => ({
       queueType: row.queueType ?? queueConfig.rankQueueType,
       tier: row.tier ?? "UNRANKED",
       rank: row.rank ?? "",
