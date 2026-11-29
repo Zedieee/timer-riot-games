@@ -80,11 +80,11 @@ function buildFaq(
   return [
     {
       question: `How much LP do you need for ${tierLabel} on ${region}?`,
-      answer: `You currently need about ${lpText} to reach ${tierLabel} on ${region} (${regionLabel}). The cutoff is the LP of the last player inside the ${tierLabel} slots and shifts as the ladder moves.`,
+      answer: `You currently need ${lpText} to reach ${tierLabel} on ${region} (${regionLabel}). That is one LP more than the last player who would hold a ${tierLabel} spot after decayed players drop and the players above them rise.`,
     },
     {
       question: `How is the ${tierLabel} cutoff calculated?`,
-      answer: `${tierLabel} is capped by slots, so we rank every apex player (Challenger, Grandmaster and Master) by League Points using Riot's official League API and read the LP at the ${tierLabel} cutoff position. This avoids counting decayed players Riot has not demoted yet. We refresh it every 30 minutes.`,
+      answer: `${tierLabel} is capped by slots. We rank Challenger, Grandmaster and Master by LP, see which decayed players fall out and which players below them take those spots, then set the cutoff one LP above the last player who keeps a spot. We refresh it every 30 minutes.`,
     },
     {
       question: `Does the ${tierLabel} LP cutoff change during the day?`,
@@ -217,6 +217,13 @@ export default async function LpCutoffPage({
             and the{' '}
             <Link href="/lol-decay-calculator" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
               LP decay calculator
+            </Link>
+            . Teamfight Tactics has its own ladder:{' '}
+            <Link
+              href={`/tft-lp-cutoff/${regionSlug(region)}/${tier}`}
+              className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]"
+            >
+              TFT {tierLabel} LP cutoff
             </Link>
             .
           </p>

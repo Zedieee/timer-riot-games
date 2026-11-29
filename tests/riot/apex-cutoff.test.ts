@@ -42,15 +42,27 @@ describe('computeApexCutoffs', () => {
 
     const result = computeApexCutoffs(challenger, grandmaster, master);
 
-    // 4 challenger slots -> 4th highest LP overall.
-    expect(result.challenger).toEqual({ cutoffLp: 1256, playerCount: 4 });
-    // 4 + 4 = 8th highest LP overall.
-    expect(result.grandmaster).toEqual({ cutoffLp: 900, playerCount: 4 });
+    // 4 challenger slots -> pass the player holding the 4th spot (1256).
+    expect(result.challenger).toEqual({ cutoffLp: 1257, playerCount: 4 });
+    // 4 + 4 = pass the player holding the 8th spot (900).
+    expect(result.grandmaster).toEqual({ cutoffLp: 901, playerCount: 4 });
+  });
+
+  it('sets the climb bar one LP above the last player who would promote', () => {
+    // Eight Challenger spots. The bottom four have decayed; four Grandmasters
+    // outrank them and will take those spots. The last of those four sits at
+    // 1300, so 1300 LP ties them and does not get you in.
+    const challenger = [2000, 1900, 1800, 1700, 600, 500, 400, 300];
+    const grandmaster = [1600, 1500, 1400, 1300, 200];
+
+    const result = computeApexCutoffs(challenger, grandmaster, []);
+
+    expect(result.challenger).toEqual({ cutoffLp: 1301, playerCount: 8 });
   });
 
   it('clamps to available players when the ladder is smaller than the slots', () => {
     const result = computeApexCutoffs([300, 250], [], []);
-    expect(result.challenger).toEqual({ cutoffLp: 250, playerCount: 2 });
+    expect(result.challenger).toEqual({ cutoffLp: 251, playerCount: 2 });
     expect(result.grandmaster).toBeNull();
   });
 

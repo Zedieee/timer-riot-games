@@ -15,6 +15,10 @@
       "schedule": "*/30 * * * *"
     },
     {
+      "path": "/api/cron/sync-tft-lp-cutoffs",
+      "schedule": "15,45 * * * *"
+    },
+    {
       "path": "/api/cron/news/run",
       "schedule": "0 * * * *"
     },

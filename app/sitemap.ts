@@ -81,15 +81,21 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   }
 
   const lpCutoffRoutes: MetadataRoute.Sitemap = CUTOFF_REGIONS.flatMap((region) =>
-    CUTOFF_TIERS.map((tier) => {
-      const path = `/lp-cutoff/${regionSlug(region)}/${tier}`;
+    CUTOFF_TIERS.flatMap((tier) => {
       const isTopLanding =
         tier === 'challenger' && (region === 'NA' || region === 'EUW' || region === 'KR');
-      return {
-        url: `${SITE_URL}${path}`,
-        changeFrequency: 'daily' as const,
-        priority: isTopLanding ? 0.92 : 0.86,
-      };
+      return [
+        {
+          url: `${SITE_URL}/lp-cutoff/${regionSlug(region)}/${tier}`,
+          changeFrequency: 'daily' as const,
+          priority: isTopLanding ? 0.92 : 0.86,
+        },
+        {
+          url: `${SITE_URL}/tft-lp-cutoff/${regionSlug(region)}/${tier}`,
+          changeFrequency: 'daily' as const,
+          priority: isTopLanding ? 0.9 : 0.84,
+        },
+      ];
     })
   );
 

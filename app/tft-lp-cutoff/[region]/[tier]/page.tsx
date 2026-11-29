@@ -1,0 +1,258 @@
+import type { Metadata } from 'next';
+import Link from 'next/link';
+import { notFound } from 'next/navigation';
+import Navigation from '@/app/components/Navigation';
+import AdSense from '@/app/components/AdSense';
+import LpCutoffChart from '@/app/components/LpCutoffChart';
+import LpCutoffSelector from '@/app/components/LpCutoffSelector';
+import { FaqJsonLd, type FaqItem } from '@/lib/seo/faq-json-ld';
+import { pageMetadata, absoluteUrl } from '@/lib/seo/site';
+import {
+  CUTOFF_REGIONS,
+  REGION_LABELS,
+  TIER_LABELS,
+  parseRegionSlug,
+  parseTierSlug,
+  regionSlug,
+} from '@/lib/cutoff/config';
+import { getCutoffSnapshots } from '@/lib/cutoff/storage';
+import { summarizeCutoff } from '@/lib/cutoff/summarize';
+import { TFT_RANKED_QUEUE_TYPE } from '@/lib/decay/queues';
+import type { ApexTier } from '@/lib/riot/apex-cutoff';
+import type { RiotRegion } from '@/lib/decay/types';
+
+export const dynamic = 'force-dynamic';
+export const revalidate = 0;
+
+const BASE_PATH = '/tft-lp-cutoff';
+
+type RouteParams = { region: string; tier: string };
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<RouteParams>;
+}): Promise<Metadata> {
+  const { region: regionParam, tier: tierParam } = await params;
+  const region = parseRegionSlug(regionParam);
+  const tier = parseTierSlug(tierParam);
+
+  if (!region || !tier) {
+    return { title: 'TFT LP Cutoff Not Found' };
+  }
+
+  const tierLabel = TIER_LABELS[tier];
+  const regionLabel = REGION_LABELS[region];
+
+  return pageMetadata({
+    title: `TFT ${tierLabel} LP Cutoff in ${region} (${regionLabel}) – Live Tracker`,
+    description: `How much LP you need for TFT ${tierLabel} on ${region} (${regionLabel}). Live Teamfight Tactics ranked cutoff, updated every 30 minutes, with a 30-day trend.`,
+    path: `${BASE_PATH}/${regionSlug(region)}/${tier}`,
+    keywords: [
+      `tft ${tierLabel.toLowerCase()} cutoff ${region}`,
+      `tft ${tierLabel.toLowerCase()} lp ${region}`,
+      `how much lp for tft ${tierLabel.toLowerCase()}`,
+      'tft challenger cutoff',
+      'tft grandmaster lp',
+    ],
+  });
+}
+
+function formatUpdatedAgo(iso: string): string {
+  const diffMs = Date.now() - new Date(iso).getTime();
+  const minutes = Math.max(0, Math.round(diffMs / 60000));
+  if (minutes < 1) return 'just now';
+  if (minutes < 60) return `${minutes} minute${minutes === 1 ? '' : 's'} ago`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `${hours} hour${hours === 1 ? '' : 's'} ago`;
+  const days = Math.round(hours / 24);
+  return `${days} day${days === 1 ? '' : 's'} ago`;
+}
+
+function buildFaq(
+  region: RiotRegion,
+  tier: ApexTier,
+  cutoffLp: number | null
+): FaqItem[] {
+  const tierLabel = TIER_LABELS[tier];
+  const regionLabel = REGION_LABELS[region];
+  const lpText = cutoffLp !== null ? `${cutoffLp} LP` : 'a live LP value';
+
+  return [
+    {
+      question: `How much LP do you need for TFT ${tierLabel} on ${region}?`,
+      answer: `You currently need ${lpText} to reach TFT ${tierLabel} on ${region} (${regionLabel}). That is one LP more than the last player who would hold a ${tierLabel} spot after decayed players drop and the players above them rise.`,
+    },
+    {
+      question: `How is the TFT ${tierLabel} cutoff calculated?`,
+      answer: `TFT ${tierLabel} is capped by slots on the ranked ladder. We rank Challenger, Grandmaster and Master by LP, see which decayed players fall out and which players below them take those spots, then set the cutoff one LP above the last player who keeps a spot. We refresh it every 30 minutes.`,
+    },
+    {
+      question: `Is the TFT ${tierLabel} cutoff the same as League of Legends?`,
+      answer: `No. Teamfight Tactics and League of Legends use separate ladders, so the LP to reach ${tierLabel} on ${region} is different in each game. This page tracks TFT ranked only.`,
+    },
+  ];
+}
+
+export default async function TftLpCutoffPage({
+  params,
+}: {
+  params: Promise<RouteParams>;
+}) {
+  const { region: regionParam, tier: tierParam } = await params;
+  const region = parseRegionSlug(regionParam);
+  const tier = parseTierSlug(tierParam);
+
+  if (!region || !tier) {
+    notFound();
+  }
+
+  const tierLabel = TIER_LABELS[tier];
+  const regionLabel = REGION_LABELS[region];
+
+  const series = await getCutoffSnapshots(region, tier, 30, TFT_RANKED_QUEUE_TYPE);
+  const { latest, deltaLp, comparisonHours } = summarizeCutoff(series, 48);
+
+  const faqItems = buildFaq(region, tier, latest?.cutoffLp ?? null);
+  const otherTier: ApexTier = tier === 'challenger' ? 'grandmaster' : 'challenger';
+  const otherRegions = CUTOFF_REGIONS.filter((r) => r !== region);
+
+  return (
+    <div className="min-h-screen bg-[#090B10] flex flex-col">
+      <Navigation />
+      <FaqJsonLd items={faqItems} />
+
+      <div className="hidden xl:block">
+        <div className="fixed left-6 top-1/2 -translate-y-1/2 z-20">
+          <AdSense adSlot="2056946334" style={{ display: 'block', width: 160, height: 600 }} />
+        </div>
+      </div>
+      <div className="hidden xl:block">
+        <div className="fixed right-6 top-1/2 -translate-y-1/2 z-20">
+          <AdSense adSlot="2152315107" style={{ display: 'block', width: 160, height: 600 }} />
+        </div>
+      </div>
+
+      <main className="max-w-[960px] mx-auto px-6 sm:px-8 py-12 sm:py-16 flex-1 w-full" role="main">
+        <section className="mb-8 max-w-xl">
+          <h1 className="text-3xl text-[#EDE8DC] md:text-4xl">
+            How much <span className="text-[#E0C17A]">LP</span> for TFT {tierLabel} in {region}?
+          </h1>
+          <p className="mt-3 text-sm md:text-base text-[#9C978E] leading-relaxed">
+            Live Teamfight Tactics cutoff for {regionLabel}. Pick your server and rank to see the LP you need on the ranked ladder.
+          </p>
+        </section>
+
+        <div className="bg-[#12151C] border border-white/10 rounded-2xl p-6 sm:p-8">
+          <LpCutoffSelector region={region} tier={tier} basePath={BASE_PATH} />
+
+          <div className="mt-8 text-center">
+            <p className="text-sm uppercase tracking-[0.14em] text-[#9C978E]">You will need</p>
+            <p className="font-display mt-2 text-5xl text-[#EDE8DC] md:text-6xl">
+              {latest ? `${latest.cutoffLp} LP` : '—'}
+            </p>
+
+            {deltaLp !== null ? (
+              <p
+                className={`mt-2 text-sm font-semibold ${
+                  deltaLp >= 0 ? 'text-emerald-400' : 'text-red-400'
+                }`}
+              >
+                {deltaLp >= 0 ? '+' : ''}
+                {deltaLp} LP since {comparisonHours} hours ago
+              </p>
+            ) : null}
+
+            {latest ? (
+              <p className="mt-1 text-xs text-[#6E6A63]">
+                {latest.playerCount} TFT {tierLabel} players · last updated{' '}
+                {formatUpdatedAgo(latest.capturedAt)}
+              </p>
+            ) : (
+              <p className="mt-1 text-xs text-[#6E6A63]">
+                Data is syncing — check back shortly.
+              </p>
+            )}
+          </div>
+        </div>
+
+        <div className="mt-8">
+          <LpCutoffChart
+            series={series}
+            title={`${region} TFT ${tierLabel} LP cutoff — last 30 days`}
+          />
+        </div>
+
+        <section className="mt-10 border-t border-white/10 pt-8">
+          <h2 className="text-lg text-[#EDE8DC] mb-2">Other TFT cutoffs</h2>
+          <p className="text-sm text-[#9C978E] mb-3">
+            Compare with{' '}
+            <Link
+              href={`${BASE_PATH}/${regionSlug(region)}/${otherTier}`}
+              className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]"
+            >
+              TFT {TIER_LABELS[otherTier]} on {region}
+            </Link>{' '}
+            or switch server:
+          </p>
+          <div className="flex flex-wrap gap-2">
+            {otherRegions.map((r) => (
+              <Link
+                key={r}
+                href={`${BASE_PATH}/${regionSlug(r)}/${tier}`}
+                className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-[#9C978E] hover:text-[#EDE8DC] hover:border-[#E0C17A]/70 transition-colors"
+              >
+                {r} TFT {tierLabel}
+              </Link>
+            ))}
+          </div>
+          <p className="mt-4 text-sm text-[#9C978E]">
+            Planning the set reset? Check the{' '}
+            <Link href="/tft" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+              TFT set end timer
+            </Link>{' '}
+            and the{' '}
+            <Link href="/tft-decay-calculator" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+              TFT decay calculator
+            </Link>
+            . League of Legends uses a different ladder:{' '}
+            <Link
+              href={`/lp-cutoff/${regionSlug(region)}/${tier}`}
+              className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]"
+            >
+              {region} {tierLabel} LP cutoff
+            </Link>
+            .
+          </p>
+        </section>
+
+        <section className="mt-10">
+          <h2 className="text-2xl text-[#EDE8DC] mb-4">TFT {tierLabel} cutoff FAQ</h2>
+          <div className="space-y-3">
+            {faqItems.map((item) => (
+              <details
+                key={item.question}
+                className="border-t border-white/10 py-4"
+              >
+                <summary className="cursor-pointer text-[#EDE8DC] font-semibold">
+                  {item.question}
+                </summary>
+                <p className="mt-2 text-sm text-[#9C978E] leading-relaxed">{item.answer}</p>
+              </details>
+            ))}
+          </div>
+        </section>
+
+        <p className="text-center text-[11px] text-[#6E6A63] mt-10">
+          Data sourced from the Riot Games TFT League API ·{' '}
+          <a
+            href={absoluteUrl(`/api/tft-lp-cutoff?region=${region}&tier=${tier}`)}
+            className="hover:text-[#9C978E] underline-offset-2 hover:underline"
+          >
+            JSON API
+          </a>
+        </p>
+      </main>
+    </div>
+  );
+}

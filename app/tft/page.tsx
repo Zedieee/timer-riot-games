@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Link from 'next/link';
 import CountdownTimer from '../components/CountdownTimer';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
@@ -123,6 +124,13 @@ export default async function TftPage() {
               This page focuses specifically on TFT, while the main LoL Season Timer page tracks the League of Legends
               ranked season and its splits. You can freely swap between both timers depending on whether you are
               grinding Summoner&apos;s Rift or composing TFT boards.
+            </p>
+            <p className="text-[#9C978E] leading-relaxed text-[0.9375rem] mt-4">
+              Climbing for the set? See the live{' '}
+              <Link href="/tft-lp-cutoff/na/challenger" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+                TFT Challenger LP cutoff
+              </Link>
+              .
             </p>
           </section>
         </div>
