@@ -14,6 +14,16 @@ export function absoluteUrl(path: string = '/'): string {
   return `${SITE_URL}${normalized}`;
 }
 
+/** Share card generated from the page title. News articles pass their own image instead. */
+export function shareImage(title: string): string {
+  const params = new URLSearchParams({ title, category: 'riot' });
+  return absoluteUrl(`/api/og?${params.toString()}`);
+}
+
+function shareImageMeta(title: string) {
+  return [{ url: shareImage(title), width: 1200, height: 630, alt: title }];
+}
+
 export const INDEXABLE_ROBOTS: Metadata['robots'] = {
   index: true,
   follow: true,
@@ -36,19 +46,33 @@ export function pageMetadata(input: {
   keywords?: Metadata['keywords'];
 }): Metadata {
   const url = absoluteUrl(input.path);
+  const title = input.title;
+  const images = title ? shareImageMeta(title) : undefined;
+  const callerHasImages = Boolean(
+    input.openGraph && 'images' in input.openGraph && input.openGraph.images
+  );
 
   return {
-    ...(input.title ? { title: input.title } : {}),
+    ...(title ? { title } : {}),
     ...(input.description ? { description: input.description } : {}),
     ...(input.keywords ? { keywords: input.keywords } : {}),
     alternates: { canonical: url },
     robots: input.robots ?? INDEXABLE_ROBOTS,
-    openGraph: input.openGraph ?? {
+    openGraph: {
       url,
       type: 'website',
-      ...(input.title ? { title: input.title } : {}),
+      siteName: SITE_NAME,
+      ...(title ? { title } : {}),
       ...(input.description ? { description: input.description } : {}),
+      ...input.openGraph,
+      ...(!callerHasImages && images ? { images } : {}),
     },
-    ...(input.twitter ? { twitter: input.twitter } : {}),
+    twitter: {
+      card: 'summary_large_image',
+      ...(title ? { title } : {}),
+      ...(input.description ? { description: input.description } : {}),
+      ...input.twitter,
+      ...(!input.twitter?.images && images ? { images: images.map((image) => image.url) } : {}),
+    },
   };
 }

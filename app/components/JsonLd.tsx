@@ -1,55 +1,23 @@
-interface JsonLdSplit {
-  splitNumber: number;
-  splitName: string | null;
-  startDate: string;
-  endDate: string;
-}
+import { SITE_NAME, SITE_URL } from '@/lib/seo/site';
+import type { FaqItem } from '@/lib/seo/faq-json-ld';
 
 interface JsonLdProps {
   seasonName: string;
   startDate: string;
-  endDate: string;
-  splits?: JsonLdSplit[];
+  faqs: FaqItem[];
 }
 
-export default function JsonLd({ seasonName, startDate, endDate, splits }: JsonLdProps) {
+export default function JsonLd({ seasonName, startDate, faqs }: JsonLdProps) {
   const seasonYear = new Date(startDate).getUTCFullYear();
-
-  const formattedSeasonEnd = new Date(endDate).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-
-  const splitFaqEntities = (splits || []).map((split) => {
-    const end = new Date(split.endDate).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric',
-    });
-
-    const splitLabel = split.splitName
-      ? `${seasonName} Split ${split.splitNumber} (${split.splitName})`
-      : `${seasonName} Split ${split.splitNumber}`;
-
-    return {
-      '@type': 'Question',
-      name: `When does LoL ${splitLabel} end?`,
-      acceptedAnswer: {
-        '@type': 'Answer',
-        text: `LoL ${splitLabel} ends on ${end}. This timer tracks the exact countdown until the split finishes so you know how long you have left for ranked rewards.`,
-      },
-    };
-  });
 
   const structuredData = [
     // WebApplication
     {
       '@context': 'https://schema.org',
       '@type': 'WebApplication',
-      name: 'LoL Season Timer',
+      name: SITE_NAME,
       description: `Live countdown timer for the current League of Legends ranked season (${seasonName}). Track when the season and its splits end, including Season ${seasonYear} Split 1, Split 2, and Split 3.`,
-      url: 'https://endofseasontracker.com',
+      url: SITE_URL,
       applicationCategory: 'Utility',
       operatingSystem: 'Web Browser',
       offers: {
@@ -71,44 +39,28 @@ export default function JsonLd({ seasonName, startDate, endDate, splits }: JsonL
     {
       '@context': 'https://schema.org',
       '@type': 'Organization',
-      name: 'LoL Timer',
-      url: 'https://endofseasontracker.com',
-      logo: 'https://endofseasontracker.com/icon.png',
+      name: SITE_NAME,
+      url: SITE_URL,
+      logo: `${SITE_URL}/icon.png`,
       description: 'Your source for League of Legends season information, split end dates, news, and countdown timers.',
-      sameAs: [
-        'https://twitter.com/loltimer', // Añadir cuando tengas
-      ],
     },
-    // WebSite con SearchAction
     {
       '@context': 'https://schema.org',
       '@type': 'WebSite',
-      name: 'LoL Season Timer',
-      url: 'https://endofseasontracker.com',
-      potentialAction: {
-        '@type': 'SearchAction',
-        target: {
-          '@type': 'EntryPoint',
-          urlTemplate: 'https://endofseasontracker.com/news?search={search_term_string}',
-        },
-        'query-input': 'required name=search_term_string',
-      },
+      name: SITE_NAME,
+      url: SITE_URL,
     },
-    // FAQ específico de fechas de fin de temporada y splits
     {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: [
-        {
-          '@type': 'Question',
-          name: `When does the LoL ${seasonName} ranked season end?`,
-          acceptedAnswer: {
-            '@type': 'Answer',
-            text: `The current League of Legends ranked season (${seasonName}) is scheduled to end on ${formattedSeasonEnd}. This site provides a live countdown so you always know exactly how much time you have left.`,
-          },
+      mainEntity: faqs.map((item) => ({
+        '@type': 'Question',
+        name: item.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: item.answer,
         },
-        ...splitFaqEntities,
-      ],
+      })),
     },
   ];
 

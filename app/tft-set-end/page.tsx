@@ -3,7 +3,9 @@ import CountdownTimer from '../components/CountdownTimer';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import TftJsonLd from '../components/TftJsonLd';
+import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
 import { getTftSeasonData } from '../api/lib/getTftSeasonData';
+import { shareImage } from '@/lib/seo/site';
 import Link from 'next/link';
 
 export const revalidate = 300;
@@ -11,8 +13,11 @@ export const revalidate = 300;
 export async function generateMetadata(): Promise<Metadata> {
   const { setNumber, setName, seasonName } = await getTftSeasonData();
 
+  const title = `When Does TFT Set ${setNumber} End? - ${seasonName} Countdown`;
+  const image = shareImage(title);
+
   return {
-    title: `When Does TFT Set ${setNumber} End? - ${seasonName} Countdown`,
+    title,
     description: `Live TFT set end countdown for Teamfight Tactics Set ${setNumber} (${setName}), showing the exact time left before the next set begins.`,
     keywords: [
       `when does tft set ${setNumber} end`,
@@ -32,11 +37,13 @@ export async function generateMetadata(): Promise<Metadata> {
       description: `Track Teamfight Tactics Set ${setNumber} (${setName}) with a live countdown and FAQ.`,
       url: 'https://endofseasontracker.com/tft-set-end',
       type: 'website',
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
       title: `TFT Set ${setNumber} End Countdown - ${seasonName}`,
       description: `Live countdown for Teamfight Tactics Set ${setNumber} end date.`,
+      images: [image],
     },
   };
 }
@@ -49,7 +56,26 @@ export default async function TftSetEndPage() {
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
       <Navigation />
-      <TftJsonLd seasonName={setName} startDate={startDate} endDate={endDate} />
+      <TftJsonLd seasonName={setName} startDate={startDate} />
+      <FaqJsonLd
+        items={[
+          {
+            question: 'Will the next set start immediately?',
+            answer:
+              'TFT sets usually swap within a couple of days after the end date while the patch rolls out globally. Expect a brief downtime and then placements for the new set.',
+          },
+          {
+            question: 'Do ranks reset for every set?',
+            answer:
+              'Yes. Each set applies a soft reset to your rank and requires new placement matches. Your previous MMR influences your starting point.',
+          },
+          {
+            question: 'Where can I see League timers?',
+            answer:
+              "For Summoner's Rift, use the LoL season end countdown or the ranked reset timer.",
+          },
+        ]}
+      />
 
       <div className="hidden xl:block">
         <div className="fixed left-6 top-1/2 -translate-y-1/2 z-20">

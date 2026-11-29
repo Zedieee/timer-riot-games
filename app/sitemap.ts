@@ -62,11 +62,8 @@ const staticPriorities: Record<string, number> = {
 };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
-
   const staticRoutes: MetadataRoute.Sitemap = staticPaths.map((path) => ({
     url: `${SITE_URL}${path === '/' ? '' : path}`,
-    lastModified: now,
     changeFrequency: path === '/' || path.includes('season') || path.includes('split') || path.startsWith('/tft') ? 'daily' : 'weekly',
     priority: staticPriorities[path] ?? 0.75,
   }));
@@ -90,7 +87,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         tier === 'challenger' && (region === 'NA' || region === 'EUW' || region === 'KR');
       return {
         url: `${SITE_URL}${path}`,
-        lastModified: now,
         changeFrequency: 'daily' as const,
         priority: isTopLanding ? 0.92 : 0.86,
       };
