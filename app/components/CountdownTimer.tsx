@@ -170,70 +170,58 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
   }, [defaultSplitNumber, endDate, splits]);
 
   return (
-    <div className="flex flex-col items-center w-full text-center mb-12">
-      {/* Season Badge */}
-      <div className="inline-block mb-12">
-        <span className="text-sm font-bold tracking-[0.15em] text-[#C8AA6E] px-5 py-2 border border-[rgba(200,170,110,0.12)] rounded-full bg-[rgba(200,170,110,0.05)]">
-          {seasonName.toUpperCase()}
-        </span>
+    <div className="flex w-full flex-col items-center text-center">
+      <p className="mb-6 text-sm text-[#9C978E]">{seasonName}</p>
+
+      <div className="mb-6 flex flex-wrap items-end justify-center">
+        {(
+          [
+            { value: String(timeLeft.days), label: 'Days', gold: false },
+            { value: String(timeLeft.hours).padStart(2, '0'), label: 'Hours', gold: false },
+            { value: String(timeLeft.minutes).padStart(2, '0'), label: 'Minutes', gold: false },
+            { value: String(timeLeft.seconds).padStart(2, '0'), label: 'Seconds', gold: true },
+          ] as const
+        ).map((unit, index) => (
+          <div key={unit.label} className="flex items-end">
+            {index > 0 ? (
+              <span aria-hidden className="font-display mb-7 px-2 text-4xl text-white/20 md:px-3 md:text-5xl">
+                /
+              </span>
+            ) : null}
+            <div className="flex min-w-[4.2rem] flex-col items-center gap-2 md:min-w-[5.5rem]">
+              <div
+                className={`font-display text-6xl leading-none tabular-nums sm:text-7xl md:text-[5.75rem] ${
+                  unit.gold ? 'text-[#E0C17A]' : 'text-[#F4EFE4]'
+                }`}
+              >
+                {unit.value}
+              </div>
+              <div className="text-xs text-[#6E6A63]">{unit.label}</div>
+            </div>
+          </div>
+        ))}
       </div>
       
-      {/* Countdown */}
-      <div className="flex justify-center gap-8 md:gap-12 mb-6 flex-wrap">
-        <div className="flex flex-col items-center gap-3">
-          <div className="text-7xl md:text-[5rem] font-extrabold leading-none tracking-[-0.04em] text-[#F0E6D2] tabular-nums">
-            {timeLeft.days}
-          </div>
-          <div className="text-sm font-semibold text-[#5B5A56] uppercase tracking-[0.05em]">
-            Days
-          </div>
-        </div>
-        <div className="flex flex-col items-center gap-3">
-          <div className="text-7xl md:text-[5rem] font-extrabold leading-none tracking-[-0.04em] text-[#F0E6D2] tabular-nums">
-            {String(timeLeft.hours).padStart(2, '0')}
-          </div>
-          <div className="text-sm font-semibold text-[#5B5A56] uppercase tracking-[0.05em]">
-            Hours
-          </div>
-        </div>
-        <div className="flex flex-col items-center gap-3">
-          <div className="text-7xl md:text-[5rem] font-extrabold leading-none tracking-[-0.04em] text-[#F0E6D2] tabular-nums">
-            {String(timeLeft.minutes).padStart(2, '0')}
-          </div>
-          <div className="text-sm font-semibold text-[#5B5A56] uppercase tracking-[0.05em]">
-            Minutes
-          </div>
-        </div>
-        <div className="flex flex-col items-center gap-3">
-          <div className="text-7xl md:text-[5rem] font-extrabold leading-none tracking-[-0.04em] text-[#F0E6D2] tabular-nums">
-            {String(timeLeft.seconds).padStart(2, '0')}
-          </div>
-          <div className="text-sm font-semibold text-[#5B5A56] uppercase tracking-[0.05em]">
-            Seconds
-          </div>
-        </div>
-      </div>
-      
-      <p className="text-base text-[#A09B8C] font-medium mb-16">
+      <p className="mb-10 text-sm text-[#9C978E]">
         {selectedSplitNumber && targetLabel !== 'season'
           ? `until ${targetLabel} ends`
           : 'until season ends'}
       </p>
       
       {/* Progress Card */}
-      <div className="max-w-[640px] w-full mx-auto mb-12 p-6 sm:p-8 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl">
+      <div className="mx-auto mb-10 w-full max-w-[640px] border-t border-white/10 pt-8">
         <div className="flex justify-between items-start gap-4 mb-5">
           <div className="text-left">
-            <span className="text-sm font-semibold text-[#A09B8C] uppercase tracking-[0.05em]">
+            <span className="text-sm text-[#9C978E]">
               Season Progress
             </span>
             {currentSplitLabel && (
-              <p className="text-xs text-[#5B5A56] mt-1 normal-case tracking-normal">
+                <p className="mt-1 text-xs text-[#6E6A63]">
                 Currently in {currentSplitLabel}
               </p>
             )}
           </div>
-          <span className="text-2xl font-bold text-[#C8AA6E] tabular-nums shrink-0">
+          <span className="shrink-0 text-2xl font-semibold tabular-nums text-[#E0C17A]">
             {progress.toFixed(1)}%
           </span>
         </div>
@@ -256,24 +244,24 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
                     style={{ flexBasis: `${split.widthPercent}%`, flexGrow: 0, flexShrink: 0 }}
                   >
                     <div
-                      className={`relative h-3 rounded-full overflow-hidden ${
+                      className={`relative h-1 overflow-hidden ${
                         split.isUpcoming
                           ? 'bg-[rgba(255,255,255,0.04)] ring-1 ring-inset ring-[rgba(200,170,110,0.08)]'
                           : 'bg-[rgba(200,170,110,0.08)]'
                       }`}
                     >
                       {split.isComplete && (
-                        <div className="absolute inset-0 bg-gradient-to-r from-[#0BC6E3] to-[#0891b2] rounded-full" />
+                        <div className="absolute inset-0 bg-[#0BC6E3]" />
                       )}
 
                       {split.isCurrent && (
                         <>
                           <div
-                            className="absolute inset-y-0 left-0 rounded-full bg-gradient-to-r from-[#C8AA6E] via-[#D4B574] to-[#E8C97A] transition-all duration-1000 shadow-[0_0_12px_rgba(200,170,110,0.35)]"
+                            className="absolute inset-y-0 left-0 bg-[#E0C17A] transition-all duration-1000"
                             style={{ width: `${split.progressPercent}%` }}
                           />
                           <div
-                            className="absolute top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#F0E6D2] shadow-[0_0_8px_rgba(240,230,210,0.8)] transition-all duration-1000"
+                            className="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#F4EFE4] transition-all duration-1000"
                             style={{ left: `calc(${split.progressPercent}% - 4px)` }}
                           />
                         </>
@@ -289,16 +277,16 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
                       <div
                         className={`absolute -right-[5px] top-1/2 -translate-y-1/2 z-10 w-2.5 h-2.5 rounded-full border-2 ${
                           split.isComplete
-                            ? 'bg-[#0BC6E3] border-[#111318]'
+                            ? 'bg-[#0BC6E3] border-[#12151C]'
                             : split.isCurrent
-                              ? 'bg-[#C8AA6E] border-[#111318] shadow-[0_0_6px_rgba(200,170,110,0.6)]'
-                              : 'bg-[#1a1f28] border-[rgba(200,170,110,0.2)]'
+                              ? 'border-[#12151C] bg-[#E0C17A]'
+                              : 'border-white/15 bg-[#1a1f28]'
                         }`}
                       />
                     )}
 
                     {/* End date under segment */}
-                    <div className="mt-2 text-[10px] text-[#5B5A56] text-right truncate">{endLabel}</div>
+                    <div className="mt-2 truncate text-right text-[10px] text-[#6E6A63]">{endLabel}</div>
 
                     {/* Clickable split label */}
                     <button
@@ -318,25 +306,25 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
                       }}
                     >
                       <span
-                        className={`block text-[10px] sm:text-[11px] font-bold uppercase tracking-[0.08em] truncate transition-colors ${
+                        className={`font-display block truncate text-sm transition-colors ${
                           selectedSplitNumber === split.splitNumber
-                            ? 'text-[#C8AA6E]'
+                            ? 'text-[#E0C17A]'
                             : split.isCurrent
-                              ? 'text-[#F0E6D2] group-hover:text-[#C8AA6E]'
+                              ? 'text-[#EDE8DC] group-hover:text-[#E0C17A]'
                               : split.isComplete
                                 ? 'text-[#0BC6E3]/80 group-hover:text-[#0BC6E3]'
-                                : 'text-[#5B5A56] group-hover:text-[#A09B8C]'
+                                : 'text-[#6E6A63] group-hover:text-[#9C978E]'
                         }`}
                       >
                         {label}
                       </span>
                       <span
-                        className={`inline-flex mt-0.5 items-center gap-1 text-[9px] font-semibold uppercase tracking-wider ${
+                        className={`mt-0.5 inline-flex items-center gap-1 text-[11px] ${
                           split.isComplete
                             ? 'text-[#0BC6E3]/70'
                             : split.isCurrent
-                              ? 'text-[#C8AA6E]'
-                              : 'text-[#5B5A56]'
+                              ? 'text-[#E0C17A]'
+                              : 'text-[#6E6A63]'
                         }`}
                       >
                         {split.isComplete && (
@@ -349,7 +337,7 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
                         )}
                         {split.isCurrent && (
                           <>
-                            <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C8AA6E] animate-pulse" />
+                            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E0C17A]" />
                             Active
                           </>
                         )}
@@ -362,8 +350,8 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
             </div>
 
             <div className="mt-5 flex justify-center">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-[rgba(200,170,110,0.06)] border border-[rgba(200,170,110,0.2)] text-[10px] font-medium text-[#A09B8C]">
-                <span className="inline-block w-1.5 h-1.5 rounded-full bg-[#C8AA6E]" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#6E6A63]">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E0C17A]" />
                 Tap a split to focus the countdown
               </span>
             </div>
@@ -371,7 +359,7 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
         ) : (
           <div className="h-3 bg-[rgba(200,170,110,0.1)] rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#0BC6E3] to-[#C8AA6E] rounded-full transition-all duration-1000"
+              className="h-full rounded-full bg-[#E0C17A] transition-all duration-1000"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -381,10 +369,8 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
       {/* Season Dates */}
       <div className="flex justify-center items-center gap-8">
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-[#5B5A56] uppercase tracking-[0.1em]">
-            Started
-          </span>
-          <span className="text-sm font-semibold text-[#A09B8C]">
+          <span className="text-xs text-[#6E6A63]">Started</span>
+          <span className="text-sm text-[#9C978E]">
             {new Date(startDate).toLocaleDateString('en-US', { 
               year: 'numeric', 
               month: 'long', 
@@ -392,12 +378,10 @@ export default function CountdownTimer({ startDate, endDate, seasonName, splits,
             })}
           </span>
         </div>
-        <div className="w-px h-10 bg-[rgba(200,170,110,0.12)]"></div>
+        <div className="h-10 w-px bg-white/10"></div>
         <div className="flex flex-col gap-2">
-          <span className="text-xs font-semibold text-[#5B5A56] uppercase tracking-[0.1em]">
-            Ends
-          </span>
-          <span className="text-sm font-semibold text-[#A09B8C]">
+          <span className="text-xs text-[#6E6A63]">Ends</span>
+          <span className="text-sm text-[#9C978E]">
             {new Date(endDate).toLocaleDateString('en-US', { 
               year: 'numeric', 
               month: 'long', 

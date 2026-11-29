@@ -32,13 +32,13 @@ export default function RankEmblem({
 
   if (!tier) {
     return (
-      <div className="flex items-center gap-4 rounded-2xl border border-[rgba(200,170,110,0.08)] bg-[#0A0E12]/70 p-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-[rgba(200,170,110,0.1)] bg-[#111318] text-sm text-[#5B5A56]">
+      <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#090B10]/70 p-4">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-[#12151C] text-sm text-[#6E6A63]">
           ?
         </div>
         <div>
-          <p className="text-lg font-semibold text-[#F0E6D2]">No solo queue rank</p>
-          <p className="text-sm text-[#A09B8C]">No ranked solo data for this season</p>
+          <p className="text-lg font-semibold text-[#EDE8DC]">No solo queue rank</p>
+          <p className="text-sm text-[#9C978E]">No ranked solo data for this season</p>
         </div>
       </div>
     );
@@ -46,7 +46,7 @@ export default function RankEmblem({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-[rgba(200,170,110,0.1)] bg-gradient-to-r ${theme.gradient} to-[#0A0E12]/80 ${
+      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-r ${theme.gradient} to-[#090B10]/80 ${
         compact ? 'p-4' : 'p-5'
       }`}
     >
@@ -74,7 +74,7 @@ export default function RankEmblem({
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5B5A56]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6A63]">
             Solo queue rank
           </p>
           <h3
@@ -86,14 +86,14 @@ export default function RankEmblem({
 
           <div className="mt-3 flex items-end justify-between gap-3">
             <div>
-              <p className="text-3xl font-bold leading-none text-[#F0E6D2]">{leaguePoints}</p>
-              <p className="mt-1 text-xs uppercase tracking-wide text-[#A09B8C]">League Points</p>
+              <p className="text-3xl font-bold leading-none text-[#EDE8DC]">{leaguePoints}</p>
+              <p className="mt-1 text-xs uppercase tracking-wide text-[#9C978E]">League Points</p>
             </div>
 
             {typeof wins === 'number' && typeof losses === 'number' ? (
-              <div className="rounded-full border border-[rgba(200,170,110,0.12)] bg-[#0A0E12]/60 px-3 py-1.5 text-xs text-[#A09B8C]">
+              <div className="rounded-full border border-white/10 bg-[#090B10]/60 px-3 py-1.5 text-xs text-[#9C978E]">
                 <span className="font-semibold text-emerald-400">{wins}W</span>
-                <span className="mx-1 text-[#5B5A56]">·</span>
+                <span className="mx-1 text-[#6E6A63]">·</span>
                 <span className="font-semibold text-red-400">{losses}L</span>
               </div>
             ) : null}
@@ -101,11 +101,11 @@ export default function RankEmblem({
 
           {!apex ? (
             <div className="mt-3">
-              <div className="mb-1.5 flex justify-between text-[10px] uppercase tracking-wide text-[#5B5A56]">
+              <div className="mb-1.5 flex justify-between text-[10px] uppercase tracking-wide text-[#6E6A63]">
                 <span>Division LP</span>
                 <span>{lpPercent}/100</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-[#0A0E12]">
+              <div className="h-2 overflow-hidden rounded-full bg-[#090B10]">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
@@ -117,7 +117,7 @@ export default function RankEmblem({
               </div>
             </div>
           ) : (
-            <p className="mt-3 text-xs text-[#A09B8C]">
+            <p className="mt-3 text-xs text-[#9C978E]">
               Apex tier · relative ladder position
             </p>
           )}

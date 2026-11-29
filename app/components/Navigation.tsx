@@ -111,7 +111,7 @@ function DropdownPanel({
       <div className="grid gap-4 sm:grid-cols-2 p-1">
         {group.sections.map((section) => (
           <div key={section.title}>
-            <p className="px-3 pb-2 text-[0.65rem] font-bold uppercase tracking-[0.14em] text-[#C8AA6E]/80">
+            <p className="px-3 pb-2 text-xs font-medium text-[#6E6A63]">
               {section.title}
             </p>
             <ul className="space-y-0.5">
@@ -120,11 +120,11 @@ function DropdownPanel({
                   <Link
                     href={link.href}
                     onClick={onNavigate}
-                    className="block rounded-lg px-3 py-2 transition-colors hover:bg-[rgba(200,170,110,0.08)]"
+                    className="block rounded-lg px-3 py-2 transition-colors hover:bg-white/5"
                   >
-                    <span className="block text-sm font-semibold text-[#F0E6D2]">{link.label}</span>
+                    <span className="block text-sm font-medium text-[#EDE8DC]">{link.label}</span>
                     {link.description ? (
-                      <span className="mt-0.5 block text-xs text-[#A09B8C]">{link.description}</span>
+                      <span className="mt-0.5 block text-xs text-[#9C978E]">{link.description}</span>
                     ) : null}
                   </Link>
                 </li>
@@ -143,11 +143,11 @@ function DropdownPanel({
           <Link
             href={link.href}
             onClick={onNavigate}
-            className="block rounded-lg px-3 py-2 transition-colors hover:bg-[rgba(200,170,110,0.08)]"
+            className="block rounded-lg px-3 py-2 transition-colors hover:bg-white/5"
           >
-            <span className="block text-sm font-semibold text-[#F0E6D2]">{link.label}</span>
+            <span className="block text-sm font-medium text-[#EDE8DC]">{link.label}</span>
             {link.description ? (
-              <span className="mt-0.5 block text-xs text-[#A09B8C]">{link.description}</span>
+              <span className="mt-0.5 block text-xs text-[#9C978E]">{link.description}</span>
             ) : null}
           </Link>
         </li>
@@ -179,8 +179,10 @@ function DesktopNavItem({ group }: { group: NavGroup }) {
     return (
       <Link
         href={group.href}
-        className={`font-semibold transition-colors ${
-          active ? 'text-[#C8AA6E]' : 'text-[#A09B8C] hover:text-[#F0E6D2]'
+        className={`text-sm font-medium transition-colors ${
+          active
+            ? 'text-[#EDE8DC] underline decoration-[#E0C17A] decoration-2 underline-offset-[10px]'
+            : 'text-[#9C978E] hover:text-[#EDE8DC]'
         }`}
       >
         {group.label}
@@ -195,8 +197,10 @@ function DesktopNavItem({ group }: { group: NavGroup }) {
         onClick={() => setOpen((value) => !value)}
         aria-expanded={open}
         aria-haspopup="true"
-        className={`inline-flex items-center gap-1.5 font-semibold transition-colors ${
-          active ? 'text-[#C8AA6E]' : 'text-[#A09B8C] hover:text-[#F0E6D2]'
+        className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${
+          active
+            ? 'text-[#EDE8DC] underline decoration-[#E0C17A] decoration-2 underline-offset-[10px]'
+            : 'text-[#9C978E] hover:text-[#EDE8DC]'
         }`}
       >
         {group.label}
@@ -215,7 +219,7 @@ function DesktopNavItem({ group }: { group: NavGroup }) {
       </button>
 
       {open ? (
-        <div className="absolute left-0 top-[calc(100%+0.75rem)] z-50 min-w-[18rem] rounded-xl border border-[rgba(200,170,110,0.16)] bg-[#0A0E12]/98 p-2 shadow-2xl shadow-black/40 backdrop-blur-xl sm:min-w-[28rem]">
+        <div className="absolute left-0 top-[calc(100%+0.75rem)] z-50 min-w-[18rem] rounded-2xl border border-white/10 bg-[#12151C] p-2 shadow-2xl shadow-black/50 sm:min-w-[28rem]">
           <DropdownPanel group={group} onNavigate={() => setOpen(false)} />
         </div>
       ) : null}
@@ -234,11 +238,11 @@ export default function Navigation() {
   }, [pathname]);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-[rgba(200,170,110,0.12)] bg-black/40 backdrop-blur-xl">
+    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#090B10]/90 backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-6 py-4 sm:px-8">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="shrink-0 text-lg font-extrabold tracking-tight text-[#C8AA6E]">
-            EndOfSeasonTracker
+          <Link href="/" className="font-display shrink-0 text-[1.7rem] italic leading-none text-[#EDE8DC]">
+            End of Season
           </Link>
 
           <div className="hidden items-center gap-6 text-sm lg:flex xl:gap-8">
@@ -252,7 +256,7 @@ export default function Navigation() {
           <button
             type="button"
             onClick={() => setMobileOpen((value) => !value)}
-            className="text-[#C8AA6E] transition-colors hover:text-[#F0E6D2] lg:hidden"
+            className="text-[#EDE8DC] transition-colors hover:text-[#E0C17A] lg:hidden"
             aria-label="Toggle menu"
             aria-expanded={mobileOpen}
           >
@@ -275,7 +279,7 @@ export default function Navigation() {
         </div>
 
         {mobileOpen ? (
-          <div className="mt-4 border-t border-[rgba(200,170,110,0.12)] pt-4 lg:hidden">
+          <div className="mt-4 border-t border-white/10 pt-4 lg:hidden">
             <div className="flex flex-col gap-2">
               {navGroups.map((group) => {
                 if (group.href) {
@@ -284,8 +288,8 @@ export default function Navigation() {
                     <Link
                       key={group.id}
                       href={group.href}
-                      className={`rounded-lg px-3 py-2 text-sm font-semibold transition-colors ${
-                        active ? 'text-[#C8AA6E]' : 'text-[#A09B8C] hover:text-[#F0E6D2]'
+                      className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                        active ? 'text-[#E0C17A]' : 'text-[#9C978E] hover:text-[#EDE8DC]'
                       }`}
                     >
                       {group.label}
@@ -297,12 +301,12 @@ export default function Navigation() {
                 const active = isGroupActive(pathname, group);
 
                 return (
-                  <div key={group.id} className="rounded-lg border border-[rgba(200,170,110,0.08)]">
+                  <div key={group.id} className="rounded-xl border border-white/10">
                     <button
                       type="button"
                       onClick={() => setMobileSection(expanded ? null : group.id)}
-                      className={`flex w-full items-center justify-between px-3 py-2 text-sm font-semibold ${
-                        active ? 'text-[#C8AA6E]' : 'text-[#A09B8C]'
+                      className={`flex w-full items-center justify-between px-3 py-2 text-sm font-medium ${
+                        active ? 'text-[#E0C17A]' : 'text-[#9C978E]'
                       }`}
                     >
                       {group.label}
@@ -320,7 +324,7 @@ export default function Navigation() {
                       </svg>
                     </button>
                     {expanded ? (
-                      <div className="border-t border-[rgba(200,170,110,0.08)] px-1 py-2">
+                      <div className="border-t border-white/10 bg-[#12151C] px-1 py-2">
                         <DropdownPanel group={group} onNavigate={() => setMobileOpen(false)} />
                       </div>
                     ) : null}

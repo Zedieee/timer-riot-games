@@ -13,7 +13,7 @@ export default function UnsubscribePage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex items-center justify-center text-[#A09B8C]">
+        <div className="min-h-screen bg-[#090B10] flex items-center justify-center text-[#9C978E]">
           Loading...
         </div>
       }

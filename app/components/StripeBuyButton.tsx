@@ -33,13 +33,13 @@ export default function StripeBuyButton({ variant = 'footer', buyButtonId }: Str
       ? [
           'inline-flex items-center justify-center',
           'w-full',
-          'rounded-lg border border-[rgba(200,170,110,0.12)]',
+          'rounded-lg border border-white/10',
           'bg-black/30 backdrop-blur-md',
           'px-2 py-1',
         ].join(' ')
       : [
           'inline-flex items-center justify-center',
-          'rounded-xl border border-[rgba(200,170,110,0.12)]',
+          'rounded-xl border border-white/10',
           'bg-black/20 backdrop-blur-md',
           'px-3 py-2',
         ].join(' ');
@@ -60,7 +60,7 @@ export default function StripeBuyButton({ variant = 'footer', buyButtonId }: Str
             <button
               type="button"
               aria-label="Mexico"
-              className="flex w-full items-center justify-center gap-2 rounded-md border border-[rgba(200,170,110,0.12)] bg-black/20 px-2 py-2 text-sm hover:bg-black/30"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-black/20 px-2 py-2 text-sm hover:bg-black/30"
               onClick={() => setSelectedCountry('mx')}
             >
               <span aria-hidden="true">🇲🇽</span>
@@ -71,7 +71,7 @@ export default function StripeBuyButton({ variant = 'footer', buyButtonId }: Str
             <button
               type="button"
               aria-label="United States"
-              className="flex w-full items-center justify-center gap-2 rounded-md border border-[rgba(200,170,110,0.12)] bg-black/20 px-2 py-2 text-sm hover:bg-black/30"
+              className="flex w-full items-center justify-center gap-2 rounded-md border border-white/10 bg-black/20 px-2 py-2 text-sm hover:bg-black/30"
               onClick={() => setSelectedCountry('us')}
             >
               <span aria-hidden="true">🇺🇸</span>

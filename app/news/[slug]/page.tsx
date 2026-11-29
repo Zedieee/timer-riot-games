@@ -20,7 +20,7 @@ export const revalidate = 60;
 export const dynamic = 'force-dynamic';
 
 const categoryColors = {
-  riot: 'bg-[#C8AA6E]',
+  riot: 'bg-[#E0C17A]',
   esports: 'bg-[#0BC6E3]',
   streamers: 'bg-purple-500',
   patches: 'bg-emerald-500',
@@ -114,7 +114,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
+    <div className="min-h-screen bg-[#090B10]">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
       <ArticleViewTracker slug={slug} />
       <Navigation />
@@ -130,14 +130,14 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             className="object-cover"
             sizes="100vw"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A0E12] via-[#0A0E12]/70 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#090B10] via-[#090B10]/70 to-transparent" />
           <div className="absolute bottom-0 left-0 right-0 max-w-4xl mx-auto px-6 sm:px-8 pb-10">
             <span
               className={`${categoryColors[article.category]} text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider`}
             >
               {categoryLabels[article.category]}
             </span>
-            <h1 className="text-3xl sm:text-5xl font-bold text-[#F0E6D2] mt-4 tracking-tight leading-tight">
+            <h1 className="text-3xl sm:text-5xl font-bold text-[#EDE8DC] mt-4 tracking-tight leading-tight">
               {article.title}
             </h1>
           </div>
@@ -146,7 +146,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         <div className="max-w-4xl mx-auto px-6 sm:px-8 py-10">
           <Link
             href="/news"
-            className="inline-flex items-center gap-2 text-[#C8AA6E] hover:text-[#F0E6D2] transition-colors mb-8 text-sm font-semibold"
+            className="inline-flex items-center gap-2 text-[#E0C17A] hover:text-[#EDE8DC] transition-colors mb-8 text-sm font-semibold"
           >
             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
@@ -154,7 +154,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             Back to News
           </Link>
 
-          <div className="flex flex-wrap items-center gap-3 text-[#5B5A56] text-sm mb-8 pb-8 border-b border-[rgba(200,170,110,0.12)]">
+          <div className="flex flex-wrap items-center gap-3 text-[#6E6A63] text-sm mb-8 pb-8 border-b border-white/10">
             <time dateTime={article.publishedAt}>
               {new Date(article.publishedAt).toLocaleDateString('en-US', {
                 month: 'long',
@@ -172,7 +172,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
             )}
           </div>
 
-          <p className="text-xl text-[#A09B8C] leading-relaxed mb-12 font-medium">{article.excerpt}</p>
+          <p className="text-xl text-[#9C978E] leading-relaxed mb-12 font-medium">{article.excerpt}</p>
 
           <div className="article-body">
             <ArticlePortableText value={article.body} />
@@ -180,12 +180,12 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
           <InContentAd />
 
-          <div className="mt-12 pt-8 border-t border-[rgba(200,170,110,0.12)]">
+          <div className="mt-12 pt-8 border-t border-white/10">
             <a
               href={article.sourceUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-[#C8AA6E] hover:text-[#0BC6E3] transition-colors font-semibold"
+              className="inline-flex items-center gap-2 text-[#E0C17A] hover:text-[#0BC6E3] transition-colors font-semibold"
             >
               Read original article at {article.sourceName || 'source'}
               <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -200,14 +200,14 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
           </div>
 
           {related.length > 0 && (
-            <section className="mt-16 pt-10 border-t border-[rgba(200,170,110,0.12)]">
-              <h2 className="text-2xl font-bold text-[#F0E6D2] mb-6">Related Articles</h2>
+            <section className="mt-16 pt-10 border-t border-white/10">
+              <h2 className="text-2xl font-bold text-[#EDE8DC] mb-6">Related Articles</h2>
               <div className="grid gap-6 md:grid-cols-3">
                 {related.map((item) => (
                   <Link
                     key={item._id}
                     href={`/news/${item.slug}`}
-                    className="group bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl overflow-hidden hover:border-[rgba(200,170,110,0.25)] transition-colors"
+                    className="group bg-[#12151C] border border-white/10 rounded-xl overflow-hidden hover:border-white/10 transition-colors"
                   >
                     <div className="aspect-video relative">
                       <Image
@@ -219,7 +219,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
                       />
                     </div>
                     <div className="p-4">
-                      <h3 className="text-[#F0E6D2] font-semibold group-hover:text-[#C8AA6E] transition-colors line-clamp-2">
+                      <h3 className="text-[#EDE8DC] font-semibold group-hover:text-[#E0C17A] transition-colors line-clamp-2">
                         {item.title}
                       </h3>
                     </div>
@@ -231,7 +231,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
         </div>
       </article>
 
-      <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
+      <footer className="text-center py-8 text-[#6E6A63] text-xs border-t border-white/10 mt-16">
         <p>© {new Date().getFullYear()} LoL Season Timer</p>
       </footer>
     </div>

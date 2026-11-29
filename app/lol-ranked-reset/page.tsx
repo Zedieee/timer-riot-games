@@ -62,7 +62,7 @@ export default async function LolRankedResetPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-[#090B10] flex flex-col">
       <FaqJsonLd items={faqItems} />
       <Navigation />
 
@@ -78,33 +78,34 @@ export default async function LolRankedResetPage() {
       </div>
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <section className="mb-6 text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">When does LoL ranked reset?</h1>
-          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The ranked ladder resets when the season ends on <strong className="text-[#F0E6D2] font-semibold">{resetLabel}</strong>. Use the live timer below to plan your last climb and check split-specific reset timings.</p>
+        <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">When does LoL ranked reset?</h1>
+          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">The ranked ladder resets when the season ends on <strong className="text-[#EDE8DC] font-semibold">{resetLabel}</strong>. Use the live timer below to plan your last climb and check split-specific reset timings.</p>
         </section>
 
         <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} splits={splits} />
+        </div>
 
-        <section className="mt-8 bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-2">Reset checklist</h2>
-          <ul className="space-y-3 text-sm text-[#A09B8C]">
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Complete split milestones before the timer hits zero.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Aim for Gold+ in Solo/Duo or Flex to secure Victorious rewards.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Expect a soft reset and new placement games when the next season starts.</li>
+        <section className="mt-8 bg-[#12151C] border border-white/10 rounded-xl p-6">
+          <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Reset checklist</h2>
+          <ul className="space-y-3 text-sm text-[#9C978E]">
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Complete split milestones before the timer hits zero.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Aim for Gold+ in Solo/Duo or Flex to secure Victorious rewards.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Expect a soft reset and new placement games when the next season starts.</li>
           </ul>
         </section>
 
-        <section className="mt-10 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">FAQ</h2>
+        <section className="mt-10 bg-[#12151C] border border-white/10 rounded-xl p-8">
+          <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">FAQ</h2>
           <div className="space-y-5">
             {faqItems.map((item) => (
               <div key={item.question}>
-                <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">{item.question}</h3>
-                <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">
+                <h3 className="text-base font-semibold text-[#EDE8DC] mb-2">{item.question}</h3>
+                <p className="text-[#9C978E] text-[0.95rem] leading-relaxed">
                   {item.question === 'Where can I see TFT resets?' ? (
                     <>
                       Teamfight Tactics has its own cadence. Use the{' '}
-                      <Link href="/tft-set-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">
+                      <Link href="/tft-set-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
                         TFT set end countdown
                       </Link>{' '}
                       for the exact TFT reset time.
@@ -118,7 +119,7 @@ export default async function LolRankedResetPage() {
           </div>
         </section>
 
-        <p className="text-center text-[11px] text-[#5B5A56] mt-10">Last updated: {lastUpdatedLabel}</p>
+        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

@@ -36,28 +36,22 @@ export default function NewsletterSignup() {
 
   if (status === 'success') {
     return (
-      <div className="bg-[#111318] border border-[rgba(200,170,110,0.2)] rounded-xl p-6 text-center">
-        <div className="text-2xl mb-2">✅</div>
-        <p className="text-[#C8AA6E] font-semibold">{message}</p>
+      <div className="border-t border-white/10 py-12">
+        <p className="text-sm text-[#EDE8DC]">{message}</p>
       </div>
     );
   }
 
   return (
-    <div className="bg-gradient-to-br from-[#111318] to-[#1a1f28] border border-[rgba(200,170,110,0.2)] rounded-xl p-6 sm:p-8">
-      <div className="flex items-start gap-3 mb-4">
-        <div className="text-3xl">🔔</div>
-        <div>
-          <h3 className="text-xl font-bold text-[#F0E6D2] mb-2">
-            Get Season End Reminder
-          </h3>
-          <p className="text-[#A09B8C] text-sm leading-relaxed">
-            We&apos;ll send you an email reminder when the season is about to end. Never miss your ranked rewards again!
-          </p>
-        </div>
-      </div>
+    <div className="border-t border-white/10 py-12">
+      <h3 className="mb-2 text-2xl font-semibold tracking-tight text-[#EDE8DC]">
+        Get Season End Reminder
+      </h3>
+      <p className="mb-5 max-w-[52ch] text-sm leading-relaxed text-[#9C978E]">
+        We&apos;ll send you an email reminder when the season is about to end. Never miss your ranked rewards again!
+      </p>
 
-      <form onSubmit={handleSubmit} className="flex flex-col sm:flex-row gap-3">
+      <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-3 sm:flex-row">
         <input
           type="email"
           value={email}
@@ -65,12 +59,12 @@ export default function NewsletterSignup() {
           placeholder="your@email.com"
           required
           disabled={status === 'loading'}
-          className="flex-1 bg-[#0A0E12] border border-[rgba(200,170,110,0.2)] rounded-lg px-4 py-3 text-[#F0E6D2] placeholder-[#5B5A56] focus:border-[#C8AA6E] focus:outline-none disabled:opacity-50"
+          className="flex-1 rounded-full border border-white/10 bg-[#12151C] px-4 py-3 text-sm text-[#EDE8DC] placeholder:text-[#6E6A63] focus:border-[#E0C17A] focus:outline-none disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="bg-[#C8AA6E] hover:bg-[#D4B574] disabled:bg-[#5B5A56] text-black font-bold px-6 py-3 rounded-lg transition-colors disabled:cursor-not-allowed whitespace-nowrap"
+          className="whitespace-nowrap rounded-full bg-[#E0C17A] px-6 py-3 text-sm font-semibold text-[#090B10] transition-colors hover:bg-[#F4EFE4] disabled:cursor-not-allowed disabled:bg-[#6E6A63]"
         >
           {status === 'loading' ? 'Subscribing...' : 'Notify Me'}
         </button>
@@ -80,7 +74,7 @@ export default function NewsletterSignup() {
         <p className="mt-3 text-red-400 text-sm">{message}</p>
       )}
 
-      <p className="mt-3 text-[#5B5A56] text-xs">
+      <p className="mt-3 text-xs text-[#6E6A63]">
         No spam. Just one reminder before season ends. Unsubscribe anytime.
       </p>
     </div>

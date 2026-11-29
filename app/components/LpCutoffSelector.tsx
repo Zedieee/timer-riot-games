@@ -17,7 +17,7 @@ interface LpCutoffSelectorProps {
 }
 
 const selectClass =
-  'w-full appearance-none rounded-lg border border-[rgba(200,170,110,0.2)] bg-[#0A0E12] px-4 py-2.5 text-sm font-semibold text-[#F0E6D2] focus:border-[#C8AA6E] focus:outline-none';
+  'w-full appearance-none rounded-lg border border-white/10 bg-[#090B10] px-4 py-2.5 text-sm font-semibold text-[#EDE8DC] focus:border-[#E0C17A] focus:outline-none';
 
 export default function LpCutoffSelector({ region, tier }: LpCutoffSelectorProps) {
   const router = useRouter();
@@ -29,7 +29,7 @@ export default function LpCutoffSelector({ region, tier }: LpCutoffSelectorProps
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <label className="block">
-        <span className="mb-1.5 block text-center text-xs font-bold uppercase tracking-[0.14em] text-[#A09B8C]">
+        <span className="mb-1.5 block text-center text-xs font-bold uppercase tracking-[0.14em] text-[#9C978E]">
           Server
         </span>
         <select
@@ -46,7 +46,7 @@ export default function LpCutoffSelector({ region, tier }: LpCutoffSelectorProps
       </label>
 
       <label className="block">
-        <span className="mb-1.5 block text-center text-xs font-bold uppercase tracking-[0.14em] text-[#A09B8C]">
+        <span className="mb-1.5 block text-center text-xs font-bold uppercase tracking-[0.14em] text-[#9C978E]">
           Desired Rank
         </span>
         <select

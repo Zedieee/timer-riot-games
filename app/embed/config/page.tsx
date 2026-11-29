@@ -33,54 +33,54 @@ export default function EmbedConfigPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] text-[#F0E6D2]">
+    <div className="min-h-screen bg-[#090B10] text-[#EDE8DC]">
       <Navigation />
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* Título */}
-        <div className="text-center mb-8 sm:mb-12">
-          <h1 className="text-2xl sm:text-3xl font-bold text-[#F0E6D2] tracking-tight mb-3">Embed Timer Configuration</h1>
-          <p className="text-[#A09B8C] text-sm px-4">Customize and integrate the countdown timer into your stream or website</p>
+        <div className="mb-8 max-w-xl sm:mb-12">
+          <h1 className="mb-3 text-3xl text-[#EDE8DC]">Embed Timer Configuration</h1>
+          <p className="text-sm text-[#9C978E]">Customize and integrate the countdown timer into your stream or website</p>
         </div>
 
         <div className="grid lg:grid-cols-2 gap-6 lg:gap-8">
           {/* Left Column - Configuration */}
           <div className="space-y-4 sm:space-y-6">
             {/* Configuration Card */}
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-4 sm:p-6">
-              <h2 className="text-lg sm:text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Settings</h2>
+            <div className="bg-[#12151C] border border-white/10 rounded-xl p-4 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-bold text-[#EDE8DC] mb-4 tracking-tight">Settings</h2>
               
               <div className="space-y-4">
                 {/* Width */}
                 <div>
-                  <label className="block text-sm font-semibold mb-2 text-[#F0E6D2]">
+                  <label className="block text-sm font-semibold mb-2 text-[#EDE8DC]">
                     Width
                   </label>
                   <input
                     type="number"
                     value={width}
                     onChange={(e) => setWidth(Number(e.target.value))}
-                    className="w-full px-3 sm:px-4 py-2.5 bg-black border border-[rgba(200,170,110,0.12)] rounded-lg focus:ring-2 focus:ring-[#C8AA6E] focus:border-transparent outline-none text-[#F0E6D2] text-sm"
+                    className="w-full px-3 sm:px-4 py-2.5 bg-black border border-white/10 rounded-lg focus:ring-2 focus:ring-[#E0C17A] focus:border-transparent outline-none text-[#EDE8DC] text-sm"
                     min="300"
                     max="1200"
                   />
-                  <p className="text-xs text-[#5B5A56] mt-1">300 - 1200 pixels</p>
+                  <p className="text-xs text-[#6E6A63] mt-1">300 - 1200 pixels</p>
                 </div>
 
                 {/* Height */}
                 <div>
-                  <label className="block text-sm font-semibold mb-2 text-[#F0E6D2]">
+                  <label className="block text-sm font-semibold mb-2 text-[#EDE8DC]">
                     Height
                   </label>
                   <input
                     type="number"
                     value={height}
                     onChange={(e) => setHeight(Number(e.target.value))}
-                    className="w-full px-3 sm:px-4 py-2.5 bg-black border border-[rgba(200,170,110,0.12)] rounded-lg focus:ring-2 focus:ring-[#C8AA6E] focus:border-transparent outline-none text-[#F0E6D2] text-sm"
+                    className="w-full px-3 sm:px-4 py-2.5 bg-black border border-white/10 rounded-lg focus:ring-2 focus:ring-[#E0C17A] focus:border-transparent outline-none text-[#EDE8DC] text-sm"
                     min="200"
                     max="800"
                   />
-                  <p className="text-xs text-[#5B5A56] mt-1">200 - 800 pixels</p>
+                  <p className="text-xs text-[#6E6A63] mt-1">200 - 800 pixels</p>
                 </div>
 
                 {/* Transparent Background */}
@@ -94,21 +94,21 @@ export default function EmbedConfigPage() {
                         setTransparent(e.target.checked);
                         setRefreshKey(prev => prev + 1);
                       }}
-                      className="w-4 h-4 rounded border-[rgba(200,170,110,0.12)] bg-black text-[#C8AA6E] focus:ring-2 focus:ring-[#C8AA6E]"
+                      className="w-4 h-4 rounded border-white/10 bg-black text-[#E0C17A] focus:ring-2 focus:ring-[#E0C17A]"
                     />
-                    <label htmlFor="transparent" className="text-sm font-semibold cursor-pointer text-[#F0E6D2]">
+                    <label htmlFor="transparent" className="text-sm font-semibold cursor-pointer text-[#EDE8DC]">
                       Transparent Background
                     </label>
                   </div>
-                  <p className="text-xs text-[#5B5A56] mt-1 ml-7">Best for OBS overlays</p>
+                  <p className="text-xs text-[#6E6A63] mt-1 ml-7">Best for OBS overlays</p>
                 </div>
 
                 {/* Target: Season vs Split */}
-                <div className="pt-4 border-t border-[rgba(200,170,110,0.12)] mt-4">
-                  <p className="block text-sm font-semibold mb-2 text-[#F0E6D2]">
+                <div className="pt-4 border-t border-white/10 mt-4">
+                  <p className="block text-sm font-semibold mb-2 text-[#EDE8DC]">
                     Countdown Target
                   </p>
-                  <div className="space-y-2 text-sm text-[#A09B8C]">
+                  <div className="space-y-2 text-sm text-[#9C978E]">
                     <select
                       value={targetOption}
                       onChange={(e) => {
@@ -116,7 +116,7 @@ export default function EmbedConfigPage() {
                         setTargetOption(value);
                         setRefreshKey(prev => prev + 1);
                       }}
-                      className="w-full px-3 sm:px-4 py-2.5 bg-black border border-[rgba(200,170,110,0.25)] rounded-lg focus:ring-2 focus:ring-[#C8AA6E] focus:border-transparent outline-none text-[#F0E6D2] text-sm"
+                      className="w-full px-3 sm:px-4 py-2.5 bg-black border border-white/10 rounded-lg focus:ring-2 focus:ring-[#E0C17A] focus:border-transparent outline-none text-[#EDE8DC] text-sm"
                     >
                       <option value="season">Full ranked season end</option>
                       <option value="current">Current split end (auto-detect)</option>
@@ -124,31 +124,31 @@ export default function EmbedConfigPage() {
                       <option value="split2">Split 2 end</option>
                       <option value="split3">Split 3 end</option>
                     </select>
-                    <p className="text-xs text-[#5B5A56] mt-1">Splits are configured from Riot season data (1–3).</p>
+                    <p className="text-xs text-[#6E6A63] mt-1">Splits are configured from Riot season data (1–3).</p>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Instructions Card */}
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-4 sm:p-6">
-              <h3 className="text-base sm:text-lg font-bold text-[#F0E6D2] mb-4 tracking-tight">Quick Setup for OBS</h3>
+            <div className="bg-[#12151C] border border-white/10 rounded-xl p-4 sm:p-6">
+              <h3 className="text-base sm:text-lg font-bold text-[#EDE8DC] mb-4 tracking-tight">Quick Setup for OBS</h3>
               <ul className="space-y-2.5">
                 <li className="flex gap-2 sm:gap-3">
-                  <span className="text-[#C8AA6E] font-bold text-xs sm:text-sm flex-shrink-0">1.</span>
-                  <span className="text-[#A09B8C] text-xs sm:text-sm break-words">Add a <strong className="text-[#F0E6D2]">Browser Source</strong> to your scene</span>
+                  <span className="text-[#E0C17A] font-bold text-xs sm:text-sm flex-shrink-0">1.</span>
+                  <span className="text-[#9C978E] text-xs sm:text-sm break-words">Add a <strong className="text-[#EDE8DC]">Browser Source</strong> to your scene</span>
                 </li>
                 <li className="flex gap-2 sm:gap-3">
-                  <span className="text-[#C8AA6E] font-bold text-xs sm:text-sm flex-shrink-0">2.</span>
-                  <span className="text-[#A09B8C] text-xs sm:text-sm break-words">Copy the URL from the embed code below</span>
+                  <span className="text-[#E0C17A] font-bold text-xs sm:text-sm flex-shrink-0">2.</span>
+                  <span className="text-[#9C978E] text-xs sm:text-sm break-words">Copy the URL from the embed code below</span>
                 </li>
                 <li className="flex gap-2 sm:gap-3">
-                  <span className="text-[#C8AA6E] font-bold text-xs sm:text-sm flex-shrink-0">3.</span>
-                  <span className="text-[#A09B8C] text-xs sm:text-sm break-words">Set width and height to match your configuration</span>
+                  <span className="text-[#E0C17A] font-bold text-xs sm:text-sm flex-shrink-0">3.</span>
+                  <span className="text-[#9C978E] text-xs sm:text-sm break-words">Set width and height to match your configuration</span>
                 </li>
                 <li className="flex gap-2 sm:gap-3">
-                  <span className="text-[#C8AA6E] font-bold text-xs sm:text-sm flex-shrink-0">4.</span>
-                  <span className="text-[#A09B8C] text-xs sm:text-sm break-words">Enable <strong className="text-[#F0E6D2]">&quot;Shutdown source when not visible&quot;</strong></span>
+                  <span className="text-[#E0C17A] font-bold text-xs sm:text-sm flex-shrink-0">4.</span>
+                  <span className="text-[#9C978E] text-xs sm:text-sm break-words">Enable <strong className="text-[#EDE8DC]">&quot;Shutdown source when not visible&quot;</strong></span>
                 </li>
               </ul>
             </div>
@@ -157,11 +157,11 @@ export default function EmbedConfigPage() {
           {/* Right Column - Preview & Code */}
           <div className="space-y-4 sm:space-y-6">
             {/* Preview Card */}
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-4 sm:p-6">
-              <h2 className="text-lg sm:text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Live Preview</h2>
+            <div className="bg-[#12151C] border border-white/10 rounded-xl p-4 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-bold text-[#EDE8DC] mb-4 tracking-tight">Live Preview</h2>
               <div className="flex items-center justify-center min-h-[150px] sm:min-h-[200px] overflow-hidden">
                 <div className="rounded-lg overflow-hidden shadow-xl w-full max-w-[350px] sm:max-w-none" style={{
-                  background: transparent ? '#111318' : 'linear-gradient(to bottom, #000000, #0A0E12)'
+                  background: transparent ? 'transparent' : '#090B10'
                 }}>
                   <iframe
                     key={refreshKey}
@@ -173,14 +173,14 @@ export default function EmbedConfigPage() {
                   />
                 </div>
               </div>
-              <p className="text-xs text-[#5B5A56] text-center mt-3 sm:mt-4">Preview updates automatically</p>
+              <p className="text-xs text-[#6E6A63] text-center mt-3 sm:mt-4">Preview updates automatically</p>
             </div>
 
             {/* Embed Code Card */}
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-4 sm:p-6">
-              <h2 className="text-lg sm:text-xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Embed Code</h2>
+            <div className="bg-[#12151C] border border-white/10 rounded-xl p-4 sm:p-6">
+              <h2 className="text-lg sm:text-xl font-bold text-[#EDE8DC] mb-4 tracking-tight">Embed Code</h2>
               
-              <div className="bg-black rounded-lg border border-[rgba(200,170,110,0.12)] p-3 sm:p-4 mb-4 overflow-x-auto">
+              <div className="bg-black rounded-lg border border-white/10 p-3 sm:p-4 mb-4 overflow-x-auto">
                 <pre className="whitespace-pre-wrap break-all text-xs text-[#0BC6E3] font-mono">
                   <code>{embedCode}</code>
                 </pre>
@@ -188,7 +188,7 @@ export default function EmbedConfigPage() {
 
               <button
                 onClick={copyToClipboard}
-                className="w-full px-5 py-2.5 bg-[#C8AA6E] hover:bg-[#F0E6D2] text-black rounded-lg font-bold text-sm transition-colors"
+                className="w-full rounded-full bg-[#E0C17A] px-5 py-2.5 text-sm font-semibold text-[#090B10] transition-colors hover:bg-[#EDE8DC]"
               >
                 Copy to Clipboard
               </button>

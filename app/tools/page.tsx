@@ -69,16 +69,16 @@ export default function ToolsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
+    <div className="min-h-screen bg-[#090B10]">
       <Navigation />
 
       <main className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
         {/* Header */}
-        <div className="text-center mb-16">
-          <h1 className="text-5xl font-bold text-[#F0E6D2] mb-4 tracking-tight">
+        <div className="mb-16 max-w-xl">
+          <h1 className="mb-4 text-5xl text-[#EDE8DC]">
             LoL Ranked Tools
           </h1>
-          <p className="text-[#A09B8C] text-xl max-w-2xl mx-auto">
+          <p className="text-lg text-[#9C978E]">
             Free calculators and tools to help you climb the ranked ladder in Season 2025
           </p>
         </div>
@@ -97,36 +97,29 @@ export default function ToolsPage() {
             <Link
               key={tool.href}
               href={tool.href}
-              className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8 hover:border-[#C8AA6E] transition-all hover:scale-[1.02] group"
+              className="bg-[#12151C] border border-white/10 rounded-xl p-8 hover:border-[#E0C17A]/40 transition-colors group"
             >
               {/* Tag */}
-              <div className="flex items-start justify-between mb-4">
-                <div className="text-5xl">{tool.icon}</div>
-                <span className="bg-[#C8AA6E] text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider">
-                  {tool.tag}
-                </span>
-              </div>
-
-              {/* Title & Description */}
-              <h2 className="text-2xl font-bold text-[#F0E6D2] mb-3 group-hover:text-[#C8AA6E] transition-colors">
+              <p className="mb-3 text-sm text-[#6E6A63]">{tool.tag}</p>
+              <h2 className="mb-3 text-3xl text-[#EDE8DC]">
                 {tool.title}
               </h2>
-              <p className="text-[#A09B8C] leading-relaxed mb-6">
+              <p className="text-[#9C978E] leading-relaxed mb-6">
                 {tool.description}
               </p>
 
               {/* Features */}
               <div className="space-y-2">
                 {tool.features.map((feature, index) => (
-                  <div key={index} className="flex items-center text-[#A09B8C] text-sm">
-                    <span className="text-[#C8AA6E] mr-2">✓</span>
+                  <div key={index} className="flex items-center text-[#9C978E] text-sm">
+                    <span className="text-[#E0C17A] mr-2">✓</span>
                     {feature}
                   </div>
                 ))}
               </div>
 
               {/* CTA */}
-              <div className="mt-6 text-[#C8AA6E] font-semibold group-hover:text-[#F0E6D2] transition-colors">
+              <div className="mt-6 text-[#E0C17A] font-semibold group-hover:text-[#EDE8DC] transition-colors">
                 Use Calculator →
               </div>
             </Link>
@@ -134,17 +127,17 @@ export default function ToolsPage() {
         </div>
 
         {/* FAQ Section */}
-        <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
-          <h2 className="text-3xl font-bold text-[#F0E6D2] mb-8 tracking-tight">
+        <div className="border-t border-white/10 py-12">
+          <h2 className="text-3xl font-bold text-[#EDE8DC] mb-8 tracking-tight">
             Frequently Asked Questions
           </h2>
           
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
+              <h3 className="text-xl font-semibold text-[#EDE8DC] mb-2">
                 How accurate are these calculators?
               </h3>
-              <p className="text-[#A09B8C] leading-relaxed">
+              <p className="text-[#9C978E] leading-relaxed">
                 Our calculators use the official LP system from League of Legends (100 LP per division, ~20 LP per win) 
                 and statistical models based on winrate. Actual results may vary based on your MMR, but estimates are 
                 typically within 10-15% of reality.
@@ -152,21 +145,21 @@ export default function ToolsPage() {
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
+              <h3 className="text-xl font-semibold text-[#EDE8DC] mb-2">
                 What does the Rank Climb Calculator show?
               </h3>
-              <p className="text-[#A09B8C] leading-relaxed">
-                The <strong className="text-[#C8AA6E]">Rank Climb Calculator</strong> estimates games needed,
+              <p className="text-[#9C978E] leading-relaxed">
+                The <strong className="text-[#E0C17A]">Rank Climb Calculator</strong> estimates games needed,
                 daily pace, and success probability from your current rank/LP to a target — including live
                 Grandmaster and Challenger cutoffs when you aim for apex.
               </p>
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
+              <h3 className="text-xl font-semibold text-[#EDE8DC] mb-2">
                 Do these tools require my Riot account?
               </h3>
-              <p className="text-[#A09B8C] leading-relaxed">
+              <p className="text-[#9C978E] leading-relaxed">
                 Optional. You can type rank and LP by hand, or look up your Riot ID to autofill Solo/Duo
                 rank, LP and winrate. Apex climbs also pull live Grandmaster / Challenger cutoffs for
                 the server you pick.
@@ -174,10 +167,10 @@ export default function ToolsPage() {
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-[#F0E6D2] mb-2">
+              <h3 className="text-xl font-semibold text-[#EDE8DC] mb-2">
                 How is winrate calculated?
               </h3>
-              <p className="text-[#A09B8C] leading-relaxed">
+              <p className="text-[#9C978E] leading-relaxed">
                 You can find your winrate in your League client profile, or on sites like OP.GG, U.GG, or Mobalytics. 
                 We recommend using your recent ranked winrate (last 20-50 games) for the most accurate predictions.
               </p>
@@ -186,7 +179,7 @@ export default function ToolsPage() {
         </div>
       </main>
 
-      <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
+      <footer className="text-center py-8 text-[#6E6A63] text-xs border-t border-white/10 mt-16">
         <div className="mb-4">
           <SupportButton />
         </div>
