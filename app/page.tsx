@@ -15,6 +15,7 @@ import {
   formatSeasonEndLabel,
   getSeasonYear,
 } from '@/lib/seo/season-landing';
+import { homeFaqItems } from '@/lib/seo/home-faq';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { endDate } = await getSeasonData();
@@ -86,10 +87,11 @@ export default async function Home() {
     day: 'numeric',
   });
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const faqs = homeFaqItems(formattedEndDate);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#090B10]">
-      <JsonLd seasonName={seasonName} startDate={startDate} endDate={endDate} splits={splits} />
+      <JsonLd seasonName={seasonName} startDate={startDate} faqs={faqs} />
       <Navigation />
 
       {/* Left Sidebar Ad - desktop only */}
@@ -398,46 +400,15 @@ export default async function Home() {
           <section className="border-t border-white/10 py-12">
             <h2 className="text-2xl font-semibold text-[#EDE8DC] mb-6 tracking-tight">Frequently Asked Questions</h2>
             <div className="space-y-6">
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">When does the LoL ranked season end?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">The current ranked season is scheduled to end on {formattedEndDate}. The live countdown at the top of the page updates every second so you can see exactly how long is left before the ranked reset and reward distribution.</p>
-              </div>
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">Do ranks reset every split?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">Each split triggers a soft reset that partially shifts your LP, but the full season reset happens at the end of the season. Split milestones reset so you can earn fresh rewards. The main countdown defaults to the full season, but you can click a split name on the progress bar to focus the timer on that split.</p>
-              </div>
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">What happens to rewards at the reset?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">Rewards are distributed based on your highest rank during the season with Honor Level 2+. Victorious skin, border, and icons arrive a few weeks after the cutoff. If you decayed from Platinum to Gold, you still earn Platinum rewards as long as you maintained honor requirements.</p>
-              </div>
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">Can I still earn rewards if I decay before season end?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">Yes! Rewards are based on your highest rank achieved during the season, not your ending rank. If you reached Platinum but decayed to Gold due to inactivity, you'll still receive Platinum rewards. However, you must maintain Honor Level 2 or above to be eligible. Players who were chat restricted, banned, or have low honor levels may not receive any rewards regardless of their rank.</p>
-              </div>
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">How long does it take to receive season rewards?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">Riot Games typically distributes end-of-season rewards within 2-4 weeks after the season concludes. The distribution happens in waves across different regions and rank tiers. You'll receive an in-client notification when your rewards are ready, including your Victorious skin, borders, icons, and any other earned cosmetics. If you haven't received rewards within a month and you're eligible, contact Riot Support.</p>
-              </div>
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">What is the Victorious skin for this season?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">Riot Games typically announces the Victorious skin champion 2-4 weeks before the season ends. The champion is usually selected based on their impact during the season's competitive meta and must have been released at least 1 year prior. The Victorious skin is only available through ranked rewards and cannot be purchased, crafted, or obtained through any other means after the season ends, making it a prestigious and exclusive reward.</p>
-              </div>
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">Is this website affiliated with Riot Games?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">No, LoL Season Timer is an independent, fan-created tool designed to help the League of Legends community track season deadlines. We are not affiliated with, endorsed by, sponsored by, or officially connected to Riot Games, Inc. League of Legends, LoL, and all associated logos and trademarks are property of Riot Games, Inc. We simply provide a convenient countdown service for players.</p>
-              </div>
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">How accurate is the countdown timer?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">Our timer is synchronized with the official season end date announced by Riot Games and updates in real-time using your device's system clock. The accuracy is within one second. However, in rare cases, Riot may extend or adjust the season end date due to server issues, major bugs, or other unforeseen circumstances. We monitor official Riot announcements and update our timer immediately if any changes are announced.</p>
-              </div>
-              <div className="border-b border-white/10 pb-6">
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">Can I embed this timer on my stream or website?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">Yes! We offer an embeddable version of the timer specifically designed for content creators, streamers, and community websites. The embed option provides a clean, customizable countdown widget that automatically updates without requiring refreshes. You can adjust the colors, size, and display options to match your stream overlay or website design. Check our Tools page for embed instructions and customization options.</p>
-              </div>
-              <div>
-                <h4 className="text-base font-semibold text-[#EDE8DC] mb-3">What's the difference between ranked solo/duo and flex queue?</h4>
-                <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">League of Legends features two separate ranked ladders: Solo/Duo Queue and Flex Queue. Solo/Duo allows you to queue alone or with one other player and is considered the primary competitive ladder by most players and professional scouts. Flex Queue allows groups of 1, 2, 3, or 5 players and has its own separate ranking system. Both queues have their own season-end rewards, so you can earn rewards from both if you reach Gold or higher in each. Most players prioritize Solo/Duo as it's seen as a more accurate measure of individual skill.</p>
-              </div>
+              {faqs.map((item, index, items) => (
+                <div
+                  key={item.question}
+                  className={index < items.length - 1 ? 'border-b border-white/10 pb-6' : undefined}
+                >
+                  <h3 className="mb-3 text-base text-[#EDE8DC]">{item.question}</h3>
+                  <p className="text-[0.9375rem] leading-relaxed text-[#9C978E]">{item.answer}</p>
+                </div>
+              ))}
             </div>
           </section>
         </div>

@@ -4,18 +4,17 @@ import CountdownTimer from '../components/CountdownTimer';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
+import { pageMetadata } from '@/lib/seo/site';
 import { getSplitByNumber, getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/lol-split-3-end',
   title: 'LoL Split 3 End Countdown – Exact Date & Timer',
   description: 'Live countdown to the end of League of Legends Split 3. Track the final split deadline before the season reset.',
   keywords: ['LoL Split 3 end', 'when does split 3 end', 'split 3 timer', 'League split 3 countdown'],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/lol-split-3-end',
-  },
-};
+});
 
 export default async function LolSplitThreeEndPage() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();

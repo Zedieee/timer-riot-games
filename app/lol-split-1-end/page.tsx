@@ -4,18 +4,17 @@ import CountdownTimer from '../components/CountdownTimer';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
+import { pageMetadata } from '@/lib/seo/site';
 import { getSplitByNumber, getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/lol-split-1-end',
   title: 'LoL Split 1 End Countdown – Exact Date & Timer',
   description: 'Live countdown to the end of League of Legends Split 1 with the exact date, reset expectations, and rewards checklist.',
   keywords: ['LoL Split 1 end', 'when does split 1 end', 'split 1 timer', 'League split 1 countdown'],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/lol-split-1-end',
-  },
-};
+});
 
 export default async function LolSplitOneEndPage() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();

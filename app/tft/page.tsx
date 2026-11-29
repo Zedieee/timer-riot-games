@@ -4,14 +4,18 @@ import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import TftJsonLd from '../components/TftJsonLd';
 import { getTftSeasonData } from '../api/lib/getTftSeasonData';
+import { shareImage } from '@/lib/seo/site';
 
 export const revalidate = 300; // Revalidar cada 5 minutos
 
 export async function generateMetadata(): Promise<Metadata> {
   const { setNumber, setName, seasonName } = await getTftSeasonData();
 
+  const title = `TFT Set ${setNumber} End Date Timer - ${seasonName}`;
+  const image = shareImage(title);
+
   return {
-    title: `TFT Set ${setNumber} End Date Timer - ${seasonName}`,
+    title,
     description:
       `Live countdown timer for Teamfight Tactics Set ${setNumber} (${setName}). Track exactly when the current TFT set ends so you can plan your climb and rewards.`,
     keywords: [
@@ -33,12 +37,14 @@ export async function generateMetadata(): Promise<Metadata> {
       type: 'website',
       url: 'https://endofseasontracker.com/tft',
       siteName: 'LoL & TFT Season Timer',
+      images: [{ url: image, width: 1200, height: 630, alt: title }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `TFT Set ${setNumber} End Date Timer - ${seasonName}`,
+      title,
       description:
         `Track the exact end date for Teamfight Tactics Set ${setNumber} with our live TFT countdown timer.`,
+      images: [image],
     },
     alternates: {
       canonical: 'https://endofseasontracker.com/tft',
@@ -52,7 +58,7 @@ export default async function TftPage() {
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
       <Navigation />
-      <TftJsonLd seasonName={setName} startDate={startDate} endDate={endDate} />
+      <TftJsonLd seasonName={setName} startDate={startDate} />
 
       {/* Left Sidebar Ad - desktop only */}
       <div className="hidden xl:block">

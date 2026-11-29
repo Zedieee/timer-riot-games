@@ -4,18 +4,17 @@ import CountdownTimer from '../components/CountdownTimer';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
+import { pageMetadata } from '@/lib/seo/site';
 import { getSplitByNumber, getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/lol-split-2-end',
   title: 'LoL Split 2 End Countdown – Exact Date & Timer',
   description: 'Live countdown to the end of League of Legends Split 2. See the exact end date, milestone reset, and ranked reset timing.',
   keywords: ['LoL Split 2 end', 'when does split 2 end', 'split 2 timer', 'League split 2 countdown'],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/lol-split-2-end',
-  },
-};
+});
 
 export default async function LolSplitTwoEndPage() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();

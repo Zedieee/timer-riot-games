@@ -4,18 +4,17 @@ import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import TftJsonLd from '../components/TftJsonLd';
 import { getTftSeasonData } from '../api/lib/getTftSeasonData';
+import { pageMetadata } from '@/lib/seo/site';
 import Link from 'next/link';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/tft-next-set',
   title: 'TFT Next Set Countdown – Time Until the New Set',
   description: 'See when the next Teamfight Tactics set arrives. Live countdown to the current set end date and expectations for the next launch window.',
   keywords: ['tft next set', 'when is the next tft set', 'tft next set countdown', 'tft set timer'],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/tft-next-set',
-  },
-};
+});
 
 export default async function TftNextSetPage() {
   const { startDate, endDate, seasonName, setName, setNumber } = await getTftSeasonData();
@@ -25,7 +24,7 @@ export default async function TftNextSetPage() {
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
       <Navigation />
-      <TftJsonLd seasonName={setName} startDate={startDate} endDate={endDate} />
+      <TftJsonLd seasonName={setName} startDate={startDate} />
 
       <div className="hidden xl:block">
         <div className="fixed left-6 top-1/2 -translate-y-1/2 z-20">

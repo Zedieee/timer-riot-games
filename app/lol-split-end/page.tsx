@@ -4,11 +4,13 @@ import CountdownTimer from '../components/CountdownTimer';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
+import { pageMetadata } from '@/lib/seo/site';
 import { getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/lol-split-end',
   title: 'LoL Split End Countdown – Ranked Split Timer',
   description: 'Live countdown for the current League of Legends ranked split end date. Switch between splits and see when each mini-reset happens.',
   keywords: [
@@ -18,21 +20,7 @@ export const metadata: Metadata = {
     'League split countdown',
     'LoL split reset time',
   ],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/lol-split-end',
-  },
-  openGraph: {
-    title: 'LoL Split End Countdown – Ranked Split Timer',
-    description: 'Track the current League of Legends ranked split end date with a live countdown and split selector.',
-    url: 'https://endofseasontracker.com/lol-split-end',
-    type: 'website',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'LoL Split End Countdown – Ranked Split Timer',
-    description: 'Live countdown for the current League of Legends ranked split end date.',
-  },
-};
+});
 
 export default async function LolSplitEndPage() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();

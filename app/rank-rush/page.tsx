@@ -4,17 +4,16 @@ import CountdownTimer from '../components/CountdownTimer';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
+import { pageMetadata } from '@/lib/seo/site';
 
 export const revalidate = 300;
 
-export const metadata: Metadata = {
+export const metadata: Metadata = pageMetadata({
+  path: '/rank-rush',
   title: 'Rank Rush – Time Left to Climb Before the LoL Reset',
   description: 'A shareable checklist for last-minute ranked climbs. Live timer, quick tips, and LP math to hit your goal before the League of Legends reset.',
   keywords: ['rank rush', 'last minute climb', 'lol ranked rush', 'season end tips', 'ranked checklist'],
-  alternates: {
-    canonical: 'https://endofseasontracker.com/rank-rush',
-  },
-};
+});
 
 export default async function RankRushPage() {
   const { startDate, endDate, seasonName, splits } = await getSeasonData();

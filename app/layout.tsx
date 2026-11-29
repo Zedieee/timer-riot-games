@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Outfit } from "next/font/google";
 import { Analytics } from '@vercel/analytics/react';
 import AnnouncementBanner from "./components/AnnouncementBanner";
+import { SITE_NAME, SITE_URL, shareImage } from "@/lib/seo/site";
 import "./globals.css";
 
 const outfit = Outfit({
@@ -17,15 +18,18 @@ const display = Instrument_Serif({
   style: ["normal", "italic"],
 });
 
+const defaultTitle = "LoL Season Timer – Ranked Season End Countdown";
+const defaultDescription = "When does the League of Legends ranked season end? Check the live countdown for the season and every split, see your time left before the ranked reset, and plan rewards.";
+const defaultImage = shareImage(defaultTitle);
+
 export const metadata: Metadata = {
-  title: "LoL Ranked Season End Countdown (2026) – Exact Reset Timer",
-  description: "When does the League of Legends ranked season end? Check the live countdown for the season and every split, see your time left before the ranked reset, and plan rewards.",
+  metadataBase: new URL(SITE_URL),
+  title: defaultTitle,
+  description: defaultDescription,
   keywords: [
     "League of Legends",
     "LoL season end countdown",
     "League ranked reset time",
-    "League season 2026",
-    "Season 15 reset",
     "LoL Split 1 end",
     "LoL Split 2 end",
     "LoL Split 3 end",
@@ -38,16 +42,18 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "LoL Timer" }],
   openGraph: {
-    title: "LoL Ranked Season End Countdown (2026) – Exact Reset Timer",
+    title: defaultTitle,
     description: "Live countdown showing when the current League of Legends ranked season and every split ends. Exact reset time plus rewards and FAQ.",
     type: "website",
     locale: "en_US",
-    siteName: "LoL Timer",
+    siteName: SITE_NAME,
+    images: [{ url: defaultImage, width: 1200, height: 630, alt: defaultTitle }],
   },
   twitter: {
     card: "summary_large_image",
-    title: "LoL Ranked Season End Countdown (2026) – Exact Reset Timer",
+    title: defaultTitle,
     description: "Track when the League of Legends ranked season and each split ends with a live countdown. See the exact reset time and rewards.",
+    images: [defaultImage],
   },
   robots: {
     index: true,

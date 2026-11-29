@@ -3,33 +3,36 @@ import Navigation from '@/app/components/Navigation';
 import SupportButton from '@/app/components/SupportButton';
 import AdSense from '@/app/components/AdSense';
 import Link from 'next/link';
-import { absoluteUrl, pageMetadata } from '@/lib/seo/site';
+import { pageMetadata } from '@/lib/seo/site';
+import { getSeasonData } from '@/app/api/lib/getSeasonData';
 
-export const metadata: Metadata = pageMetadata({
-  title: 'LoL Ranked Tools & Calculators | Season 2026',
-  description:
-    'Free League of Legends ranked calculators and tools. Calculate games needed to climb, estimate time to reach your target rank, and plan your ranked journey.',
-  path: '/tools',
-  keywords: [
-    'lol tools',
-    'league of legends calculator',
-    'ranked tools',
-    'lol rank calculator',
-    'league tools',
-    'lol season 2026 tools',
-    'ranked calculator',
-    'league calculators',
-  ],
-  openGraph: {
-    url: absoluteUrl('/tools'),
-    type: 'website',
-    title: 'LoL Ranked Tools & Calculators | Season 2026',
-    description:
-      'Free League of Legends ranked calculators and tools. Calculate games needed to climb, estimate time to reach your target rank, and plan your ranked journey.',
-  },
-});
+export const revalidate = 300;
 
-export default function ToolsPage() {
+export async function generateMetadata(): Promise<Metadata> {
+  const { seasonName } = await getSeasonData();
+  const title = `LoL Ranked Tools & Calculators | ${seasonName}`;
+  const description =
+    'Free League of Legends ranked calculators and tools. Calculate games needed to climb, estimate time to reach your target rank, and plan your ranked journey.';
+
+  return pageMetadata({
+    title,
+    description,
+    path: '/tools',
+    keywords: [
+      'lol tools',
+      'league of legends calculator',
+      'ranked tools',
+      'lol rank calculator',
+      'league tools',
+      `${seasonName} tools`,
+      'ranked calculator',
+      'league calculators',
+    ],
+  });
+}
+
+export default async function ToolsPage() {
+  const { seasonName } = await getSeasonData();
   const tools = [
     {
       title: 'LP Cutoff Tracker',
@@ -79,7 +82,7 @@ export default function ToolsPage() {
             LoL Ranked Tools
           </h1>
           <p className="text-lg text-[#9C978E]">
-            Free calculators and tools to help you climb the ranked ladder in Season 2025
+            Free calculators and tools to help you climb the ranked ladder in {seasonName}
           </p>
         </div>
 
