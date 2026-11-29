@@ -35,11 +35,11 @@ export default function PageViews({ slug = 'home' }: PageViewsProps) {
   if (views === null) return null;
 
   return (
-    <div className="inline-flex items-center rounded-full border border-[rgba(200,170,110,0.35)] px-3 py-1 text-[11px] sm:text-xs text-[#C8AA6E] bg-black/40">
+    <div className="inline-flex items-center rounded-full border border-[rgba(200,170,110,0.35)] px-3 py-1 text-[11px] sm:text-xs text-[#E0C17A] bg-black/40">
       <span className="font-semibold">
         {views.toLocaleString()}
       </span>
-      <span className="ml-1 uppercase tracking-[0.14em] text-[#A09B8C]">
+      <span className="ml-1 uppercase tracking-[0.14em] text-[#9C978E]">
         views
       </span>
     </div>

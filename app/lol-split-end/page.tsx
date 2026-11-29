@@ -44,7 +44,7 @@ export default async function LolSplitEndPage() {
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-[#090B10] flex flex-col">
       <Navigation />
 
       <div className="hidden xl:block">
@@ -59,9 +59,9 @@ export default async function LolSplitEndPage() {
       </div>
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <section className="mb-6 text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">LoL split end countdown</h1>
-          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The active or next League of Legends ranked split ({targetLabel}) ends on <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. The timer below is pre-focused on that split, but you can tap any split name to switch.</p>
+        <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">LoL split end countdown</h1>
+          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">The active or next League of Legends ranked split ({targetLabel}) ends on <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. The timer below is pre-focused on that split, but you can tap any split name to switch.</p>
         </section>
 
         <CountdownTimer
@@ -71,17 +71,18 @@ export default async function LolSplitEndPage() {
           splits={splits}
           defaultSplitNumber={targetSplit?.splitNumber}
         />
+        </div>
 
-        <section className="mt-8 bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-2">Split reminders</h2>
-          <ul className="space-y-3 text-sm text-[#A09B8C]">
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Split rewards reset each split—claim them before this timer hits zero.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Your rank carries between splits, but preseason and the full season reset will soft reset your MMR.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#C8AA6E] before:rounded-full">Need per-split timers? Check <Link href="/lol-split-1-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">Split 1</Link>, <Link href="/lol-split-2-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">Split 2</Link>, and <Link href="/lol-split-3-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">Split 3</Link>.</li>
+        <section className="mt-8 bg-[#12151C] border border-white/10 rounded-xl p-6">
+          <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Split reminders</h2>
+          <ul className="space-y-3 text-sm text-[#9C978E]">
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Split rewards reset each split—claim them before this timer hits zero.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Your rank carries between splits, but preseason and the full season reset will soft reset your MMR.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Need per-split timers? Check <Link href="/lol-split-1-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">Split 1</Link>, <Link href="/lol-split-2-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">Split 2</Link>, and <Link href="/lol-split-3-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">Split 3</Link>.</li>
           </ul>
         </section>
 
-        <p className="text-center text-[11px] text-[#5B5A56] mt-10">Last updated: {lastUpdatedLabel}</p>
+        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

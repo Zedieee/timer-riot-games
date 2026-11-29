@@ -47,7 +47,7 @@ export default async function LolSeasonEndEuwPage() {
   });
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-[#090B10] flex flex-col">
       <Navigation />
 
       <div className="hidden xl:block">
@@ -62,18 +62,19 @@ export default async function LolSeasonEndEuwPage() {
       </div>
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <section className="mb-6 text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">
+        <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">
             When does the LoL season end in EUW?
           </h1>
-          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">
+          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">
             Europe West servers end on the same global date:{' '}
-            <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. The timer below
+            <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. The timer below
             shows the exact EUW cutoff in Central European Time ({localTimeLabel}).
           </p>
         </section>
 
         <CountdownTimer startDate={startDate} endDate={endDate} seasonName={`${seasonName} – EUW`} splits={splits} />
+        </div>
 
         <RegionSeasonEndSections
           region="euw"
@@ -83,7 +84,7 @@ export default async function LolSeasonEndEuwPage() {
           faqItems={faqItems}
         />
 
-        <p className="text-center text-[11px] text-[#5B5A56] mt-10">Last updated: {lastUpdatedLabel}</p>
+        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

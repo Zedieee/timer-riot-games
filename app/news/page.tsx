@@ -22,7 +22,7 @@ export const revalidate = 60;
 const ITEMS_PER_PAGE = 12;
 
 const categoryColors = {
-  riot: 'bg-[#C8AA6E]',
+  riot: 'bg-[#E0C17A]',
   esports: 'bg-[#0BC6E3]',
   streamers: 'bg-purple-500',
   patches: 'bg-emerald-500',
@@ -121,14 +121,14 @@ export default async function NewsPage({
         {nextPage && <link rel="next" href={absoluteUrl(nextPage)} />}
       </head>
 
-      <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12]">
+      <div className="min-h-screen bg-[#090B10]">
         <Navigation />
         <SideRailAds />
 
         <main className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
           <div className="mb-12">
-            <h1 className="text-4xl font-bold text-[#F0E6D2] mb-4 tracking-tight">LoL News</h1>
-            <p className="text-[#A09B8C] text-lg">
+            <h1 className="text-4xl font-bold text-[#EDE8DC] mb-4 tracking-tight">LoL News</h1>
+            <p className="text-[#9C978E] text-lg">
               Latest updates on Riot Games, esports, streamers, and game patches
             </p>
           </div>
@@ -138,8 +138,8 @@ export default async function NewsPage({
               href="/news"
               className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
                 !category
-                  ? 'bg-[#C8AA6E] text-black border-[#C8AA6E]'
-                  : 'border-[rgba(200,170,110,0.2)] text-[#A09B8C] hover:border-[#C8AA6E]'
+                  ? 'border-transparent text-[#EDE8DC] underline decoration-[#E0C17A] decoration-2 underline-offset-8'
+                  : 'border-transparent text-[#9C978E] hover:text-[#EDE8DC]'
               }`}
             >
               All
@@ -150,8 +150,8 @@ export default async function NewsPage({
                 href={buildNewsPath(1, value)}
                 className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
                   category === value
-                    ? 'bg-[#C8AA6E] text-black border-[#C8AA6E]'
-                    : 'border-[rgba(200,170,110,0.2)] text-[#A09B8C] hover:border-[#C8AA6E]'
+                    ? 'border-transparent text-[#EDE8DC] underline decoration-[#E0C17A] decoration-2 underline-offset-8'
+                    : 'border-transparent text-[#9C978E] hover:text-[#EDE8DC]'
                 }`}
               >
                 {categoryLabels[value]}
@@ -160,9 +160,9 @@ export default async function NewsPage({
           </div>
 
           {news.length === 0 ? (
-            <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-12 text-center">
-              <p className="text-[#A09B8C] text-lg mb-4">No news available yet</p>
-              <p className="text-[#5B5A56] text-sm">
+            <div className="bg-[#12151C] border border-white/10 rounded-xl p-12 text-center">
+              <p className="text-[#9C978E] text-lg mb-4">No news available yet</p>
+              <p className="text-[#6E6A63] text-sm">
                 {isSanityConfigured()
                   ? 'New articles will appear here after the daily news pipeline runs.'
                   : 'Configure Sanity CMS env vars to enable the news blog.'}
@@ -173,10 +173,10 @@ export default async function NewsPage({
               {news.map((article) => (
                 <article
                   key={article._id}
-                  className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl overflow-hidden hover:border-[rgba(200,170,110,0.25)] transition-colors group"
+                  className="bg-[#12151C] border border-white/10 rounded-xl overflow-hidden hover:border-white/10 transition-colors group"
                 >
                   <Link href={`/news/${article.slug}`} className="block">
-                    <div className="aspect-video overflow-hidden relative bg-[#0A0E12]">
+                    <div className="aspect-video overflow-hidden relative bg-[#090B10]">
                       <Image
                         src={article.heroImage.url}
                         alt={article.heroImage.alt || article.title}
@@ -193,7 +193,7 @@ export default async function NewsPage({
                         >
                           {categoryLabels[article.category]}
                         </span>
-                        <span className="text-[#5B5A56] text-sm">
+                        <span className="text-[#6E6A63] text-sm">
                           {new Date(article.publishedAt).toLocaleDateString('en-US', {
                             month: 'short',
                             day: 'numeric',
@@ -202,15 +202,15 @@ export default async function NewsPage({
                         </span>
                       </div>
 
-                      <h2 className="text-xl font-bold text-[#F0E6D2] mb-3 tracking-tight group-hover:text-[#C8AA6E] transition-colors">
+                      <h2 className="text-xl font-bold text-[#EDE8DC] mb-3 tracking-tight group-hover:text-[#E0C17A] transition-colors">
                         {article.title}
                       </h2>
 
-                      <p className="text-[#A09B8C] text-[0.9375rem] leading-relaxed mb-4 line-clamp-3">
+                      <p className="text-[#9C978E] text-[0.9375rem] leading-relaxed mb-4 line-clamp-3">
                         {article.excerpt}
                       </p>
 
-                      <span className="text-[#C8AA6E] text-sm font-semibold group-hover:text-[#F0E6D2] transition-colors">
+                      <span className="text-[#E0C17A] text-sm font-semibold group-hover:text-[#EDE8DC] transition-colors">
                         Read more →
                       </span>
                     </div>
@@ -228,13 +228,13 @@ export default async function NewsPage({
                 {currentPage > 1 ? (
                   <Link
                     href={buildNewsPath(currentPage - 1, category)}
-                    className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-lg text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E] transition-colors"
+                    className="px-4 py-2 bg-[#12151C] border border-white/10 rounded-lg text-[#EDE8DC] hover:border-[#E0C17A]/70 hover:text-[#E0C17A] transition-colors"
                     rel="prev"
                   >
                     ← Previous
                   </Link>
                 ) : (
-                  <span className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.06)] rounded-lg text-[#5B5A56] cursor-not-allowed">
+                  <span className="px-4 py-2 bg-[#12151C] border border-[rgba(200,170,110,0.06)] rounded-lg text-[#6E6A63] cursor-not-allowed">
                     ← Previous
                   </span>
                 )}
@@ -258,8 +258,8 @@ export default async function NewsPage({
                         href={buildNewsPath(pageNum, category)}
                         className={`px-4 py-2 rounded-lg border transition-colors ${
                           pageNum === currentPage
-                            ? 'bg-[#C8AA6E] border-[#C8AA6E] text-black font-bold'
-                            : 'bg-[#111318] border-[rgba(200,170,110,0.12)] text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E]'
+                            ? 'border-transparent text-[#EDE8DC] underline decoration-[#E0C17A] decoration-2 underline-offset-8'
+                            : 'border-transparent text-[#9C978E] hover:text-[#EDE8DC]'
                         }`}
                       >
                         {pageNum}
@@ -271,26 +271,26 @@ export default async function NewsPage({
                 {currentPage < totalPages ? (
                   <Link
                     href={buildNewsPath(currentPage + 1, category)}
-                    className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-lg text-[#F0E6D2] hover:border-[#C8AA6E] hover:text-[#C8AA6E] transition-colors"
+                    className="px-4 py-2 bg-[#12151C] border border-white/10 rounded-lg text-[#EDE8DC] hover:border-[#E0C17A]/70 hover:text-[#E0C17A] transition-colors"
                     rel="next"
                   >
                     Next →
                   </Link>
                 ) : (
-                  <span className="px-4 py-2 bg-[#111318] border border-[rgba(200,170,110,0.06)] rounded-lg text-[#5B5A56] cursor-not-allowed">
+                  <span className="px-4 py-2 bg-[#12151C] border border-[rgba(200,170,110,0.06)] rounded-lg text-[#6E6A63] cursor-not-allowed">
                     Next →
                   </span>
                 )}
               </div>
 
-              <p className="text-center text-[#5B5A56] text-sm mt-4">
+              <p className="text-center text-[#6E6A63] text-sm mt-4">
                 Page {currentPage} of {totalPages} • {total} total articles
               </p>
             </div>
           )}
         </main>
 
-        <footer className="text-center py-8 text-[#5B5A56] text-xs border-t border-[rgba(200,170,110,0.12)] mt-16">
+        <footer className="text-center py-8 text-[#6E6A63] text-xs border-t border-white/10 mt-16">
           <p>© {new Date().getFullYear()} LoL Season Timer</p>
         </footer>
       </div>

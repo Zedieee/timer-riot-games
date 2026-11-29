@@ -50,7 +50,7 @@ export default async function TftPage() {
   const { startDate, endDate, seasonName, setName, setNumber } = await getTftSeasonData();
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-[#090B10] flex flex-col">
       <Navigation />
       <TftJsonLd seasonName={setName} startDate={startDate} endDate={endDate} />
 
@@ -75,15 +75,15 @@ export default async function TftPage() {
       </div>
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <section className="mb-6 text-center">
-          <h1 className="text-2xl md:text-3xl font-extrabold text-[#F0E6D2] tracking-tight mb-2">
+        <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
+          <h1 className="text-2xl md:text-3xl font-extrabold text-[#EDE8DC] tracking-tight mb-2">
             TFT Set End Date Timer
           </h1>
-          <p className="text-[#A09B8C] max-w-2xl mx-auto text-xs md:text-sm leading-relaxed">
+          <p className="text-[#9C978E] max-w-xl text-xs md:text-sm leading-relaxed">
             Real-time countdown for the current Teamfight Tactics ranked set end date, using official Riot Games
             support information so you always know exactly when the TFT set finishes and the next one begins.
           </p>
-          <p className="text-[#C8AA6E] mt-2 text-xs md:text-sm">Current set: Set {setNumber} - {seasonName}</p>
+          <p className="text-[#9C978E] mt-2 text-xs md:text-sm">Current set: Set {setNumber} - {seasonName}</p>
         </section>
 
         <CountdownTimer
@@ -91,12 +91,13 @@ export default async function TftPage() {
           endDate={endDate}
           seasonName={seasonName}
         />
+        </div>
 
-        <section className="mt-6 bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-1">
+        <section className="mt-6 bg-[#12151C] border border-white/10 rounded-xl p-6">
+          <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-1">
             How this TFT set end date timer works
           </h2>
-          <p className="text-[#A09B8C] text-sm leading-relaxed">
+          <p className="text-[#9C978E] text-sm leading-relaxed">
             Dates for this Teamfight Tactics set end date timer are maintained in a versioned JSON schedule using
             official Riot announcements as source. The app automatically selects the active set by date and switches
             to the next one when the previous set ends.
@@ -104,15 +105,15 @@ export default async function TftPage() {
         </section>
 
         <div className="mt-16 space-y-8">
-          <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-10">
-            <h2 className="text-3xl font-bold text-[#F0E6D2] mb-5 tracking-tight">Why track TFT set end dates?</h2>
-            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem] mb-4">
-              Just like in League of Legends, the end of a <strong className="text-[#F0E6D2] font-semibold">Teamfight
+          <section className="bg-[#12151C] border border-white/10 rounded-xl p-10">
+            <h2 className="text-3xl font-bold text-[#EDE8DC] mb-5 tracking-tight">Why track TFT set end dates?</h2>
+            <p className="text-[#9C978E] leading-relaxed text-[0.9375rem] mb-4">
+              Just like in League of Legends, the end of a <strong className="text-[#EDE8DC] font-semibold">Teamfight
               Tactics ranked set</strong> is when all your progress and rewards for that set are locked in. Knowing
-              the exact <strong className="text-[#F0E6D2] font-semibold">TFT set end date</strong> lets you plan
+              the exact <strong className="text-[#EDE8DC] font-semibold">TFT set end date</strong> lets you plan
               your climb, avoid last‑minute panic, and maximize your chances to hit your goal rank before the reset.
             </p>
-            <p className="text-[#A09B8C] leading-relaxed text-[0.9375rem]">
+            <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
               This page focuses specifically on TFT, while the main LoL Season Timer page tracks the League of Legends
               ranked season and its splits. You can freely swap between both timers depending on whether you are
               grinding Summoner&apos;s Rift or composing TFT boards.

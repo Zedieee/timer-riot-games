@@ -9,12 +9,12 @@ export const metadata: Metadata = {
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col items-center justify-center px-6 text-center">
-      <h1 className="text-4xl font-bold text-[#F0E6D2] mb-4">404 — Page not found</h1>
-      <p className="text-[#A09B8C] mb-8">The page you are looking for does not exist or was moved.</p>
+    <div className="min-h-screen bg-[#090B10] flex flex-col items-center justify-center px-6 text-center">
+      <h1 className="text-4xl font-bold text-[#EDE8DC] mb-4">404 — Page not found</h1>
+      <p className="text-[#9C978E] mb-8">The page you are looking for does not exist or was moved.</p>
       <Link
         href="/"
-        className="bg-[#C8AA6E] hover:bg-[#D4B574] text-black font-bold px-6 py-3 rounded-lg transition-colors"
+        className="rounded-full bg-[#E0C17A] px-6 py-3 font-semibold text-[#090B10] transition-colors hover:bg-[#EDE8DC]"
       >
         Back to home
       </Link>

@@ -19,7 +19,7 @@ function formatDayLabel(iso: string): string {
 export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
   if (series.length < 2) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-[rgba(200,170,110,0.12)] bg-[#111318] text-sm text-[#A09B8C]">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-white/10 bg-[#12151C] text-sm text-[#9C978E]">
         Collecting data — the chart appears once we have a couple of daily readings.
       </div>
     );
@@ -66,8 +66,8 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
   const labelPoints = [first, mid, last];
 
   return (
-    <figure className="rounded-xl border border-[rgba(200,170,110,0.12)] bg-[#111318] p-4 sm:p-6">
-      <figcaption className="mb-4 text-center text-base font-bold uppercase tracking-tight text-[#F0E6D2]">
+    <figure className="rounded-xl border border-white/10 bg-[#12151C] p-4 sm:p-6">
+      <figcaption className="mb-4 text-center text-base font-bold uppercase tracking-tight text-[#EDE8DC]">
         {title}
       </figcaption>
       <svg
@@ -78,8 +78,8 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
       >
         <defs>
           <linearGradient id="lpArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#C8AA6E" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#C8AA6E" stopOpacity="0" />
+            <stop offset="0%" stopColor="#E0C17A" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#E0C17A" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -97,7 +97,7 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
               x={PAD_L - 10}
               y={y(value) + 4}
               textAnchor="end"
-              className="fill-[#5B5A56]"
+              className="fill-[#6E6A63]"
               fontSize={12}
             >
               {value}
@@ -111,7 +111,7 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
             x={x(times[index])}
             y={H - 12}
             textAnchor="middle"
-            className="fill-[#5B5A56]"
+            className="fill-[#6E6A63]"
             fontSize={12}
           >
             {formatDayLabel(series[index].capturedAt)}
@@ -143,14 +143,14 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
                 width={boxW}
                 height={20}
                 rx={5}
-                fill="#0A0E12"
+                fill="#090B10"
                 stroke="rgba(200,170,110,0.4)"
               />
               <text
                 x={boxX + boxW / 2}
                 y={boxY + 14}
                 textAnchor="middle"
-                className="fill-[#F0E6D2]"
+                className="fill-[#EDE8DC]"
                 fontSize={12}
                 fontWeight={700}
               >

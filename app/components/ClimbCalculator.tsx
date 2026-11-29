@@ -30,7 +30,7 @@ interface CutoffState {
 }
 
 const inputClass =
-  'w-full rounded-xl border border-[rgba(200,170,110,0.16)] bg-[#0A0E12]/90 px-4 py-3 text-[#F0E6D2] outline-none transition focus:border-[#C8AA6E]/60 focus:ring-2 focus:ring-[#C8AA6E]/15';
+  'w-full rounded-xl border border-white/10 bg-[#090B10]/90 px-4 py-3 text-[#EDE8DC] outline-none transition focus:border-[#E0C17A]/60 focus:ring-2 focus:ring-[#E0C17A]/15';
 
 function NumberField({
   label,
@@ -51,7 +51,7 @@ function NumberField({
 }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
         {label}
       </span>
       <div className="relative">
@@ -71,12 +71,12 @@ function NumberField({
           className={inputClass}
         />
         {suffix ? (
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-[#A09B8C]">
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-[#9C978E]">
             {suffix}
           </span>
         ) : null}
       </div>
-      {hint ? <p className="mt-1.5 text-xs text-[#5B5A56]">{hint}</p> : null}
+      {hint ? <p className="mt-1.5 text-xs text-[#6E6A63]">{hint}</p> : null}
     </label>
   );
 }
@@ -94,7 +94,7 @@ function SelectField({
 }) {
   return (
     <label className="block">
-      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
         {label}
       </span>
       <select
@@ -321,35 +321,35 @@ export default function ClimbCalculator({
         : result.probability >= 50
           ? 'text-yellow-400'
           : 'text-red-400'
-      : 'text-[#C8AA6E]';
+      : 'text-[#E0C17A]';
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-black via-[#07090D] to-[#0A0E12]">
+    <div className="min-h-screen bg-[#090B10]">
       <Navigation />
       <SideRailAds />
 
       <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
         <header className="mb-10 max-w-2xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#C8AA6E]/80">
+          <p className="mb-2 text-sm text-[#6E6A63]">
             Climb tools
           </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#F0E6D2] sm:text-4xl">
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#EDE8DC] sm:text-4xl">
             {title}
           </h1>
-          <p className="mt-3 text-base leading-relaxed text-[#A09B8C]">{subtitle}</p>
+          <p className="mt-3 text-base leading-relaxed text-[#9C978E]">{subtitle}</p>
         </header>
 
         {/* Account lookup */}
-        <section className="mb-8 rounded-[1.5rem] border border-[rgba(200,170,110,0.14)] bg-gradient-to-br from-[#C8AA6E]/6 via-[#111318]/95 to-[#0A0E12] p-5 sm:p-6">
+        <section className="mb-8 rounded-[1.5rem] border border-white/10 bg-gradient-to-br from-[#E0C17A]/6 via-[#12151C]/95 to-[#090B10] p-5 sm:p-6">
           <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
             <div>
-              <h2 className="text-lg font-semibold text-[#F0E6D2]">Load your account</h2>
-              <p className="mt-1 text-sm text-[#A09B8C]">
+              <h2 className="text-lg font-semibold text-[#EDE8DC]">Load your account</h2>
+              <p className="mt-1 text-sm text-[#9C978E]">
                 Pulls Solo/Duo rank, LP and winrate from Riot — then you can tweak the rest.
               </p>
             </div>
             {lookedUpName ? (
-              <p className="rounded-full border border-[rgba(200,170,110,0.2)] bg-[#0A0E12]/70 px-3 py-1 text-xs text-[#C8AA6E]">
+              <p className="rounded-full border border-white/10 bg-[#090B10]/70 px-3 py-1 text-xs text-[#E0C17A]">
                 Loaded {lookedUpName}
               </p>
             ) : null}
@@ -357,7 +357,7 @@ export default function ClimbCalculator({
 
           <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr_auto_auto] sm:items-end">
             <label className="block">
-              <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+              <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
                 Riot ID
               </span>
               <input
@@ -370,9 +370,9 @@ export default function ClimbCalculator({
                 }}
               />
             </label>
-            <span className="hidden pb-3 text-[#C8AA6E] sm:block">#</span>
+            <span className="hidden pb-3 text-[#E0C17A] sm:block">#</span>
             <label className="block">
-              <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+              <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
                 Tag
               </span>
               <input
@@ -398,7 +398,7 @@ export default function ClimbCalculator({
               type="button"
               onClick={() => void lookupAccount()}
               disabled={lookupLoading}
-              className="h-[50px] rounded-xl bg-gradient-to-r from-[#C8AA6E] to-[#E0C080] px-6 text-sm font-bold text-black transition hover:brightness-110 disabled:opacity-60"
+              className="h-[50px] rounded-full bg-[#E0C17A] px-6 text-sm font-semibold text-[#090B10] transition hover:bg-[#EDE8DC] disabled:opacity-60"
             >
               {lookupLoading ? 'Looking up…' : 'Look up'}
             </button>
@@ -410,36 +410,36 @@ export default function ClimbCalculator({
 
         {/* Live cutoffs */}
         <section className="mb-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-[rgba(200,170,110,0.12)] bg-[#111318]/90 px-5 py-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+          <div className="rounded-2xl border border-white/10 bg-[#12151C]/90 px-5 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
               {region} Grandmaster cutoff
             </p>
-            <p className="mt-2 text-3xl font-bold text-[#F0E6D2]">
+            <p className="mt-2 text-3xl font-bold text-[#EDE8DC]">
               {cutoffs.loading
                 ? '…'
                 : `${cutoffs.grandmaster ?? FALLBACK_GM_CUTOFF} LP`}
             </p>
-            <p className="mt-1 text-xs text-[#5B5A56]">
+            <p className="mt-1 text-xs text-[#6E6A63]">
               {cutoffs.grandmaster != null
                 ? 'Live from LP cutoff tracker'
                 : 'Estimate until sync data is available'}
             </p>
           </div>
-          <div className="rounded-2xl border border-[rgba(200,170,110,0.12)] bg-[#111318]/90 px-5 py-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+          <div className="rounded-2xl border border-white/10 bg-[#12151C]/90 px-5 py-4">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
               {region} Challenger cutoff
             </p>
-            <p className="mt-2 text-3xl font-bold text-[#C8AA6E]">
+            <p className="mt-2 text-3xl font-bold text-[#E0C17A]">
               {cutoffs.loading
                 ? '…'
                 : `${cutoffs.challenger ?? FALLBACK_CHALLENGER_CUTOFF} LP`}
             </p>
             {cutoffs.updatedAt ? (
-              <p className="mt-1 text-xs text-[#5B5A56]">
+              <p className="mt-1 text-xs text-[#6E6A63]">
                 Updated {new Date(cutoffs.updatedAt).toLocaleString()}
               </p>
             ) : (
-              <p className="mt-1 text-xs text-[#5B5A56]">
+              <p className="mt-1 text-xs text-[#6E6A63]">
                 {cutoffs.challenger != null
                   ? 'Live from LP cutoff tracker'
                   : 'Estimate until sync data is available'}
@@ -450,8 +450,8 @@ export default function ClimbCalculator({
 
         <div className="grid gap-8 lg:grid-cols-2">
           {/* Inputs */}
-          <section className="rounded-[1.5rem] border border-[rgba(200,170,110,0.12)] bg-[#111318]/95 p-5 sm:p-7">
-            <h2 className="mb-6 text-xl font-semibold text-[#F0E6D2]">Climb setup</h2>
+          <section className="rounded-[1.5rem] border border-white/10 bg-[#12151C]/95 p-5 sm:p-7">
+            <h2 className="mb-6 text-xl font-semibold text-[#EDE8DC]">Climb setup</h2>
 
             <div className="mb-5">
               <RankEmblem
@@ -523,7 +523,7 @@ export default function ClimbCalculator({
               />
             </div>
 
-            <p className="mt-5 text-xs leading-relaxed text-[#5B5A56]">
+            <p className="mt-5 text-xs leading-relaxed text-[#6E6A63]">
               Expected LP/game ≈ {((winrate / 100) * lpGain - ((100 - winrate) / 100) * lpLoss).toFixed(1)}{' '}
               with +{lpGain} / −{lpLoss}. Apex targets use {region} cutoffs
               {cutoffs.challenger != null ? ` (Challenger ${cutoffs.challenger} LP)` : ''}.
@@ -538,88 +538,88 @@ export default function ClimbCalculator({
               </div>
             ) : (
               <>
-                <div className="rounded-[1.5rem] border border-[rgba(200,170,110,0.14)] bg-gradient-to-br from-[#C8AA6E]/10 to-[#111318] p-8 text-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#5B5A56]">
+                <div className="rounded-[1.5rem] border border-white/10 bg-gradient-to-br from-[#E0C17A]/10 to-[#12151C] p-8 text-center">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6A63]">
                     Success chance
                   </p>
-                  <p className={`mt-2 text-6xl font-bold ${probabilityColor}`}>
+                  <p className={`font-display mt-2 text-6xl ${probabilityColor}`}>
                     {Math.round(result.probability ?? 0)}%
                   </p>
-                  <p className="mt-2 text-sm text-[#A09B8C]">
+                  <p className="mt-2 text-sm text-[#9C978E]">
                     Based on {daysRemaining} days and {winrate}% WR
                   </p>
                 </div>
 
-                <div className="rounded-[1.5rem] border border-[rgba(200,170,110,0.12)] bg-[#111318]/95 p-6">
-                  <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+                <div className="rounded-[1.5rem] border border-white/10 bg-[#12151C]/95 p-6">
+                  <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
                     Games required
                   </h3>
                   <div className="space-y-3">
                     <div className="flex justify-between text-sm">
-                      <span className="text-[#A09B8C]">Best case</span>
+                      <span className="text-[#9C978E]">Best case</span>
                       <span className="font-semibold text-emerald-400">
                         {result.games?.best} games
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-[#A09B8C]">Most likely</span>
-                      <span className="text-xl font-bold text-[#F0E6D2]">
+                      <span className="text-[#9C978E]">Most likely</span>
+                      <span className="text-xl font-bold text-[#EDE8DC]">
                         {result.games?.average} games
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-[#A09B8C]">Worst case</span>
-                      <span className="font-semibold text-[#A09B8C]">
+                      <span className="text-[#9C978E]">Worst case</span>
+                      <span className="font-semibold text-[#9C978E]">
                         {result.games?.worst} games
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="rounded-[1.5rem] border border-[rgba(200,170,110,0.12)] bg-[#111318]/95 p-6">
-                  <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#5B5A56]">
+                <div className="rounded-[1.5rem] border border-white/10 bg-[#12151C]/95 p-6">
+                  <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
                     Summary
                   </h3>
                   <div className="space-y-3 text-sm">
                     <div className="flex justify-between">
-                      <span className="text-[#A09B8C]">Server</span>
-                      <span className="text-[#F0E6D2]">
+                      <span className="text-[#9C978E]">Server</span>
+                      <span className="text-[#EDE8DC]">
                         {region} · {REGION_LABELS[region]}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#A09B8C]">LP needed</span>
-                      <span className="font-semibold text-[#C8AA6E]">
+                      <span className="text-[#9C978E]">LP needed</span>
+                      <span className="font-semibold text-[#E0C17A]">
                         {result.lpNeeded} LP
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#A09B8C]">LP swings</span>
-                      <span className="text-[#F0E6D2]">
+                      <span className="text-[#9C978E]">LP swings</span>
+                      <span className="text-[#EDE8DC]">
                         +{lpGain} / −{lpLoss}
                       </span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#A09B8C]">Wins (est.)</span>
-                      <span className="text-[#F0E6D2]">~{result.winsNeeded}</span>
+                      <span className="text-[#9C978E]">Wins (est.)</span>
+                      <span className="text-[#EDE8DC]">~{result.winsNeeded}</span>
                     </div>
                     <div className="flex justify-between">
-                      <span className="text-[#A09B8C]">Total time</span>
-                      <span className="text-[#F0E6D2]">
+                      <span className="text-[#9C978E]">Total time</span>
+                      <span className="text-[#EDE8DC]">
                         {result.totalHours?.average.toFixed(1)} hours
                       </span>
                     </div>
                     {result.gamesPerDay ? (
                       <div className="flex justify-between">
-                        <span className="text-[#A09B8C]">Per day</span>
-                        <span className="text-[#F0E6D2]">
+                        <span className="text-[#9C978E]">Per day</span>
+                        <span className="text-[#EDE8DC]">
                           {result.gamesPerDay.average.toFixed(1)} games ·{' '}
                           {result.timePerDay?.average.toFixed(1)} h
                         </span>
                       </div>
                     ) : null}
                     {result.note ? (
-                      <p className="border-t border-[rgba(200,170,110,0.08)] pt-3 text-xs text-[#A09B8C]">
+                      <p className="border-t border-white/10 pt-3 text-xs text-[#9C978E]">
                         {result.note}
                         {result.usedFallbackCutoff
                           ? ' (estimate — cutoff sync still catching up)'
@@ -631,9 +631,9 @@ export default function ClimbCalculator({
               </>
             )}
 
-            <p className="text-center text-xs text-[#5B5A56]">
+            <p className="text-center text-xs text-[#6E6A63]">
               Cutoffs from{' '}
-              <Link href={`/lp-cutoff/${region.toLowerCase()}/challenger`} className="text-[#C8AA6E] hover:underline">
+              <Link href={`/lp-cutoff/${region.toLowerCase()}/challenger`} className="text-[#E0C17A] hover:underline">
                 LP cutoff tracker
               </Link>
               . Game length assumed at 35 minutes.
@@ -642,7 +642,7 @@ export default function ClimbCalculator({
         </div>
       </main>
 
-      <footer className="mt-10 border-t border-[rgba(200,170,110,0.1)] py-8 text-center text-xs text-[#5B5A56]">
+      <footer className="mt-10 border-t border-white/10 py-8 text-center text-xs text-[#6E6A63]">
         © {new Date().getFullYear()} End of Season Tracker
       </footer>
     </div>

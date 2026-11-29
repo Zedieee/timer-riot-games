@@ -66,7 +66,7 @@ export default async function LolSeasonEndPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-[#090B10] flex flex-col">
       <FaqJsonLd items={faqItems} />
       <Navigation />
 
@@ -82,62 +82,63 @@ export default async function LolSeasonEndPage() {
       </div>
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <section className="mb-6 text-center">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#F0E6D2] tracking-tight mb-3">
+        <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">
             When does the LoL ranked season end?
           </h1>
-          <p className="text-[#A09B8C] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">
+          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">
             The current League of Legends ranked season ends on{' '}
-            <strong className="text-[#F0E6D2] font-semibold">{endLabel}</strong>. Use the live
+            <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. Use the live
             countdown and split selector to track the exact reset time and lock in your rewards
             before the season closes.
           </p>
         </section>
 
         <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} splits={splits} />
+        </div>
 
-        <section className="mt-8 bg-[#111318] border border-[rgba(200,170,110,0.18)] rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-2">Quick answers</h2>
-          <ul className="grid md:grid-cols-3 gap-4 text-sm text-[#A09B8C]">
-            <li className="bg-[#0D0F14] border border-[rgba(200,170,110,0.1)] rounded-lg p-4">Full season ends: {endLabel}</li>
-            <li className="bg-[#0D0F14] border border-[rgba(200,170,110,0.1)] rounded-lg p-4">Current split: {splitLabel || 'Season-wide countdown'}</li>
-            <li className="bg-[#0D0F14] border border-[rgba(200,170,110,0.1)] rounded-lg p-4">Start date: {startLabel}</li>
+        <section className="mt-8 bg-[#12151C] border border-white/10 rounded-xl p-6">
+          <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Quick answers</h2>
+          <ul className="grid md:grid-cols-3 gap-4 text-sm text-[#9C978E]">
+            <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">Full season ends: {endLabel}</li>
+            <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">Current split: {splitLabel || 'Season-wide countdown'}</li>
+            <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">Start date: {startLabel}</li>
           </ul>
         </section>
 
         <div className="mt-12 grid md:grid-cols-2 gap-8">
-          <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">What happens at season end?</h2>
-            <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed mb-3">Ranks soft reset for the next season, and preseason begins with balance updates. End-of-season rewards are granted based on your highest rank with Honor Level 2 or higher.</p>
-            <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">For split-specific timers, visit the <Link href="/lol-split-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">split end countdown</Link> or jump straight to <Link href="/lol-ranked-reset" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">ranked reset timing</Link>.</p>
+          <section className="bg-[#12151C] border border-white/10 rounded-xl p-8">
+            <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">What happens at season end?</h2>
+            <p className="text-[#9C978E] text-[0.95rem] leading-relaxed mb-3">Ranks soft reset for the next season, and preseason begins with balance updates. End-of-season rewards are granted based on your highest rank with Honor Level 2 or higher.</p>
+            <p className="text-[#9C978E] text-[0.95rem] leading-relaxed">For split-specific timers, visit the <Link href="/lol-split-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">split end countdown</Link> or jump straight to <Link href="/lol-ranked-reset" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">ranked reset timing</Link>.</p>
           </section>
 
-          <section className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">Regional countdowns</h2>
-            <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed mb-3">
+          <section className="bg-[#12151C] border border-white/10 rounded-xl p-8">
+            <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">Regional countdowns</h2>
+            <p className="text-[#9C978E] text-[0.95rem] leading-relaxed mb-3">
               The global end date is the same, but local reset times differ by server region.
             </p>
             <ul className="space-y-2 text-sm">
-              <li><Link href="/lol-season-end-na" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">NA season end countdown</Link></li>
-              <li><Link href="/lol-season-end-euw" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">EUW season end countdown</Link></li>
-              <li><Link href="/lol-season-end-lan" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">LAN season end countdown</Link></li>
+              <li><Link href="/lol-season-end-na" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">NA season end countdown</Link></li>
+              <li><Link href="/lol-season-end-euw" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">EUW season end countdown</Link></li>
+              <li><Link href="/lol-season-end-lan" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">LAN season end countdown</Link></li>
             </ul>
           </section>
         </div>
 
-        <section className="mt-12 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">FAQ</h2>
+        <section className="mt-12 bg-[#12151C] border border-white/10 rounded-xl p-8">
+          <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">FAQ</h2>
           <div className="space-y-5">
             {faqItems.map((item) => (
               <div key={item.question}>
-                <h3 className="text-base font-semibold text-[#F0E6D2] mb-2">{item.question}</h3>
-                <p className="text-[#A09B8C] text-[0.95rem] leading-relaxed">{item.answer}</p>
+                <h3 className="text-base font-semibold text-[#EDE8DC] mb-2">{item.question}</h3>
+                <p className="text-[#9C978E] text-[0.95rem] leading-relaxed">{item.answer}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <p className="text-center text-[11px] text-[#5B5A56] mt-10">Last updated: {lastUpdatedLabel}</p>
+        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

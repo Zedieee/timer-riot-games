@@ -33,19 +33,19 @@ export default function AnnouncementBanner() {
   if (!visible) return null;
 
   return (
-    <div className="relative border-b border-[rgba(200,170,110,0.18)] bg-gradient-to-r from-[#0B0E13] via-[#161208] to-[#0B0E13]">
+    <div className="relative border-b border-white/10 bg-[#12151C]">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-2.5 sm:px-8">
         <Link
           href="/lp-cutoff/na/challenger"
           className="group flex flex-1 items-center justify-center gap-x-3 gap-y-1 text-center text-sm flex-wrap"
         >
-          <span className="inline-flex items-center rounded-full bg-[#C8AA6E] px-2 py-0.5 text-[0.65rem] font-extrabold uppercase tracking-[0.12em] text-black">
+          <span className="inline-flex items-center rounded-full bg-[#E0C17A] px-2 py-0.5 text-[0.65rem] font-semibold text-[#090B10]">
             New
           </span>
-          <span className="font-semibold text-[#F0E6D2]">
+          <span className="font-medium text-[#EDE8DC]">
             LP Cutoff Tracker — see the live Challenger &amp; Grandmaster LP cutoff for every server
           </span>
-          <span className="font-semibold text-[#C8AA6E] underline-offset-2 group-hover:underline">
+          <span className="font-medium text-[#E0C17A] underline-offset-2 group-hover:underline">
             Check it now →
           </span>
         </Link>
@@ -54,7 +54,7 @@ export default function AnnouncementBanner() {
           type="button"
           onClick={dismiss}
           aria-label="Dismiss announcement"
-          className="shrink-0 rounded-md p-1 text-[#A09B8C] transition-colors hover:bg-[rgba(200,170,110,0.1)] hover:text-[#F0E6D2]"
+          className="shrink-0 rounded-md p-1 text-[#9C978E] transition-colors hover:bg-white/5 hover:text-[#EDE8DC]"
         >
           <svg
             className="h-4 w-4"

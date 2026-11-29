@@ -8,7 +8,7 @@ import AdSense from './AdSense';
 export default function InContentAd({ className = '' }: { className?: string }) {
   return (
     <div className={`my-8 ${className}`}>
-      <span className="mb-1 block text-center text-[10px] uppercase tracking-[0.2em] text-[#5B5A56]">
+      <span className="mb-1 block text-center text-[10px] uppercase tracking-[0.2em] text-[#6E6A63]">
         Advertisement
       </span>
       <AdSense

@@ -119,7 +119,7 @@ export default async function LpCutoffPage({
   const otherRegions = CUTOFF_REGIONS.filter((r) => r !== region);
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-[#000000] to-[#0A0E12] flex flex-col">
+    <div className="min-h-screen bg-[#090B10] flex flex-col">
       <Navigation />
       <FaqJsonLd items={faqItems} />
 
@@ -135,21 +135,21 @@ export default async function LpCutoffPage({
       </div>
 
       <main className="max-w-[960px] mx-auto px-6 sm:px-8 py-12 sm:py-16 flex-1 w-full" role="main">
-        <section className="text-center mb-8">
-          <h1 className="text-3xl md:text-4xl font-extrabold tracking-tight text-[#F0E6D2] uppercase">
-            How much <span className="text-[#C8AA6E]">LP</span> to reach {tierLabel} in {region}?
+        <section className="mb-8 max-w-xl">
+          <h1 className="text-3xl text-[#EDE8DC] md:text-4xl">
+            How much <span className="text-[#E0C17A]">LP</span> to reach {tierLabel} in {region}?
           </h1>
-          <p className="mt-3 text-sm md:text-base text-[#A09B8C] max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-3 text-sm md:text-base text-[#9C978E] max-w-2xl mx-auto leading-relaxed">
             Live cutoff for {regionLabel}. Pick your server and rank to see exactly how much League Points you need.
           </p>
         </section>
 
-        <div className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-2xl p-6 sm:p-8">
+        <div className="bg-[#12151C] border border-white/10 rounded-2xl p-6 sm:p-8">
           <LpCutoffSelector region={region} tier={tier} />
 
           <div className="mt-8 text-center">
-            <p className="text-sm uppercase tracking-[0.14em] text-[#A09B8C]">You will need</p>
-            <p className="mt-2 text-5xl md:text-6xl font-extrabold text-[#F0E6D2]">
+            <p className="text-sm uppercase tracking-[0.14em] text-[#9C978E]">You will need</p>
+            <p className="font-display mt-2 text-5xl text-[#EDE8DC] md:text-6xl">
               {latest ? `${latest.cutoffLp} LP` : '—'}
             </p>
 
@@ -165,12 +165,12 @@ export default async function LpCutoffPage({
             ) : null}
 
             {latest ? (
-              <p className="mt-1 text-xs text-[#5B5A56]">
+              <p className="mt-1 text-xs text-[#6E6A63]">
                 {latest.playerCount} {tierLabel} players · last updated{' '}
                 {formatUpdatedAgo(latest.capturedAt)}
               </p>
             ) : (
-              <p className="mt-1 text-xs text-[#5B5A56]">
+              <p className="mt-1 text-xs text-[#6E6A63]">
                 Data is syncing — check back shortly.
               </p>
             )}
@@ -184,15 +184,15 @@ export default async function LpCutoffPage({
           />
         </div>
 
-        <section className="mt-10 bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-[#F0E6D2] tracking-tight mb-2">
+        <section className="mt-10 bg-[#12151C] border border-white/10 rounded-xl p-6">
+          <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">
             Other cutoffs
           </h2>
-          <p className="text-sm text-[#A09B8C] mb-3">
+          <p className="text-sm text-[#9C978E] mb-3">
             Compare with{' '}
             <Link
               href={`/lp-cutoff/${regionSlug(region)}/${otherTier}`}
-              className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline"
+              className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]"
             >
               {region} {TIER_LABELS[otherTier]}
             </Link>{' '}
@@ -203,19 +203,19 @@ export default async function LpCutoffPage({
               <Link
                 key={r}
                 href={`/lp-cutoff/${regionSlug(r)}/${tier}`}
-                className="rounded-lg border border-[rgba(200,170,110,0.16)] px-3 py-1.5 text-xs font-semibold text-[#A09B8C] hover:text-[#F0E6D2] hover:border-[#C8AA6E] transition-colors"
+                className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-[#9C978E] hover:text-[#EDE8DC] hover:border-[#E0C17A]/70 transition-colors"
               >
                 {r} {tierLabel}
               </Link>
             ))}
           </div>
-          <p className="mt-4 text-sm text-[#A09B8C]">
+          <p className="mt-4 text-sm text-[#9C978E]">
             Climbing for the reset? Check the{' '}
-            <Link href="/lol-season-end" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">
+            <Link href="/lol-season-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
               season end countdown
             </Link>{' '}
             and the{' '}
-            <Link href="/lol-decay-calculator" className="text-[#C8AA6E] hover:text-[#F0E6D2] underline-offset-2 hover:underline">
+            <Link href="/lol-decay-calculator" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
               LP decay calculator
             </Link>
             .
@@ -223,29 +223,29 @@ export default async function LpCutoffPage({
         </section>
 
         <section className="mt-10">
-          <h2 className="text-2xl font-bold text-[#F0E6D2] mb-4 tracking-tight">
+          <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">
             {tierLabel} cutoff FAQ
           </h2>
           <div className="space-y-3">
             {faqItems.map((item) => (
               <details
                 key={item.question}
-                className="bg-[#111318] border border-[rgba(200,170,110,0.12)] rounded-xl p-5"
+                className="bg-[#12151C] border border-white/10 rounded-xl p-5"
               >
-                <summary className="cursor-pointer text-[#F0E6D2] font-semibold">
+                <summary className="cursor-pointer text-[#EDE8DC] font-semibold">
                   {item.question}
                 </summary>
-                <p className="mt-2 text-sm text-[#A09B8C] leading-relaxed">{item.answer}</p>
+                <p className="mt-2 text-sm text-[#9C978E] leading-relaxed">{item.answer}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <p className="text-center text-[11px] text-[#5B5A56] mt-10">
+        <p className="text-center text-[11px] text-[#6E6A63] mt-10">
           Data sourced from the Riot Games League API ·{' '}
           <a
             href={absoluteUrl(`/api/lp-cutoff?region=${region}&tier=${tier}`)}
-            className="hover:text-[#A09B8C] underline-offset-2 hover:underline"
+            className="hover:text-[#9C978E] underline-offset-2 hover:underline"
           >
             JSON API
           </a>
