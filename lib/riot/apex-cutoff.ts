@@ -80,19 +80,29 @@ export function computeCutoff(
 }
 
 /**
- * Compute apex cutoffs the way ladder sites do.
+ * LP required to enter a full tier: one more than the player who ends up in
+ * the last slot after decayed players are replaced by whoever outranks them.
  *
- * Apex tiers (Challenger / Grandmaster) are *capped* by slot count, not by a
- * fixed LP value: the top N players by LP are Challenger, the next M are
- * Grandmaster. Riot does not demote decayed players instantly, so simply taking
- * the minimum LP of the Challenger league is wrong.
+ * If four Grandmasters outrank four decayed Challengers, those four rise and
+ * the last of them holds the final slot. Matching that LP does not get you in;
+ * you have to pass them.
+ */
+function lpRequiredToEnter(sortedDesc: ReadonlyArray<number>, slots: number): number {
+  const index = Math.min(Math.max(slots, 1), sortedDesc.length) - 1;
+  return sortedDesc[index] + 1;
+}
+
+/**
+ * Compute the LP you need to enter Challenger or Grandmaster.
  *
- * Instead we merge every apex player (Challenger + Grandmaster + Master) into a
- * single ladder sorted by LP descending and read the LP at the slot boundary:
- *   - Challenger cutoff  = LP at rank (challengerSlots)
- *   - Grandmaster cutoff = LP at rank (challengerSlots + grandmasterSlots)
+ * Those tiers are capped by slot count. Riot leaves decayed players in the
+ * league until the next rebucket, so the lowest LP in the Challenger list is
+ * not the bar to climb.
  *
- * The slot counts are taken from the current league sizes returned by Riot.
+ * Everyone in Challenger, Grandmaster and Master is sorted by LP. The player
+ * on the last slot is whoever keeps that spot once the people below them rise
+ * and the decayed players drop. The cutoff is one LP above that player.
+ * Slot counts come from the league sizes Riot returns.
  */
 export function computeApexCutoffs(
   challengerLps: ReadonlyArray<number>,
@@ -110,20 +120,18 @@ export function computeApexCutoffs(
     return { challenger: null, grandmaster: null };
   }
 
-  const lpAtRank = (rank: number): number => {
-    const index = Math.min(Math.max(rank, 1), combined.length) - 1;
-    return combined[index];
-  };
-
   const challenger =
     challengerSlots > 0
-      ? { cutoffLp: lpAtRank(challengerSlots), playerCount: challengerSlots }
+      ? {
+          cutoffLp: lpRequiredToEnter(combined, challengerSlots),
+          playerCount: challengerSlots,
+        }
       : null;
 
   const grandmaster =
     grandmasterSlots > 0
       ? {
-          cutoffLp: lpAtRank(challengerSlots + grandmasterSlots),
+          cutoffLp: lpRequiredToEnter(combined, challengerSlots + grandmasterSlots),
           playerCount: grandmasterSlots,
         }
       : null;

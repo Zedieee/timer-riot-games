@@ -52,6 +52,14 @@ export default async function ToolsPage() {
       tag: 'Diamond+',
     },
     {
+      title: 'TFT LP Cutoff Tracker',
+      description: 'Live TFT Challenger and Grandmaster LP cutoff for every server, with a 30-day trend',
+      href: '/tft-lp-cutoff/na/challenger',
+      icon: '🎯',
+      features: ['TFT ranked ladder', 'Challenger & GM', '48h LP delta', '30-day chart'],
+      tag: 'TFT',
+    },
+    {
       title: 'TFT Decay Calculator',
       description:
         'TFT ranked decay for Master+ — banked games, LP loss rates, and your last ranked TFT match',

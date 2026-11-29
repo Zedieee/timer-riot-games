@@ -14,16 +14,22 @@ import {
 interface LpCutoffSelectorProps {
   region: RiotRegion;
   tier: ApexTier;
+  /** Path prefix. League uses `/lp-cutoff`; TFT uses `/tft-lp-cutoff`. */
+  basePath?: string;
 }
 
 const selectClass =
   'w-full appearance-none rounded-lg border border-white/10 bg-[#090B10] px-4 py-2.5 text-sm font-semibold text-[#EDE8DC] focus:border-[#E0C17A] focus:outline-none';
 
-export default function LpCutoffSelector({ region, tier }: LpCutoffSelectorProps) {
+export default function LpCutoffSelector({
+  region,
+  tier,
+  basePath = '/lp-cutoff',
+}: LpCutoffSelectorProps) {
   const router = useRouter();
 
   function go(nextRegion: RiotRegion, nextTier: ApexTier) {
-    router.push(`/lp-cutoff/${regionSlug(nextRegion)}/${nextTier}`);
+    router.push(`${basePath}/${regionSlug(nextRegion)}/${nextTier}`);
   }
 
   return (
