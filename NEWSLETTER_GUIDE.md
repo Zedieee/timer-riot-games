@@ -1,5 +1,78 @@
 # Newsletter Email System - Setup Guide
 
+## Subscriber privacy (F1-01)
+
+The browser posts to `/api/newsletter/subscribe` and `/api/newsletter/unsubscribe`.
+Both routes and the campaign reader use the server's [admin client](lib/supabase-admin.ts).
+Keep its credentials on the server. The database contract for
+`public.newsletter_subscribers` is as follows.
+
+| Role | Access |
+| --- | --- |
+| `PUBLIC`, `anon`, `authenticated` | No direct table or column privileges |
+| `service_role` | SELECT, INSERT and UPDATE for signup, reactivation, soft unsubscribe and campaigns |
+
+RLS stays enabled with no client policies. Supabase's server role bypasses RLS
+and still needs [table privileges](https://supabase.com/docs/guides/database/hardening-data-api).
+The [versioned change](supabase/migrations/20261218092930_newsletter_subscriber_access.sql)
+and [standalone SQL Editor setup](supabase-newsletter-setup.sql) have the same
+statements. Use one installation path. Both preserve rows and remove the
+legacy insert policy and either name of the unrestricted read policy.
+
+Supabase recorded F1-01 as `20261218092930_newsletter_subscriber_access`.
+The security advisor may flag RLS without policies. This is intentional for
+this server-only table. Verify the grants below before changing any policy.
+
+### Local verification
+
+Run `npm run test -- tests/newsletter` with Node 22.14 or a compatible version.
+The API tests intercept Supabase requests and mock Resend. To include the
+database test, point `TEST_POSTGRES_BIN` to a local PostgreSQL installation.
+For example, in PowerShell on Windows with PostgreSQL 17, run
+
+```powershell
+$env:TEST_POSTGRES_BIN = 'C:\Program Files\PostgreSQL\17\bin'
+npm run test -- tests/newsletter
+```
+
+The test creates a temporary password-protected cluster on localhost, tests
+fresh and legacy permissions with fictitious subscribers, checks that an
+existing opt-out survives, then stops and removes the cluster. Without the
+binary directory, Vitest skips the PostgreSQL test. The SQL fixtures in
+`tests/newsletter` deliberately recreate insecure legacy grants and belong
+only in that disposable cluster.
+
+### Release checks and recovery
+
+Production inspection and rollout each require explicit authorization.
+Before applying the change, review the table owner, grants, inherited roles
+and policies. Resolve any unexpected access paths separately. Check that
+the server client uses the intended Supabase service role. After applying,
+verify the following metadata without retrieving any subscriber data.
+
+```sql
+SELECT r.rolname, r.rolbypassrls, c.relrowsecurity,
+       has_any_column_privilege(r.oid, c.oid, 'SELECT') AS can_read,
+       has_any_column_privilege(r.oid, c.oid, 'INSERT') AS can_insert,
+       has_any_column_privilege(r.oid, c.oid, 'UPDATE') AS can_update,
+       has_table_privilege(r.oid, c.oid, 'DELETE,TRUNCATE') AS can_remove
+FROM pg_roles r CROSS JOIN pg_class c
+WHERE r.rolname IN ('anon', 'authenticated', 'service_role')
+  AND c.oid = 'public.newsletter_subscribers'::regclass;
+
+SELECT policyname, roles, cmd FROM pg_policies
+WHERE schemaname = 'public' AND tablename = 'newsletter_subscribers';
+```
+
+Expect RLS on for all three roles, only the service role able to bypass RLS
+and read, insert or update, no delete or truncate access, and no policies.
+If any statement fails before commit, roll back the transaction and resolve
+the cause. If server access fails after commit, pause campaigns, check the
+admin client and restore only the required service-role grants through an
+approved corrective change. Keep RLS enabled and public access revoked.
+Repeat the checks and verify signup and signed cancellation in isolation
+before resuming campaigns.
+
 ## Environment Variables
 
 Add these to your `.env.local`:
@@ -112,4 +185,7 @@ Check results in Resend Dashboard:
 
 ## Unsubscribe
 
-You'll need to create an unsubscribe page later at `/unsubscribe`
+The [unsubscribe page](app/unsubscribe/page.tsx) asks for confirmation before
+the [server route](app/api/newsletter/unsubscribe/route.ts) verifies the signed
+link and records the opt-out in `unsubscribed_at`. Resend broadcasts use the
+provider's unsubscribe link. Cross-provider reconciliation is tracked in F1-19.
