@@ -1,6 +1,8 @@
--- Create newsletter_subscribers table in Supabase
+-- Standalone SQL Editor setup. Keep these statements in sync with the
+-- newsletter access migration for installations that use Supabase CLI.
+BEGIN;
 
-CREATE TABLE IF NOT EXISTS newsletter_subscribers (
+CREATE TABLE IF NOT EXISTS public.newsletter_subscribers (
   id UUID DEFAULT gen_random_uuid() PRIMARY KEY,
   email TEXT NOT NULL UNIQUE,
   subscribed_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
@@ -9,18 +11,16 @@ CREATE TABLE IF NOT EXISTS newsletter_subscribers (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
--- Create index for faster email lookups
-CREATE INDEX IF NOT EXISTS idx_newsletter_email ON newsletter_subscribers(email);
+CREATE INDEX IF NOT EXISTS idx_newsletter_email ON public.newsletter_subscribers(email);
 
--- Enable Row Level Security
-ALTER TABLE newsletter_subscribers ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS "Allow public insert" ON public.newsletter_subscribers;
+DROP POLICY IF EXISTS "Allow service role select" ON public.newsletter_subscribers;
 
--- Create policy to allow insertions (needed for the API)
-CREATE POLICY "Allow public insert" ON newsletter_subscribers
-  FOR INSERT
-  WITH CHECK (true);
+-- Only the server's Supabase service_role bypasses RLS for newsletter requests.
+-- Signup, reactivation, soft unsubscribe and campaigns need these operations.
+REVOKE ALL PRIVILEGES ON TABLE public.newsletter_subscribers
+  FROM PUBLIC, anon, authenticated, service_role;
+GRANT SELECT, INSERT, UPDATE ON TABLE public.newsletter_subscribers TO service_role;
 
--- Create policy to allow service role to read all
-CREATE POLICY "Allow service role select" ON newsletter_subscribers
-  FOR SELECT
-  USING (true);
+COMMIT;
