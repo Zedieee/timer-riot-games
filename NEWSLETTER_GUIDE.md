@@ -14,10 +14,14 @@ Keep its credentials on the server. The database contract for
 
 RLS stays enabled with no client policies. Supabase's server role bypasses RLS
 and still needs [table privileges](https://supabase.com/docs/guides/database/hardening-data-api).
-The [versioned change](supabase/migrations/20261218_newsletter_subscriber_access.sql)
+The [versioned change](supabase/migrations/20261218092930_newsletter_subscriber_access.sql)
 and [standalone SQL Editor setup](supabase-newsletter-setup.sql) have the same
-statements. Use one installation path. Both preserve rows and remove the two
-legacy public policies.
+statements. Use one installation path. Both preserve rows and remove the
+legacy insert policy and either name of the unrestricted read policy.
+
+Supabase recorded F1-01 as `20261218092930_newsletter_subscriber_access`.
+The security advisor may flag RLS without policies. This is intentional for
+this server-only table. Verify the grants below before changing any policy.
 
 ### Local verification
 

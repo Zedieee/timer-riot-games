@@ -13,8 +13,9 @@ VALUES ('old@example.invalid', now());
 GRANT ALL ON public.newsletter_subscribers TO PUBLIC, anon, authenticated, service_role;
 CREATE POLICY "Allow public insert" ON public.newsletter_subscribers FOR INSERT WITH CHECK (true);
 CREATE POLICY "Allow service role select" ON public.newsletter_subscribers FOR SELECT USING (true);
+CREATE POLICY "Allow public select own email" ON public.newsletter_subscribers FOR SELECT USING (true);
 
-\ir ../../supabase-newsletter-setup.sql
+\ir ../../supabase/migrations/20261218092930_newsletter_subscriber_access.sql
 \ir check-access.sql
 
 DO $$

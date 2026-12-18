@@ -9,7 +9,7 @@ function readSql(path: string) {
 }
 
 const setup = readSql('supabase-newsletter-setup.sql');
-const migration = readSql('supabase/migrations/20261218_newsletter_subscriber_access.sql');
+const migration = readSql('supabase/migrations/20261218092930_newsletter_subscriber_access.sql');
 
 it('keeps SQL Editor and fresh migration installs equivalent', () => {
   expect(migration).toBe(setup);

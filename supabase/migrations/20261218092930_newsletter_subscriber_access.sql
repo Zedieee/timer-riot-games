@@ -16,6 +16,7 @@ CREATE INDEX IF NOT EXISTS idx_newsletter_email ON public.newsletter_subscribers
 ALTER TABLE public.newsletter_subscribers ENABLE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS "Allow public insert" ON public.newsletter_subscribers;
 DROP POLICY IF EXISTS "Allow service role select" ON public.newsletter_subscribers;
+DROP POLICY IF EXISTS "Allow public select own email" ON public.newsletter_subscribers;
 
 -- Only the server's Supabase service_role bypasses RLS for newsletter requests.
 -- Signup, reactivation, soft unsubscribe and campaigns need these operations.
