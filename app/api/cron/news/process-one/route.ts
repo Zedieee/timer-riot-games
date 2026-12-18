@@ -1,18 +1,13 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isCronAuthorized } from '@/lib/cron-auth';
 import { processNewsCandidate } from '@/lib/news/process-article';
 import type { NewsCandidate } from '@/lib/news/types';
 
 export const runtime = 'nodejs';
 export const maxDuration = 300;
 
-function isAuthorized(request: NextRequest): boolean {
-  const authHeader = request.headers.get('authorization');
-  const cronSecret = process.env.CRON_SECRET;
-  return Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
-}
-
 export async function POST(request: NextRequest) {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

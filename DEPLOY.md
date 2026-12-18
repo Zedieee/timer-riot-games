@@ -189,7 +189,9 @@ Siguiente visita muestra nueva temporada
 → Verifica que el KV store esté conectado
 
 ### El cron job no funciona
-→ Verifica que `CRON_SECRET` esté configurado
+Confirma en Vercel que `CRON_SECRET` esté configurado en el entorno Production antes de publicar cambios a estas rutas. Vercel envía esa credencial como `Authorization: Bearer <CRON_SECRET>`. Las llamadas manuales requieren la misma cabecera. Si falta la configuración o la credencial es incorrecta, la ruta responde `401` antes de iniciar la tarea. [Autenticación de cron en Vercel](https://vercel.com/docs/cron-jobs/manage-cron-jobs#securing-cron-jobs)
+
+Una vez publicado el cambio, revisa en Vercel el resultado de la siguiente ejecución programada de cada ruta en `vercel.json`. Ante respuestas `401`, verifica el entorno y corrige la configuración de la credencial antes de reintentar.
 
 ### Las fechas no se actualizan
 → Ve a Logs y busca errores en `/api/cron/update-season`

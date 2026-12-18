@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isCronAuthorized } from '@/lib/cron-auth';
 import { getRedisClient } from '@/app/api/lib/redis';
 import { getQueueStats } from '@/lib/news/queue';
 import { getUnsupportedNewsReason, isRiotGlobalHubNewsUrl } from '@/lib/news/url-policy';
@@ -9,18 +10,12 @@ const FAILED_KEY = 'news:failed:urls';
 const PENDING_KEY = 'news:pending:urls';
 const QUEUE_KEY = 'news:queue';
 
-function isAuthorized(request: NextRequest): boolean {
-  const authHeader = request.headers.get('authorization');
-  const cronSecret = process.env.CRON_SECRET;
-  return Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
-}
-
 function shouldPurge(url: string): boolean {
   return Boolean(getUnsupportedNewsReason(url) || isRiotGlobalHubNewsUrl(url));
 }
 
 export async function POST(request: NextRequest) {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 

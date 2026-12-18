@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { isCronAuthorized } from '@/lib/cron-auth';
 import { getRedisClient } from '@/app/api/lib/redis';
 import { getLastPerplexityRun, getQueueStats } from '@/lib/news/queue';
 import { isNewsPerplexityEnabled } from '@/lib/news/perplexity-enabled';
@@ -9,14 +10,8 @@ export const runtime = 'nodejs';
 const LAST_RUN_KEY = 'news:last-run';
 const FAILURES_KEY = 'news:failures:log';
 
-function isAuthorized(request: NextRequest): boolean {
-  const authHeader = request.headers.get('authorization');
-  const cronSecret = process.env.CRON_SECRET;
-  return Boolean(cronSecret && authHeader === `Bearer ${cronSecret}`);
-}
-
 export async function GET(request: NextRequest) {
-  if (!isAuthorized(request)) {
+  if (!isCronAuthorized(request)) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
   }
 
