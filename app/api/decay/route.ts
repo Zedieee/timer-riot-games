@@ -52,6 +52,9 @@ type TftMatchInfo = {
 };
 
 const MATCH_FETCH_COUNT = 20;
+const TFT_HISTORY_PAGE_LIMIT = 3;
+const TFT_DECAY_LOOKBACK_MS = 14 * 24 * 60 * 60 * 1000;
+const MATCH_DETAIL_CONCURRENCY = 5;
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -302,29 +305,56 @@ async function getMatchHistoryFromPuuid(
   const isTft = product === "tft";
   const base = `https://${regionalRouting}.api.riotgames.com/${isTft ? "tft/match/v1" : "lol/match/v5"}`;
   const idsUrl = new URL(`${base}/matches/by-puuid/${encodeURIComponent(puuid)}/ids`);
-  idsUrl.searchParams.set("start", "0");
   idsUrl.searchParams.set("count", String(MATCH_FETCH_COUNT));
   if (!isTft) idsUrl.searchParams.set("queue", String(queueConfig.matchQueueId));
+  const now = Date.now();
   const signal = AbortSignal.timeout(8_000);
   const options = { product, signal };
-  const ids = await fetchRiotApi<string[]>(idsUrl.href, options).catch(() => null);
-  if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || !id)) {
-    return { matches, status: "unavailable" };
+  const seen = new Set<string>();
+  const pageLimit = isTft ? TFT_HISTORY_PAGE_LIMIT : 1;
+  let incomplete = false;
+  let tftWindowCovered = false;
+
+  for (let page = 0; page < pageLimit; page++) {
+    idsUrl.searchParams.set("start", String(page * MATCH_FETCH_COUNT));
+    const ids = await fetchRiotApi<string[]>(idsUrl.href, options).catch(() => null);
+    if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || !id)) {
+      return { matches, status: page === 0 ? "unavailable" : "partial" };
+    }
+
+    for (let batch = 0; batch < ids.length; batch += MATCH_DETAIL_CONCURRENCY) {
+      const uniqueIds = ids.slice(batch, batch + MATCH_DETAIL_CONCURRENCY)
+        .filter((matchId) => {
+          if (seen.has(matchId)) return false;
+          seen.add(matchId);
+          return true;
+        });
+      const details = await Promise.all(uniqueIds.map(async (matchId) => {
+        const response = await fetchRiotApi<{ info?: TftMatchInfo & { gameStartTimestamp?: number } }>(
+          `${base}/matches/${encodeURIComponent(matchId)}`, options
+        ).catch(() => null);
+        if (!response || isRiotApiError(response) || !response.info) return null;
+        const { info } = response;
+        if (isTft && !Number.isInteger(info.queue_id)) return null;
+        const timestamp = normalizeMatchTimestampMs((isTft ? info.game_datetime : info.gameStartTimestamp) ?? 0);
+        if (!Number.isFinite(timestamp) || timestamp <= 0 || timestamp > now) return null;
+        return { matchId, timestamp, ranked: !isTft || info.queue_id === queueConfig.matchQueueId };
+      }));
+
+      for (const detail of details) {
+        if (!detail) {
+          incomplete = true;
+          continue;
+        }
+        if (detail.ranked) matches.push({ matchId: detail.matchId, timestamp: detail.timestamp });
+        if (detail.timestamp <= now - TFT_DECAY_LOOKBACK_MS) tftWindowCovered = true;
+      }
+      if (signal.aborted) return { matches, status: "partial" };
+    }
+    if (ids.length < MATCH_FETCH_COUNT || tftWindowCovered) break;
+    if (isTft && page === pageLimit - 1) incomplete = true;
   }
 
-  const details = await Promise.all(ids.map(async (matchId) => {
-    const response = await fetchRiotApi<{ info?: TftMatchInfo & { gameStartTimestamp?: number } }>(
-      `${base}/matches/${encodeURIComponent(matchId)}`, options
-    ).catch(() => null);
-    if (!response || isRiotApiError(response) || !response.info) return undefined;
-    const { info } = response;
-    if (isTft && !Number.isInteger(info.queue_id)) return undefined;
-    if (isTft && info.queue_id !== queueConfig.matchQueueId) return null;
-    const timestamp = normalizeMatchTimestampMs((isTft ? info.game_datetime : info.gameStartTimestamp) ?? 0);
-    return Number.isFinite(timestamp) && timestamp > 0 ? { matchId, timestamp } : undefined;
-  }));
-
-  matches.push(...details.filter((match): match is MatchSummary => match != null));
-  const status = details.includes(undefined) ? "partial" : matches.length > 0 ? "complete" : "empty";
+  const status = incomplete ? "partial" : matches.length > 0 ? "complete" : "empty";
   return { matches, status };
 }

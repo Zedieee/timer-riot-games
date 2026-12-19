@@ -68,3 +68,42 @@ describe('decay match-history quality', () => {
   });
 });
 
+
+describe('bounded TFT history search', () => {
+  beforeEach(() => {
+    fakeFetch.mockImplementation(async (input) => {
+      const url = new URL(input);
+      if (url.pathname.includes('/league/')) return [{ ...apex, queueType: 'RANKED_TFT' }];
+      const start = Number(url.searchParams.get('start'));
+      if (url.pathname.endsWith('/ids')) {
+        return Array.from({ length: start === 20 ? 1 : 20 }, (_, index) => `NA1_${start + index}`);
+      }
+      return {
+        info: { queue_id: url.pathname.endsWith('NA1_20') ? 1100 : 1090, game_datetime: now - 60_000 },
+      };
+    });
+  });
+
+  it('finds a ranked match after a full page of other queues', async () => {
+    expect(await (await query('tft')).json()).toMatchObject({
+      historyStatus: 'complete', matchHistory: [{ matchId: 'NA1_20' }],
+    });
+    expect(fakeFetch.mock.calls.filter(([url]) => url.includes('/ids?'))).toHaveLength(2);
+  });
+
+  it('leaves the estimate unknown when three full pages do not cover the window', async () => {
+    fakeFetch.mockImplementation(async (input) => {
+      const url = new URL(input);
+      if (url.pathname.includes('/league/')) return [{ ...apex, queueType: 'RANKED_TFT' }];
+      const start = Number(url.searchParams.get('start'));
+      if (url.pathname.endsWith('/ids')) {
+        return Array.from({ length: 20 }, (_, index) => `NA1_${start + index}`);
+      }
+      return { info: { queue_id: 1090, game_datetime: now - 60_000 } };
+    });
+    expect(await (await query('tft')).json()).toMatchObject({
+      historyStatus: 'partial', matchHistory: [], decay: null,
+    });
+    expect(fakeFetch.mock.calls.filter(([url]) => url.includes('/ids?'))).toHaveLength(3);
+  });
+});

@@ -81,9 +81,9 @@ function getStatusMeta(
   if (decay.isCurrentlyDecaying) {
     return {
       tone: 'danger' as const,
-      title: 'Decay active',
-      subtitle: `Losing ${decay.lpLossPerDecay} LP every day`,
-      detail: `Play a ${queueConfig.playNoun} to start banking protection again.`,
+      title: 'Decay risk estimated',
+      subtitle: `Up to ${decay.lpLossPerDecay} LP per decay event at this rank`,
+      detail: `Check your actual bank in the Riot client. Play a ${queueConfig.playNoun} to bank protection.`,
       progress: 0,
     };
   }
@@ -95,9 +95,9 @@ function getStatusMeta(
 
   return {
     tone: 'warning' as const,
-    title: `${decay.bankedDays} banked days left`,
+    title: `${decay.bankedDays} estimated banked days left`,
     subtitle: `${decay.bankedDays} / ${decay.maxBankedDays} days protected`,
-    detail: `After that, you lose ${decay.lpLossPerDecay} LP per day.`,
+    detail: `The Riot client shows your actual bank. Decay can cost ${decay.lpLossPerDecay} LP per event at this rank.`,
     progress,
   };
 }

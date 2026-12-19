@@ -58,7 +58,7 @@ describe('calculateDecay queue selection', () => {
     expect(result.tier).toBe('DIAMOND');
   });
 
-  it('applies TFT Master LP loss rate', () => {
+  it('reports the TFT Master penalty without asserting decay from an empty history', () => {
     const rankData = [rank('MASTER', TFT_RANKED_QUEUE_TYPE)];
     const result = calculateDecay(
       rankData,
@@ -68,7 +68,7 @@ describe('calculateDecay queue selection', () => {
     );
     expect(result.lpLossPerDecay).toBe(50);
     expect(result.maxBankedDays).toBe(14);
-    expect(result.isCurrentlyDecaying).toBe(true);
+    expect(result.isCurrentlyDecaying).toBe(false);
   });
 
   it('applies TFT Challenger LP loss rate', () => {
@@ -78,5 +78,26 @@ describe('calculateDecay queue selection', () => {
       ruleset: 'tft',
     }, now);
     expect(result.lpLossPerDecay).toBe(250);
+  });
+});
+describe('daily decay estimate', () => {
+  it('uses one daily cycle across several gaps shorter than 24 hours', () => {
+    const result = calculateDecay(
+      [rank('GRANDMASTER', TFT_RANKED_QUEUE_TYPE)],
+      [matchAt(46 / 24), matchAt(23 / 24), matchAt(0)],
+      { queueType: TFT_RANKED_QUEUE_TYPE, ruleset: 'tft' }, now,
+    );
+    expect(result).toMatchObject({ bankedDays: 1, lpLossPerDecay: 150 });
+  });
+
+  it.each([
+    ['DIAMOND', 28, 50],
+    ['MASTER', 14, 75],
+    ['GRANDMASTER', 14, 75],
+    ['CHALLENGER', 14, 75],
+  ])('preserves the official LoL cap and penalty for %s', (tier, cap, penalty) => {
+    expect(calculateDecay([rank(tier, LOL_SOLO_QUEUE_TYPE)], [matchAt(0)], {
+      queueType: LOL_SOLO_QUEUE_TYPE, ruleset: 'lol',
+    }, now)).toMatchObject({ bankedDays: cap, maxBankedDays: cap, lpLossPerDecay: penalty });
   });
 });

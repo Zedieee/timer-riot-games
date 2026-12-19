@@ -102,10 +102,11 @@ export interface CalculateDecayOptions {
  * LoL (Solo/Flex) — Diamond+:
  * - Entering the tier grants initial banked days.
  * - Each ranked game adds banked days (capped).
- * - Each calendar day without playing consumes 1 banked day.
+ * - Riot removes one banked day on its daily decay event. The exact server
+ *   schedule and the promotion match are not supplied by the match API.
  *
  * TFT — Master+ only (per Riot FAQ):
- * - Bank up to 14 games; 1 banked game removed per idle day.
+ * - Bank up to 14 games; 1 banked game is removed at each daily decay event.
  * - LP loss: Master −50, Grandmaster −150, Challenger −250.
  */
 export function calculateDecay(
@@ -146,7 +147,7 @@ export function calculateDecay(
   if (matchHistory.length === 0) {
     return {
       isDecayEligible: true,
-      isCurrentlyDecaying: true,
+      isCurrentlyDecaying: false,
       bankedDays: 0,
       maxBankedDays,
       daysUntilDecay: 0,
@@ -165,17 +166,21 @@ export function calculateDecay(
   const oldestMatch = sortedMatches[0];
   const latestMatch = sortedMatches[sortedMatches.length - 1];
 
+  // Use one consistent 24-hour phase for the whole estimate. Anchoring the
+  // model at the latest ranked match preserves elapsed time since that match.
+  const decayCycle = (time: number) => daysBetween(latestMatch.timestamp, time);
   let bankedDays = initialDays;
-  let cursor = oldestMatch.timestamp;
+  let cursor = decayCycle(oldestMatch.timestamp);
 
   for (const match of sortedMatches) {
-    const idleDays = daysBetween(cursor, match.timestamp);
+    const matchCycle = decayCycle(match.timestamp);
+    const idleDays = matchCycle - cursor;
     bankedDays = Math.max(0, bankedDays - idleDays);
     bankedDays = Math.min(maxBankedDays, bankedDays + bankedDaysPerMatch);
-    cursor = match.timestamp;
+    cursor = matchCycle;
   }
 
-  const daysSinceLastGame = daysBetween(latestMatch.timestamp, nowMs);
+  const daysSinceLastGame = Math.max(0, decayCycle(nowMs));
   bankedDays = Math.max(0, bankedDays - daysSinceLastGame);
 
   const isCurrentlyDecaying = bankedDays <= 0;
