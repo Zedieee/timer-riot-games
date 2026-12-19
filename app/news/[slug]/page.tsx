@@ -5,6 +5,7 @@ import InContentAd from '@/app/components/InContentAd';
 import ArticleViewTracker from '@/app/components/ArticleViewTracker';
 import ArticlePortableText from '@/lib/sanity/portable-text';
 import { fetchSanity } from '@/lib/sanity/client';
+import { isSanityConfigured } from '@/sanity/env';
 import {
   articleBySlugQuery,
   estimateReadingTime,
@@ -34,6 +35,7 @@ const categoryLabels = {
 };
 
 async function getArticle(slug: string): Promise<SanityArticle | null> {
+  if (!isSanityConfigured()) return null;
   return fetchSanity<SanityArticle | null>(articleBySlugQuery, { slug });
 }
 

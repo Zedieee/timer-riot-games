@@ -194,6 +194,10 @@ Siguiente visita muestra nueva temporada
 
 ## 🔧 Troubleshooting
 
+### Versión de Node.js para Studio y noticias
+
+Para compilar en local o en staging, usa una versión actualizada de Node.js 22 LTS. La instalación con el lockfile de F1-05 requiere al menos Node.js 22.22.2 dentro de esa versión mayor.
+
 ### Error: "PERPLEXITY_API_KEY not configured"
 → Añade la variable de entorno en Vercel Settings
 
