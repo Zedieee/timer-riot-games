@@ -1,4 +1,5 @@
 import { absoluteUrl } from '@/lib/seo/site';
+import { JsonLdScript } from '@/lib/seo/json-ld';
 
 interface TftJsonLdProps {
   seasonName: string;
@@ -34,10 +35,5 @@ export default function TftJsonLd({ seasonName, startDate }: TftJsonLdProps) {
     },
   ];
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  );
+  return <JsonLdScript data={structuredData} />;
 }

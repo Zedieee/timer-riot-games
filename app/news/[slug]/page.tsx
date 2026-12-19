@@ -16,6 +16,7 @@ import {
 import Link from 'next/link';
 import Image from 'next/image';
 import { absoluteUrl, INDEXABLE_ROBOTS, NOINDEX_ROBOTS, SITE_NAME } from '@/lib/seo/site';
+import { JsonLdScript } from '@/lib/seo/json-ld';
 
 export const revalidate = 60;
 export const dynamic = 'force-dynamic';
@@ -117,7 +118,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
 
   return (
     <div className="min-h-screen bg-[#090B10]">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(articleJsonLd) }} />
+      <JsonLdScript data={articleJsonLd} />
       <ArticleViewTracker slug={slug} />
       <Navigation />
       <SideRailAds />

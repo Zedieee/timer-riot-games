@@ -1,5 +1,6 @@
 import { SITE_NAME, SITE_URL } from '@/lib/seo/site';
 import type { FaqItem } from '@/lib/seo/faq-json-ld';
+import { JsonLdScript } from '@/lib/seo/json-ld';
 
 interface JsonLdProps {
   seasonName: string;
@@ -64,10 +65,5 @@ export default function JsonLd({ seasonName, startDate, faqs }: JsonLdProps) {
     },
   ];
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  );
+  return <JsonLdScript data={structuredData} />;
 }

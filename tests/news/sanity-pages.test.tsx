@@ -73,4 +73,20 @@ describe('Sanity news rendering with fixtures', () => {
     });
     expect(fetchSanity).not.toHaveBeenCalled();
   });
+
+  it('preserves editorial text in the NewsArticle script without introducing HTML', async () => {
+    const title = '</ScRiPt><span>fixture headline</span>';
+    vi.mocked(fetchSanity).mockResolvedValueOnce({ ...article, title });
+    const params = Promise.resolve({ slug: article.slug });
+    const markup = renderToStaticMarkup(await ArticlePage({ params }));
+    const scripts = [...markup.matchAll(/<script type="application\/ld\+json">([^<]*)<\/script>/g)];
+
+    expect(scripts).toHaveLength(1);
+    expect(JSON.parse(scripts[0][1])).toMatchObject({
+      '@type': 'NewsArticle',
+      headline: title,
+      mainEntityOfPage: { '@id': 'https://endofseasontracker.com/news/fixture-news' },
+    });
+    expect(markup).not.toContain('<span>fixture headline</span>');
+  });
 });

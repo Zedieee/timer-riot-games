@@ -1,3 +1,5 @@
+import { JsonLdScript } from '@/lib/seo/json-ld';
+
 export interface FaqItem {
   question: string;
   answer: string;
@@ -21,10 +23,5 @@ export function FaqJsonLd({ items }: { items: FaqItem[] }) {
     })),
   };
 
-  return (
-    <script
-      type="application/ld+json"
-      dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
-    />
-  );
+  return <JsonLdScript data={structuredData} />;
 }
