@@ -21,96 +21,100 @@ export function getResendClient(): Resend {
   return resendClient;
 }
 
-export async function syncContactToSegment(
-  email: string,
-  segmentIdOverride?: string
-): Promise<void> {
+export class NewsletterContactSuppressedError extends Error {}
+
+// This is the only path that may opt a contact in. Call after an explicit website signup.
+export async function subscribeResendContact(email: string): Promise<void> {
   const resend = getResendClient();
-  const segmentId = segmentIdOverride ?? getResendSegmentId();
+  const segmentId = getResendSegmentId();
   const topicId = getResendTopicId();
-
-  const { error: createError } = await resend.contacts.create({
-    email,
-    unsubscribed: false,
-  });
-
-  if (createError) {
-    const { error: updateError } = await resend.contacts.update({
-      email,
-      unsubscribed: false,
-    });
-
-    if (updateError) {
-      throw new Error(
-        `Failed to sync contact ${email}: ${updateError.message || createError.message}`
-      );
-    }
+  const { data: contact, error: lookupError } = await resend.contacts.get({ email });
+  if (lookupError?.statusCode === 404) {
+    const { error } = await resend.contacts.create({ email });
+    if (error) throw new Error('Unable to create newsletter contact');
+  } else if (lookupError || !contact) {
+    throw new Error('Unable to check newsletter contact');
+  } else if (contact.unsubscribed) {
+    if (topicId) throw new NewsletterContactSuppressedError('Account-wide opt-out is active');
+    const { error } = await resend.contacts.update({ email, unsubscribed: false });
+    if (error) throw new Error('Unable to restore newsletter contact');
   }
 
-  const { error: segmentError } = await resend.contacts.segments.add({
-    email,
-    segmentId,
-  });
-
+  const { error: segmentError } = await resend.contacts.segments.add({ email, segmentId });
   if (segmentError && !segmentError.message?.toLowerCase().includes('already')) {
-    throw new Error(`Failed to add ${email} to segment: ${segmentError.message}`);
+    throw new Error('Unable to add newsletter contact to segment');
   }
 
   if (topicId) {
-    const { error: topicError } = await resend.contacts.topics.update({
-      email,
-      topics: [{ id: topicId, subscription: 'opt_in' }],
+    const { error } = await resend.contacts.topics.update({
+      email, topics: [{ id: topicId, subscription: 'opt_in' }],
     });
-
-    if (topicError) {
-      throw new Error(`Failed to opt in ${email} to topic: ${topicError.message}`);
-    }
+    if (error) throw new Error('Unable to opt contact into newsletter topic');
   }
 }
 
-export async function syncContactsToSegment(emails: string[]): Promise<{
-  synced: number;
-  failed: string[];
-}> {
-  const failed: string[] = [];
-  let synced = 0;
+export async function reconcileNewsletterSegment(preferences: {
+  listActiveEmails: () => Promise<string[]>;
+  getSubscriberState: (email: string) => Promise<'active' | 'opted-out' | 'missing'>;
+  recordOptOut: (email: string, observedAt: string) => Promise<void>;
+}) {
+  const resend = getResendClient();
+  const segmentId = getResendSegmentId();
+  const observedAt = new Date().toISOString();
+  const contacts = new Map<string, { email: string; unsubscribed: boolean }>();
+  let after: string | undefined;
+  const cursors = new Set<string>();
 
-  for (const email of emails) {
-    try {
-      await syncContactToSegment(email);
-      synced += 1;
-    } catch (error) {
-      console.error(`[Newsletter] Resend sync failed for ${email}:`, error);
-      failed.push(email);
+  for (;;) {
+    const { data, error } = await resend.contacts.list({ segmentId, limit: 100, ...(after ? { after } : {}) });
+    if (error || !data) throw new Error('Unable to verify the newsletter segment');
+    for (const contact of data.data) {
+      contacts.set(contact.id, { email: contact.email.toLowerCase(), unsubscribed: contact.unsubscribed });
     }
+
+    if (!data.has_more) break;
+    const next = data.data.at(-1)?.id;
+    if (!next || cursors.has(next)) throw new Error('Newsletter segment pagination did not advance');
+    cursors.add(next);
+    after = next;
   }
 
-  return { synced, failed };
+  // Read the local preferences after pagination, as close as possible to dispatch.
+  const active = new Set((await preferences.listActiveEmails()).map((email) => email.toLowerCase()));
+  const removals = new Map<string, { email: string; unsubscribed: boolean }>();
+  const observedOptOuts = new Set<string>();
+  for (const [contactId, contact] of contacts) {
+    if (!active.has(contact.email) || contact.unsubscribed) removals.set(contactId, contact);
+    if (contact.unsubscribed && active.has(contact.email)) observedOptOuts.add(contact.email);
+  }
+  for (const email of observedOptOuts) {
+    await preferences.recordOptOut(email, observedAt);
+  }
+
+  let removed = 0;
+  for (const [contactId, contact] of removals) {
+    if (!contact.unsubscribed) {
+      const current = await preferences.getSubscriberState(contact.email);
+      if (current === 'active') continue;
+      if (current === 'opted-out') await unsubscribeResendContact(contact.email);
+    }
+    const { error } = await resend.contacts.segments.remove({ contactId, segmentId });
+    if (error && error.statusCode !== 404) {
+      throw new Error('Unable to remove a suppressed contact from the newsletter segment');
+    }
+    removed++;
+  }
+  return { eligible: contacts.size - removed, removed };
 }
 
 export async function unsubscribeResendContact(email: string): Promise<void> {
   const resend = getResendClient();
   const topicId = getResendTopicId();
+  const { error } = topicId
+    ? await resend.contacts.topics.update({ email, topics: [{ id: topicId, subscription: 'opt_out' }] })
+    : await resend.contacts.update({ email, unsubscribed: true });
 
-  if (topicId) {
-    const { error } = await resend.contacts.topics.update({
-      email,
-      topics: [{ id: topicId, subscription: 'opt_out' }],
-    });
-
-    if (!error) {
-      return;
-    }
-  }
-
-  const { error } = await resend.contacts.update({
-    email,
-    unsubscribed: true,
-  });
-
-  if (error) {
-    throw new Error(error.message || 'Failed to unsubscribe contact in Resend');
-  }
+  if (error && error.statusCode !== 404) throw new Error('Unable to apply opt-out in Resend');
 }
 
 function buildBroadcastPayload(input: {

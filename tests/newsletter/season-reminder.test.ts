@@ -7,22 +7,24 @@ import { getRedisClient } from '@/app/api/lib/redis';
 import { GET } from '@/app/api/cron/newsletter-check/route';
 import { POST } from '@/app/api/newsletter/send-reminder/route';
 import { getSeasonData } from '@/app/api/lib/getSeasonData';
-import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { listActiveNewsletterEmails } from '@/lib/newsletter/subscriber-preferences';
 import {
   createSeasonReminderDraft, isSeasonReminderBroadcastAccepted,
-  sendSeasonReminderBroadcast, sendSeasonReminderTestEmail, syncContactsToSegment,
+  sendSeasonReminderBroadcast, sendSeasonReminderTestEmail, reconcileNewsletterSegment,
 } from '@/lib/newsletter/resend-client';
 import { getSeasonReminder } from '@/lib/newsletter/season-reminder';
 
 vi.mock('@/app/api/lib/redis', () => ({ getRedisClient: vi.fn() }));
 vi.mock('@/app/api/lib/getSeasonData', () => ({ getSeasonData: vi.fn() }));
-vi.mock('@/lib/supabase-admin', () => ({ getSupabaseAdmin: vi.fn() }));
+vi.mock('@/lib/newsletter/subscriber-preferences', () => ({
+  listActiveNewsletterEmails: vi.fn(), getNewsletterSubscriberState: vi.fn(), recordNewsletterOptOut: vi.fn(),
+}));
 vi.mock('@/lib/newsletter/resend-client', () => ({
   createSeasonReminderDraft: vi.fn(),
   isSeasonReminderBroadcastAccepted: vi.fn(),
   sendSeasonReminderBroadcast: vi.fn(),
   sendSeasonReminderTestEmail: vi.fn(),
-  syncContactsToSegment: vi.fn(),
+  reconcileNewsletterSegment: vi.fn(),
 }));
 vi.mock('@/lib/newsletter/unsubscribe-token', () => ({
   buildUnsubscribeUrl: () => 'https://example.test/unsubscribe',
@@ -88,12 +90,10 @@ beforeEach(() => {
   redis = socket ? useIsolatedRedis(socket) : createReminderRedisFixture();
   vi.mocked(getRedisClient).mockResolvedValue(redis as Awaited<ReturnType<typeof getRedisClient>>);
   vi.mocked(getSeasonData).mockResolvedValue(season);
-  vi.mocked(getSupabaseAdmin).mockReturnValue({
-    from: () => ({ select: () => ({ is: async () => ({
-      data: [{ email: 'subscriber@example.test' }], error: null,
-    }) }) }),
-  } as unknown as ReturnType<typeof getSupabaseAdmin>);
-  vi.mocked(syncContactsToSegment).mockResolvedValue({ synced: 1, failed: [] });
+  vi.mocked(listActiveNewsletterEmails).mockResolvedValue(['subscriber@example.test']);
+  vi.mocked(reconcileNewsletterSegment).mockImplementation(async ({ listActiveEmails }) => ({
+    eligible: (await listActiveEmails()).length, removed: 0,
+  }));
   vi.mocked(createSeasonReminderDraft).mockResolvedValue({ broadcastId: 'fake-campaign' });
   vi.mocked(sendSeasonReminderBroadcast).mockResolvedValue(undefined);
   vi.mocked(isSeasonReminderBroadcastAccepted).mockResolvedValue(false);
@@ -121,7 +121,7 @@ describe('Ranked 2026 closing reminder', () => {
     const response = await cron();
     expect(await response.json()).toMatchObject({ success: true, daysRemaining: 7, matchedDay: 7 });
     expect(mockFetch).toHaveBeenCalledTimes(1);
-    expect(getSupabaseAdmin).toHaveBeenCalledOnce();
+    expect(listActiveNewsletterEmails).toHaveBeenCalledOnce();
     expect(sendSeasonReminderBroadcast).toHaveBeenCalledTimes(1);
     const [message] = vi.mocked(createSeasonReminderDraft).mock.calls[0];
     expect(message.subject).toBe('Ranked 2026 ends January 6, 2027 (server local date)');
@@ -161,7 +161,7 @@ describe('Ranked 2026 closing reminder', () => {
     expect(await (await send({ testEmail: 'preview@example.test', daysRemaining: 7 })).json())
       .toMatchObject({ reason: 'cutoff-started' });
     expect(mockFetch).not.toHaveBeenCalled();
-    expect(getSupabaseAdmin).not.toHaveBeenCalled();
+    expect(listActiveNewsletterEmails).not.toHaveBeenCalled();
     expect(sendSeasonReminderTestEmail).not.toHaveBeenCalled();
   });
 
@@ -174,7 +174,7 @@ describe('Ranked 2026 closing reminder', () => {
     expect(await (await cron()).json()).toMatchObject({ reason: 'unverified-cutoff' });
     expect(await (await send()).json()).toMatchObject({ reason: 'unverified-cutoff' });
     expect(mockFetch).not.toHaveBeenCalled();
-    expect(getSupabaseAdmin).not.toHaveBeenCalled();
+    expect(listActiveNewsletterEmails).not.toHaveBeenCalled();
   });
 
   it('ignores legacy days overrides and sends a simulated preview only to its test address', async () => {
@@ -187,20 +187,20 @@ describe('Ranked 2026 closing reminder', () => {
       html: expect.stringContaining('https://example.test/unsubscribe'),
     }));
     expect(sendSeasonReminderBroadcast).not.toHaveBeenCalled();
-    expect(getSupabaseAdmin).not.toHaveBeenCalled();
+    expect(listActiveNewsletterEmails).not.toHaveBeenCalled();
     expect(getRedisClient).not.toHaveBeenCalled();
   });
 
   it('skips when the date supplied by the cron disagrees with the verified cutoff', async () => {
     expect(await (await send({ expectedSeasonEndDate: '2027-01-08T08:00:00Z' })).json())
       .toMatchObject({ reason: 'cutoff-mismatch' });
-    expect(getSupabaseAdmin).not.toHaveBeenCalled();
+    expect(listActiveNewsletterEmails).not.toHaveBeenCalled();
   });
 
   it('rechecks the calendar window after preparing the subscriber list', async () => {
-    vi.mocked(syncContactsToSegment).mockImplementation(async () => {
+    vi.mocked(reconcileNewsletterSegment).mockImplementation(async () => {
       vi.setSystemTime(new Date('2026-12-31T08:00:00Z'));
-      return { synced: 1, failed: [] };
+      return { eligible: 1, removed: 0 };
     });
     expect(await (await cron()).json()).toMatchObject({ mode: 'skipped', reason: 'outside-reminder-window' });
     expect(sendSeasonReminderBroadcast).not.toHaveBeenCalled();
@@ -217,7 +217,7 @@ describe('persistent campaign deduplication', () => {
     expect(await redis.get(campaignKey)).toBe('accepted:fake-campaign');
     expect(createSeasonReminderDraft).toHaveBeenCalledOnce();
     expect(sendSeasonReminderBroadcast).toHaveBeenCalledExactlyOnceWith('fake-campaign');
-    expect(syncContactsToSegment).toHaveBeenCalledOnce();
+    expect(reconcileNewsletterSegment).toHaveBeenCalledOnce();
   });
 
   it('prepares and sends only once when two requests run concurrently', async () => {
@@ -287,13 +287,13 @@ describe('persistent campaign deduplication', () => {
   it('fails closed when Redis is unavailable', async () => {
     vi.mocked(getRedisClient).mockRejectedValueOnce(new Error('Fictitious Redis outage'));
     expect((await send()).status).toBe(500);
-    expect(syncContactsToSegment).not.toHaveBeenCalled();
+    expect(reconcileNewsletterSegment).not.toHaveBeenCalled();
     expect(createSeasonReminderDraft).not.toHaveBeenCalled();
     expect(sendSeasonReminderBroadcast).not.toHaveBeenCalled();
   });
 
   it('cannot create a campaign if segment synchronization throws', async () => {
-    vi.mocked(syncContactsToSegment).mockRejectedValueOnce(new Error('Fictitious segment sync failure'));
+    vi.mocked(reconcileNewsletterSegment).mockRejectedValueOnce(new Error('Fictitious segment sync failure'));
     expect((await send()).status).toBe(500);
     expect(await redis.get(campaignKey)).toBeNull();
     expect(createSeasonReminderDraft).not.toHaveBeenCalled();

@@ -1,6 +1,10 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase-admin';
-import { syncContactToSegment } from '@/lib/newsletter/resend-client';
+import {
+  NewsletterContactSuppressedError, subscribeResendContact, unsubscribeResendContact,
+} from '@/lib/newsletter/resend-client';
+import { recordNewsletterOptOut } from '@/lib/newsletter/subscriber-preferences';
+
 import { limitPublicRequest } from '@/lib/public-rate-limit';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -61,15 +65,19 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Email already subscribed' }, { status: 400 });
     }
 
+    const subscribedAt = new Date().toISOString();
     if (existing?.unsubscribed_at) {
-      const { error: updateError } = await supabase
+      const { data: reactivated, error: updateError } = await supabase
         .from('newsletter_subscribers')
         .update({
           unsubscribed_at: null,
-          subscribed_at: new Date().toISOString(),
+          subscribed_at: subscribedAt,
           source: 'homepage',
         })
-        .eq('email', trimmedEmail);
+        .eq('email', trimmedEmail)
+        .eq('unsubscribed_at', existing.unsubscribed_at)
+        .select('email')
+        .maybeSingle();
 
       if (updateError) {
         console.error('Supabase re-subscribe error:', updateError);
@@ -78,11 +86,12 @@ export async function POST(request: Request) {
           { status: 500 }
         );
       }
+      if (!reactivated) return NextResponse.json({ error: 'Subscription changed. Please try again.' }, { status: 409 });
     } else {
       const { error: insertError } = await supabase.from('newsletter_subscribers').insert([
         {
           email: trimmedEmail,
-          subscribed_at: new Date().toISOString(),
+          subscribed_at: subscribedAt,
           source: 'homepage',
         },
       ]);
@@ -113,8 +122,22 @@ export async function POST(request: Request) {
 
     let resendSynced = true;
     try {
-      await syncContactToSegment(trimmedEmail);
+      await subscribeResendContact(trimmedEmail);
+      const { data: active, error: checkError } = await supabase.from('newsletter_subscribers')
+        .select('email')
+        .eq('email', trimmedEmail)
+        .is('unsubscribed_at', null)
+        .maybeSingle();
+      if (checkError) throw new Error('Unable to verify newsletter consent');
+      if (!active) {
+        await unsubscribeResendContact(trimmedEmail);
+        return NextResponse.json({ error: 'Subscription changed. Please try again.' }, { status: 409 });
+      }
     } catch (resendError) {
+      if (resendError instanceof NewsletterContactSuppressedError) {
+        await recordNewsletterOptOut(trimmedEmail, subscribedAt);
+        return NextResponse.json({ error: 'Unable to subscribe. Please review your email preferences.' }, { status: 409 });
+      }
       resendSynced = false;
       console.error('[Newsletter] Resend sync failed on subscribe:', resendError);
     }

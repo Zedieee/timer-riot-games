@@ -23,7 +23,7 @@ vi.mock('@/lib/supabase-admin', () => ({
   getSupabaseAdmin: mocks.database,
   isSupabaseAdminConfigured: () => true,
 }));
-vi.mock('@/lib/newsletter/resend-client', () => ({ syncContactToSegment: mocks.email }));
+vi.mock('@/lib/newsletter/resend-client', () => ({ subscribeResendContact: mocks.email }));
 
 function request(path: string, body?: object, ip = '192.0.2.10') {
   return new NextRequest('https://fixtures.example.invalid' + path, {

@@ -2,12 +2,11 @@ import { afterAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { POST as subscribe } from '@/app/api/newsletter/subscribe/route';
 import { POST as unsubscribe } from '@/app/api/newsletter/unsubscribe/route';
 import { createUnsubscribeToken } from '@/lib/newsletter/unsubscribe-token';
-import { syncContactToSegment, unsubscribeResendContact } from '@/lib/newsletter/resend-client';
+import { subscribeResendContact, unsubscribeResendContact } from '@/lib/newsletter/resend-client';
 
 // The admin module reads configuration at import time. Exercise the real SDK
 // against an intercepted transport with no external database or mail service.
 const transport = vi.hoisted(() => {
-  vi.stubEnv('VERCEL', '');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://newsletter.example.invalid');
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-admin');
   vi.stubEnv('NEWSLETTER_SECRET', 'test-signing-key');
@@ -17,7 +16,8 @@ const transport = vi.hoisted(() => {
 });
 
 vi.mock('@/lib/newsletter/resend-client', () => ({
-  syncContactToSegment: vi.fn(),
+  NewsletterContactSuppressedError: class extends Error {},
+  subscribeResendContact: vi.fn(),
   unsubscribeResendContact: vi.fn(),
 }));
 
@@ -53,19 +53,21 @@ describe('newsletter subscriber access through server routes', () => {
 
   it('subscribes a normalized address through the admin client', async () => {
     transport.mockResolvedValueOnce(Response.json([]))
-      .mockResolvedValueOnce(new Response(null, { status: 201 }));
+      .mockResolvedValueOnce(new Response(null, { status: 201 }))
+      .mockResolvedValueOnce(Response.json([{ email }]));
     const response = await subscribe(post({ email: ` ${email.toUpperCase()} ` }));
     expect(response.status).toBe(200);
-    expectAdminCalls(['GET', 'POST']);
+    expectAdminCalls(['GET', 'POST', 'GET']);
     expect(JSON.parse(String(transport.mock.calls[1][1]?.body))).toMatchObject([{ email }]);
-    expect(syncContactToSegment).toHaveBeenCalledWith(email);
+    expect(subscribeResendContact).toHaveBeenCalledWith(email);
   });
 
   it('reactivates an existing address without inserting another row', async () => {
     transport.mockResolvedValueOnce(Response.json([{ email, unsubscribed_at: '2026-01-01' }]))
-      .mockResolvedValueOnce(new Response(null, { status: 204 }));
+      .mockResolvedValueOnce(Response.json([{ email }]))
+      .mockResolvedValueOnce(Response.json([{ email }]));
     expect((await subscribe(post({ email }))).status).toBe(200);
-    expectAdminCalls(['GET', 'PATCH']);
+    expectAdminCalls(['GET', 'PATCH', 'GET']);
     expect(JSON.parse(String(transport.mock.calls[1][1]?.body))).toMatchObject({ unsubscribed_at: null });
   });
 
@@ -85,5 +87,17 @@ describe('newsletter subscriber access through server routes', () => {
     expect((await unsubscribe(post({ email, token }))).status).toBe(403);
     expect(transport).not.toHaveBeenCalled();
     expect(unsubscribeResendContact).not.toHaveBeenCalled();
+  });
+
+  it('keeps a stored opt-out and retries propagation without another database update', async () => {
+    const request = () => post({ email, token: createUnsubscribeToken(email) });
+    transport.mockResolvedValueOnce(Response.json([{ email, unsubscribed_at: null }]))
+      .mockResolvedValueOnce(new Response(null, { status: 204 }))
+      .mockResolvedValueOnce(Response.json([{ email, unsubscribed_at: '2026-12-18T00:00:00Z' }]));
+    vi.mocked(unsubscribeResendContact).mockRejectedValueOnce(new Error('Fictitious Resend outage'));
+    expect((await unsubscribe(request())).status).toBe(503);
+    expect((await unsubscribe(request())).status).toBe(200);
+    expectAdminCalls(['GET', 'PATCH', 'GET']);
+    expect(unsubscribeResendContact).toHaveBeenCalledTimes(2);
   });
 });

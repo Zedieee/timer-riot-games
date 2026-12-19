@@ -2,6 +2,7 @@ import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase-admin';
 import { unsubscribeResendContact } from '@/lib/newsletter/resend-client';
 import { verifyUnsubscribeToken } from '@/lib/newsletter/unsubscribe-token';
+import { recordNewsletterOptOut } from '@/lib/newsletter/subscriber-preferences';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -57,24 +58,15 @@ export async function POST(request: Request) {
     }
 
     if (!existing.unsubscribed_at) {
-      const { error: updateError } = await supabase
-        .from('newsletter_subscribers')
-        .update({ unsubscribed_at: new Date().toISOString() })
-        .eq('email', trimmedEmail);
-
-      if (updateError) {
-        console.error('Supabase unsubscribe update error:', updateError);
-        return NextResponse.json(
-          { error: 'Failed to unsubscribe. Please try again.' },
-          { status: 500 }
-        );
-      }
+      await recordNewsletterOptOut(trimmedEmail, new Date().toISOString());
     }
 
     try {
       await unsubscribeResendContact(trimmedEmail);
-    } catch (resendError) {
-      console.error('[Newsletter] Resend unsubscribe failed:', resendError);
+    } catch {
+      return NextResponse.json({
+        error: 'Your opt-out was saved. Email provider sync is pending. Please retry this link.',
+      }, { status: 503 });
     }
 
     return NextResponse.json({

@@ -189,3 +189,22 @@ The [unsubscribe page](app/unsubscribe/page.tsx) asks for confirmation before
 the [server route](app/api/newsletter/unsubscribe/route.ts) verifies the signed
 link and records the opt-out in `unsubscribed_at`. Resend broadcasts use the
 provider's unsubscribe link. Cross-provider reconciliation is tracked in F1-19.
+## Synchronizing opt-outs (F1-19)
+
+Register `contact.updated` and `contact.topics.updated` in Resend for the
+authorized environment's `/api/newsletter/resend-webhook` route. Set
+`RESEND_WEBHOOK_SECRET` there using that webhook's signing secret. The route
+verifies the raw request and records global opt-outs or opt-outs for the
+configured `RESEND_TOPIC_ID`. Older events cannot override a more recent
+website signup. Provider opt-in events do not re-enable a local subscription.
+
+Website cancellations persist in Supabase first. A provider failure returns
+a retryable error and preserves the local opt-out. Before a campaign the
+server checks the dedicated newsletter segment against current local
+preferences, removes ineligible members and stops on unexpected provider
+errors. Reconciliation never opts a contact in. A deliberate signup is the
+only path that can re-enable website consent. Use a dedicated segment and
+keep the same topic for signup, cancellation and broadcasts.
+
+Run `npm run test -- tests/newsletter` against the fictitious provider
+fixtures before enabling a webhook. No database migration is required.

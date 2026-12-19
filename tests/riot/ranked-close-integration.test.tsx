@@ -11,8 +11,8 @@ import { getRedisClient } from '@/app/api/lib/redis';
 import { fetchSupportArticle } from '@/lib/riot/cortana-client';
 import { fetchLolSeasonFromWiki } from '@/lib/riot/wiki-annual-cycle';
 import { fetchTftSetNames } from '@/lib/riot/tft-set-names';
-import { getSupabaseAdmin } from '@/lib/supabase-admin';
-import { createSeasonReminderDraft, sendSeasonReminderBroadcast, syncContactsToSegment } from '@/lib/newsletter/resend-client';
+import { listActiveNewsletterEmails } from '@/lib/newsletter/subscriber-preferences';
+import { createSeasonReminderDraft, sendSeasonReminderBroadcast, reconcileNewsletterSegment } from '@/lib/newsletter/resend-client';
 import EuwPage, { generateMetadata as getEuwMetadata } from '@/app/lol-season-end-euw/page';
 import EmbedPage from '@/app/embed/page';
 import sitemap from '@/app/sitemap';
@@ -31,12 +31,14 @@ vi.mock('@/lib/riot/wiki-annual-cycle', async (importOriginal) => ({
   fetchLolSeasonFromWiki: vi.fn(),
 }));
 vi.mock('@/lib/riot/tft-set-names', () => ({ fetchTftSetNames: vi.fn() }));
-vi.mock('@/lib/supabase-admin', () => ({ getSupabaseAdmin: vi.fn() }));
+vi.mock('@/lib/newsletter/subscriber-preferences', () => ({
+  listActiveNewsletterEmails: vi.fn(), getNewsletterSubscriberState: vi.fn(), recordNewsletterOptOut: vi.fn(),
+}));
 vi.mock('@/lib/newsletter/resend-client', () => ({
   createSeasonReminderDraft: vi.fn(),
   sendSeasonReminderBroadcast: vi.fn(),
   sendSeasonReminderTestEmail: vi.fn(),
-  syncContactsToSegment: vi.fn(),
+  reconcileNewsletterSegment: vi.fn(),
 }));
 vi.mock('@/lib/newsletter/unsubscribe-token', () => ({ buildUnsubscribeUrl: vi.fn() }));
 vi.mock('@/app/components/Navigation', () => ({ default: () => null }));
@@ -101,12 +103,10 @@ beforeEach(() => {
   });
   vi.mocked(fetchTftSetNames).mockResolvedValue({ 16: 'Fictitious TFT set' });
   vi.mocked(fetchSanity).mockResolvedValue([{ slug: 'fixture-article', publishedAt: '2026-12-18' }]);
-  vi.mocked(getSupabaseAdmin).mockReturnValue({
-    from: () => ({ select: () => ({ is: async () => ({
-      data: [{ email: 'subscriber@example.test' }], error: null,
-    }) }) }),
-  } as unknown as ReturnType<typeof getSupabaseAdmin>);
-  vi.mocked(syncContactsToSegment).mockResolvedValue({ synced: 1, failed: [] });
+  vi.mocked(listActiveNewsletterEmails).mockResolvedValue(['subscriber@example.test']);
+  vi.mocked(reconcileNewsletterSegment).mockImplementation(async ({ listActiveEmails }) => ({
+    eligible: (await listActiveEmails()).length, removed: 0,
+  }));
   vi.mocked(createSeasonReminderDraft).mockResolvedValue({ broadcastId: 'fictitious-campaign' });
   vi.mocked(sendSeasonReminderBroadcast).mockResolvedValue(undefined);
   localDispatch.mockImplementation(async (input, init) => {
@@ -180,7 +180,7 @@ describe('Ranked 2026 release integration', () => {
       body: JSON.stringify({ secret: 'fictitious-newsletter-secret', expectedSeasonEndDate }),
     }));
     expect(await response.json()).toMatchObject({ mode: 'skipped', reason });
-    expect(getSupabaseAdmin).not.toHaveBeenCalled();
+    expect(listActiveNewsletterEmails).not.toHaveBeenCalled();
     expect(sendSeasonReminderBroadcast).not.toHaveBeenCalled();
   });
 

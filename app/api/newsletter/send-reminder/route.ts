@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { getNewsletterSubscriberState, listActiveNewsletterEmails, recordNewsletterOptOut } from '@/lib/newsletter/subscriber-preferences';
 import { isServerAuthorized } from '@/lib/server-auth';
 import { getRedisClient } from '@/app/api/lib/redis';
 import { reserveReminderDelivery } from '@/lib/newsletter/reminder-delivery';
@@ -14,7 +14,7 @@ import {
   isSeasonReminderBroadcastAccepted,
   sendSeasonReminderBroadcast,
   sendSeasonReminderTestEmail,
-  syncContactsToSegment,
+  reconcileNewsletterSegment,
 } from '@/lib/newsletter/resend-client';
 import { getSeasonReminder, isRanked2026ReminderDate } from '@/lib/newsletter/season-reminder';
 import { buildUnsubscribeUrl } from '@/lib/newsletter/unsubscribe-token';
@@ -125,26 +125,14 @@ export async function POST(request: Request) {
 
     let attemptRecorded = false;
     try {
-      const supabase = getSupabaseAdmin();
-
-      const { data: subscribers, error: fetchError } = await supabase
-        .from('newsletter_subscribers')
-        .select('email')
-        .is('unsubscribed_at', null);
-
-      if (fetchError) {
-        return NextResponse.json(
-          { error: 'Failed to load subscribers' },
-          { status: 500 }
-        );
-      }
-
-      if (!subscribers || subscribers.length === 0) {
+      const audience = await reconcileNewsletterSegment({
+        listActiveEmails: listActiveNewsletterEmails,
+        getSubscriberState: getNewsletterSubscriberState,
+        recordOptOut: recordNewsletterOptOut,
+      });
+      if (audience.eligible === 0) {
         return NextResponse.json({ success: true, mode: 'skipped', reason: 'no-eligible-subscribers' });
       }
-
-      const emails = subscribers.map((subscriber) => subscriber.email);
-      const syncResult = await syncContactsToSegment(emails);
 
       const beforeDraft = getSeasonReminder(season, new Date());
       if (beforeDraft.status !== 'ready' || !beforeDraft.inSendWindow) {
@@ -167,8 +155,7 @@ export async function POST(request: Request) {
       return NextResponse.json({
         success: true, mode: 'production', message: 'Broadcast accepted by Resend', broadcastId,
         stats: {
-          subscribers: emails.length, resendSynced: syncResult.synced,
-          resendSyncFailed: syncResult.failed.length, daysRemaining, seasonName, seasonEndDate,
+          subscribers: audience.eligible, removedFromSegment: audience.removed, daysRemaining, seasonName, seasonEndDate,
         },
       });
     } finally {
