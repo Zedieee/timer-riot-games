@@ -64,5 +64,9 @@ const PLATFORM_TO_REGIONAL_ROUTING: Record<string, string> = {
 /** Maps a platform host (e.g. na1) to tft-match-v1 / match-v5 routing (e.g. americas). */
 export function getRegionalRoutingForPlatform(platform: string): string | null {
   const key = platform.trim().toLowerCase();
-  return PLATFORM_TO_REGIONAL_ROUTING[key] ?? null;
+  return Object.hasOwn(PLATFORM_TO_REGIONAL_ROUTING, key) ? PLATFORM_TO_REGIONAL_ROUTING[key] : null;
+}
+
+export function isRiotRoutingHost(host: string): boolean {
+  return Object.values(CONTINENT_MAP).includes(host) || getRegionalRoutingForPlatform(host) !== null;
 }

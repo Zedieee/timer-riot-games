@@ -7,6 +7,7 @@ import { syncContactToSegment, unsubscribeResendContact } from '@/lib/newsletter
 // The admin module reads configuration at import time. Exercise the real SDK
 // against an intercepted transport with no external database or mail service.
 const transport = vi.hoisted(() => {
+  vi.stubEnv('VERCEL', '');
   vi.stubEnv('NEXT_PUBLIC_SUPABASE_URL', 'https://newsletter.example.invalid');
   vi.stubEnv('SUPABASE_SERVICE_ROLE_KEY', 'test-admin');
   vi.stubEnv('NEWSLETTER_SECRET', 'test-signing-key');

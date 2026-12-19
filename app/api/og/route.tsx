@@ -1,13 +1,16 @@
 import { ImageResponse } from '@vercel/og';
 import { NextRequest } from 'next/server';
+import { limitPublicRequest } from '@/lib/public-rate-limit';
 
 export const runtime = 'edge';
 
 export async function GET(request: NextRequest) {
   try {
+    const limited = await limitPublicRequest(request, 'og');
+    if (limited) return limited;
     const { searchParams } = new URL(request.url);
     
-    const title = searchParams.get('title') || 'League of Legends News';
+    const title = (searchParams.get('title') || 'League of Legends News').slice(0, 200);
     const category = searchParams.get('category') || 'riot';
     
     // Colores por categoría
@@ -18,7 +21,7 @@ export async function GET(request: NextRequest) {
       patches: { primary: '#F0464F', secondary: '#BE1E2D' },
     };
     
-    const colors = categoryColors[category] || categoryColors.riot;
+    const colors = Object.hasOwn(categoryColors, category) ? categoryColors[category] : categoryColors.riot;
     
     // Emojis por categoría
     const categoryEmojis: Record<string, string> = {
@@ -28,7 +31,7 @@ export async function GET(request: NextRequest) {
       patches: '🔧',
     };
     
-    const emoji = categoryEmojis[category] || '📰';
+    const emoji = Object.hasOwn(categoryEmojis, category) ? categoryEmojis[category] : '📰';
 
     return new ImageResponse(
       (

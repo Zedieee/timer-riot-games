@@ -1,16 +1,25 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase-admin';
+import { limitPublicRequest } from '@/lib/public-rate-limit';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
+function isArticleSlug(value: unknown): value is string {
+  return typeof value === 'string' && /^[\p{L}\p{N}][\p{L}\p{N}\p{M}._-]{0,199}$/u.test(value);
+}
+
 export async function POST(request: Request) {
   try {
-    const { slug } = await request.json();
+    const body = await request.json().catch(() => null);
+    const slug = body?.slug;
 
-    if (!slug || typeof slug !== 'string') {
-      return NextResponse.json({ error: 'Missing slug' }, { status: 400 });
+    if (!isArticleSlug(slug)) {
+      return NextResponse.json({ error: 'Missing or invalid slug' }, { status: 400 });
     }
+
+    const limited = await limitPublicRequest(request, 'articleViews');
+    if (limited) return limited;
 
     if (!isSupabaseAdminConfigured()) {
       return NextResponse.json({ views: 0, configured: false });
@@ -44,9 +53,12 @@ export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const slug = searchParams.get('slug');
 
-  if (!slug) {
-    return NextResponse.json({ error: 'Missing slug' }, { status: 400 });
+  if (!isArticleSlug(slug)) {
+    return NextResponse.json({ error: 'Missing or invalid slug' }, { status: 400 });
   }
+
+  const limited = await limitPublicRequest(request, 'articleViews');
+  if (limited) return limited;
 
   if (!isSupabaseAdminConfigured()) {
     return NextResponse.json({ views: 0, configured: false });

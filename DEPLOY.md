@@ -198,6 +198,20 @@ Siguiente visita muestra nueva temporada
 
 Para compilar en local o en staging, usa una versión actualizada de Node.js 22 LTS. La instalación con el lockfile de F1-05 requiere al menos Node.js 22.22.2 dentro de esa versión mayor.
 
+### Límites de las API públicas
+
+En Vercel los límites usan la IP que proporciona la plataforma y la conexión Redis existente. Cada operación cuenta por separado. El contador de artículos comparte el cupo de lectura y escritura.
+
+| Operación | Solicitudes por visitante | Ventana |
+| --- | ---: | --- |
+| Decay | 12 | 1 minuto |
+| Suscripción a recordatorios | 5 | 10 minutos |
+| Contador de páginas | 60 | 1 minuto |
+| Contador de artículos | 120 | 1 minuto |
+| Imágenes Open Graph | 120 | 1 minuto |
+
+Las respuestas `429` incluyen `Retry-After`. Si Redis falla, decay y las altas responden `503` para proteger Riot y el servicio de correo. Los contadores y las imágenes mantienen su comportamiento normal en la medida en que sus propios servicios estén disponibles. En Vercel Logs se puede filtrar por `[rate-limit] Redis unavailable` o por los códigos HTTP para revisar la frecuencia por ruta. Las pruebas usan Redis simulado.
+
 ### Error: "PERPLEXITY_API_KEY not configured"
 → Añade la variable de entorno en Vercel Settings
 

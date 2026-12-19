@@ -1,3 +1,5 @@
+import { isRiotRoutingHost } from "@/lib/decay/regions";
+
 type RiotApiError = { error: unknown; status: number };
 
 export type RiotApiResult<T> = T | RiotApiError;
@@ -37,17 +39,36 @@ export async function fetchRiotApi<T>(
   url: string,
   options?: RequestInit & { product?: RiotApiProduct }
 ): Promise<RiotApiResult<T>> {
+  let target: URL;
+  try {
+    target = new URL(url);
+  } catch {
+    return { error: "Unsupported Riot API destination", status: 400 };
+  }
+  const suffix = ".api.riotgames.com";
+  if (
+    target.protocol !== "https:" || target.username || target.password || target.port ||
+    !target.hostname.endsWith(suffix) || !isRiotRoutingHost(target.hostname.slice(0, -suffix.length))
+  ) {
+    return { error: "Unsupported Riot API destination", status: 400 };
+  }
+
   const { product = "lol", ...fetchOptions } = options ?? {};
   const apiKey = getRiotApiKey(product);
 
-  const response = await fetch(url, {
+  const response = await fetch(target.href, {
     ...fetchOptions,
+    redirect: "manual",
     headers: {
       ...fetchOptions.headers,
       "X-Riot-Token": apiKey,
     },
     next: { revalidate: 0 },
   });
+
+  if (response.status >= 300 && response.status < 400) {
+    return { error: "Unexpected Riot API redirect", status: 502 };
+  }
 
   if (!response.ok) {
     const errorData = await response.json().catch(() => null);

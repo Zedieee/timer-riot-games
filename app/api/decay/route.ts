@@ -22,6 +22,7 @@ import {
   type RiotApiProduct,
 } from "@/app/services/fetchRiotApi";
 import { NextRequest, NextResponse } from "next/server";
+import { limitPublicRequest } from "@/lib/public-rate-limit";
 
 export { calculateDecay as isInDecay };
 
@@ -66,14 +67,6 @@ export async function GET(request: NextRequest) {
   const riotProduct: RiotApiProduct =
     queueConfig.riotAccountGame === "tft" ? "tft" : "lol";
 
-  try {
-    getRiotApiKey(riotProduct);
-  } catch (err) {
-    const message =
-      err instanceof Error ? err.message : "Riot API key is not configured";
-    return NextResponse.json({ error: message }, { status: 503 });
-  }
-
   if (!regionParam || !isValidRegion(regionParam)) {
     return NextResponse.json(
       {
@@ -94,21 +87,37 @@ export async function GET(request: NextRequest) {
   let puuid = puuidParam?.trim() ?? "";
   let resolvedGameName = gameName?.trim() ?? "";
   let resolvedTagLine = tagLine?.trim() ?? "";
-  let regionServer = regionServerParam?.trim() ?? "";
+  let regionServer = regionServerParam?.trim().toLowerCase() ?? "";
+
+  if (regionServer && !getRegionalRoutingForPlatform(regionServer)) {
+    return NextResponse.json({ error: "Unsupported Riot platform" }, { status: 400 });
+  }
+  if (
+    (puuid && !/^[a-z0-9_-]{1,128}$/i.test(puuid)) ||
+    resolvedGameName.length > 64 || resolvedTagLine.length > 32
+  ) {
+    return NextResponse.json({ error: "Invalid Riot ID or account identifier" }, { status: 400 });
+  }
 
   const needsAccountLookup = !puuid || !regionServer;
 
-  if (needsAccountLookup) {
-    if (!resolvedGameName || !resolvedTagLine) {
-      return NextResponse.json(
-        {
-          error:
-            "Provide puuid + regionServer, or gameName + tagLine + region.",
-        },
-        { status: 400 }
-      );
-    }
+  if (needsAccountLookup && (!resolvedGameName || !resolvedTagLine)) {
+    return NextResponse.json(
+      { error: "Provide puuid + regionServer, or gameName + tagLine + region." },
+      { status: 400 },
+    );
+  }
 
+  try {
+    getRiotApiKey(riotProduct);
+  } catch {
+    return NextResponse.json({ error: "Riot API is not configured" }, { status: 503 });
+  }
+
+  const limited = await limitPublicRequest(request, "decay");
+  if (limited) return limited;
+
+  if (needsAccountLookup) {
     const account = await getAccount(
       resolvedGameName,
       resolvedTagLine,
@@ -137,6 +146,9 @@ export async function GET(request: NextRequest) {
         );
       }
       regionServer = resolvedServer.regionServer;
+      if (!getRegionalRoutingForPlatform(regionServer)) {
+        return NextResponse.json({ error: "Riot returned an unsupported platform" }, { status: 502 });
+      }
     }
   }
 
@@ -217,14 +229,14 @@ async function getRegionServer(
   game: "lol" | "tft",
   product: RiotApiProduct
 ): Promise<{ regionServer: string } | { error: string; status: number }> {
-  const url = `https://${continent}.api.riotgames.com/riot/account/v1/region/by-game/${game}/by-puuid/${puuid}`;
+  const url = `https://${continent}.api.riotgames.com/riot/account/v1/region/by-game/${game}/by-puuid/${encodeURIComponent(puuid)}`;
   const response = await fetchRiotApi<RegionByGameResponse>(url, { product });
 
   if (isRiotApiError(response)) {
     return { error: "Error retrieving region server", status: response.status };
   }
 
-  return { regionServer: response.region };
+  return { regionServer: typeof response.region === "string" ? response.region.trim().toLowerCase() : "" };
 }
 
 async function getRankDataFromPuuid(
@@ -234,7 +246,7 @@ async function getRankDataFromPuuid(
   product: RiotApiProduct
 ): Promise<RankData[] | { error: string; status: number }> {
   if (queueConfig.riotAccountGame === "tft") {
-    const url = `https://${regionServer}.api.riotgames.com/tft/league/v1/by-puuid/${puuid}`;
+    const url = `https://${regionServer}.api.riotgames.com/tft/league/v1/by-puuid/${encodeURIComponent(puuid)}`;
     const response = await fetchRiotApi<TftLeagueEntry[]>(url, { product: "tft" });
 
     if (isRiotApiError(response)) {
@@ -261,7 +273,7 @@ async function getRankDataFromPuuid(
     return entries;
   }
 
-  const url = `https://${regionServer}.api.riotgames.com/lol/league/v4/entries/by-puuid/${puuid}`;
+  const url = `https://${regionServer}.api.riotgames.com/lol/league/v4/entries/by-puuid/${encodeURIComponent(puuid)}`;
   const response = await fetchRiotApi<RankData[]>(url, { product });
 
   if (isRiotApiError(response)) {
@@ -305,7 +317,7 @@ async function getLolMatchHistory(
   rankedQueueId: number,
   product: RiotApiProduct
 ): Promise<MatchSummary[]> {
-  const url = `https://${regionalRouting}.api.riotgames.com/lol/match/v5/matches/by-puuid/${puuid}/ids?queue=${rankedQueueId}&start=0&count=${MATCH_FETCH_COUNT}`;
+  const url = `https://${regionalRouting}.api.riotgames.com/lol/match/v5/matches/by-puuid/${encodeURIComponent(puuid)}/ids?queue=${rankedQueueId}&start=0&count=${MATCH_FETCH_COUNT}`;
   const response = await fetchRiotApi<string[]>(url, { product });
 
   if (isRiotApiError(response) || response.length === 0) {
@@ -345,7 +357,7 @@ async function getTftMatchHistory(
   rankedQueueId: number
 ): Promise<MatchSummary[]> {
   const base = `https://${regionalRouting}.api.riotgames.com/tft/match/v1`;
-  const url = `${base}/matches/by-puuid/${puuid}/ids?start=0&count=${MATCH_FETCH_COUNT}`;
+  const url = `${base}/matches/by-puuid/${encodeURIComponent(puuid)}/ids?start=0&count=${MATCH_FETCH_COUNT}`;
   const response = await fetchRiotApi<string[]>(url, { product: "tft" });
 
   if (isRiotApiError(response) || response.length === 0) {

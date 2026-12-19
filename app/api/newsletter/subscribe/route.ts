@@ -1,12 +1,14 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin, isSupabaseAdminConfigured } from '@/lib/supabase-admin';
 import { syncContactToSegment } from '@/lib/newsletter/resend-client';
+import { limitPublicRequest } from '@/lib/public-rate-limit';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export async function POST(request: Request) {
   try {
-    const { email } = await request.json();
+    const body = await request.json().catch(() => null);
+    const email = body?.email;
 
     if (!email || typeof email !== 'string') {
       return NextResponse.json({ error: 'Email is required' }, { status: 400 });
@@ -17,6 +19,9 @@ export async function POST(request: Request) {
     if (!EMAIL_REGEX.test(trimmedEmail) || trimmedEmail.length > 254 || trimmedEmail.length < 5) {
       return NextResponse.json({ error: 'Invalid email format' }, { status: 400 });
     }
+
+    const limited = await limitPublicRequest(request, 'newsletter');
+    if (limited) return limited;
 
     if (!isSupabaseAdminConfigured()) {
       return NextResponse.json(
