@@ -135,7 +135,7 @@ function buildBroadcastPayload(input: {
   };
 }
 
-export async function sendSeasonReminderBroadcast(input: {
+export async function createSeasonReminderDraft(input: {
   subject: string;
   html: string;
   name: string;
@@ -158,13 +158,22 @@ export async function sendSeasonReminderBroadcast(input: {
     throw new Error(createError?.message || 'Failed to create broadcast');
   }
 
-  const { error: sendError } = await resend.broadcasts.send(broadcast.id);
+  return { broadcastId: broadcast.id };
+}
+
+export async function sendSeasonReminderBroadcast(broadcastId: string): Promise<void> {
+  const resend = getResendClient();
+  const { error: sendError } = await resend.broadcasts.send(broadcastId);
 
   if (sendError) {
     throw new Error(sendError.message || 'Failed to send broadcast');
   }
+}
 
-  return { broadcastId: broadcast.id };
+export async function isSeasonReminderBroadcastAccepted(broadcastId: string): Promise<boolean> {
+  const { data, error } = await getResendClient().broadcasts.get(broadcastId);
+  if (error || !data) throw new Error(error?.message || 'Failed to verify broadcast status');
+  return ['queued', 'sending', 'scheduled', 'sent'].includes(data.status);
 }
 
 /** Send a preview to one address without creating segments or broadcasts. */

@@ -1,3 +1,4 @@
+import { createReminderRedisFixture } from '../fixtures/reminder-redis';
 import { readFileSync } from 'node:fs';
 import { NextRequest } from 'next/server';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -11,7 +12,7 @@ import { fetchSupportArticle } from '@/lib/riot/cortana-client';
 import { fetchLolSeasonFromWiki } from '@/lib/riot/wiki-annual-cycle';
 import { fetchTftSetNames } from '@/lib/riot/tft-set-names';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
-import { sendSeasonReminderBroadcast, syncContactsToSegment } from '@/lib/newsletter/resend-client';
+import { createSeasonReminderDraft, sendSeasonReminderBroadcast, syncContactsToSegment } from '@/lib/newsletter/resend-client';
 import EuwPage, { generateMetadata as getEuwMetadata } from '@/app/lol-season-end-euw/page';
 import EmbedPage from '@/app/embed/page';
 import sitemap from '@/app/sitemap';
@@ -32,6 +33,7 @@ vi.mock('@/lib/riot/wiki-annual-cycle', async (importOriginal) => ({
 vi.mock('@/lib/riot/tft-set-names', () => ({ fetchTftSetNames: vi.fn() }));
 vi.mock('@/lib/supabase-admin', () => ({ getSupabaseAdmin: vi.fn() }));
 vi.mock('@/lib/newsletter/resend-client', () => ({
+  createSeasonReminderDraft: vi.fn(),
   sendSeasonReminderBroadcast: vi.fn(),
   sendSeasonReminderTestEmail: vi.fn(),
   syncContactsToSegment: vi.fn(),
@@ -56,9 +58,12 @@ const season = {
 };
 const memory = new Map<string, unknown>();
 const set = vi.fn(async (key: string, value: string) => { memory.set(key, value); });
+let campaignRedis: ReturnType<typeof createReminderRedisFixture>;
 const redis = {
-  get: async (key: string) => memory.get(key) ?? null,
-  set,
+  get: async (key: string) => key.startsWith('newsletter:') ? campaignRedis.get(key) : memory.get(key) ?? null,
+  set: (key: string, value: string, options: { nx: true; ex: number }) =>
+    key.startsWith('newsletter:') ? campaignRedis.set(key, value, options) : set(key, value),
+  eval: (script: string, keys: string[], args: string[]) => campaignRedis.eval(script, keys, args),
 } as unknown as Awaited<ReturnType<typeof getRedisClient>>;
 const localDispatch = vi.fn<typeof fetch>();
 const auth = { authorization: 'Bearer fictitious-cron-secret' };
@@ -76,6 +81,7 @@ beforeEach(() => {
   vi.setSystemTime(new Date('2026-12-30T09:00:00Z'));
   vi.clearAllMocks();
   memory.clear();
+  campaignRedis = createReminderRedisFixture();
   memory.set('lol_season_name', season.seasonName);
   memory.set('lol_season_start', season.startDate);
   memory.set('lol_season_end', season.endDate);
@@ -101,7 +107,8 @@ beforeEach(() => {
     }) }) }),
   } as unknown as ReturnType<typeof getSupabaseAdmin>);
   vi.mocked(syncContactsToSegment).mockResolvedValue({ synced: 1, failed: [] });
-  vi.mocked(sendSeasonReminderBroadcast).mockResolvedValue({ broadcastId: 'fictitious-campaign' });
+  vi.mocked(createSeasonReminderDraft).mockResolvedValue({ broadcastId: 'fictitious-campaign' });
+  vi.mocked(sendSeasonReminderBroadcast).mockResolvedValue(undefined);
   localDispatch.mockImplementation(async (input, init) => {
     if (input !== site + '/api/newsletter/send-reminder') throw new Error('Unexpected network request');
     return sendReminder(new Request(input, init));
@@ -128,8 +135,8 @@ describe('Ranked 2026 release integration', () => {
       ...season, endDate: end, splits: [{ ...season.splits[0], endDate: end }],
     });
     expect(await (await runReminder()).json()).toMatchObject({ seasonEndDate: end, daysRemaining: 7 });
-    expect(sendSeasonReminderBroadcast).toHaveBeenCalledOnce();
-    expect(sendSeasonReminderBroadcast).toHaveBeenCalledWith(expect.objectContaining({
+    expect(sendSeasonReminderBroadcast).toHaveBeenCalledExactlyOnceWith('fictitious-campaign');
+    expect(createSeasonReminderDraft).toHaveBeenCalledWith(expect.objectContaining({
       subject: 'Ranked 2026 ends January 6, 2027 (server local date)',
       previewText: expect.stringContaining('Master+ rankings lock 15 minutes earlier.'),
     }));

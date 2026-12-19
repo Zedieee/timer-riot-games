@@ -44,7 +44,7 @@ La prueba integral ejecuta los manejadores de sincronización y recordatorios en
 
 ## Pendientes antes de activar en producción
 
-- Comprobar la deduplicación de F1-18 en un entorno aislado con Redis y confirmar el procedimiento de recuperación antes de activar la campaña real.
+- Ante un envío en estado `sending`, conservar el ID y consultar el estado de esa campaña en Resend. El reintento consulta ese ID y solo pasa a `accepted` si Resend confirma. Antes de resolver manualmente un intento sin confirmación, verificar su estado y evitar iniciar otra campaña mientras siga siendo incierto.
 - Revisar en un entorno autorizado los valores de Redis y el bloqueo manual. Si hay un bloqueo o un conflicto de fechas, conservar el valor y resolver la discrepancia antes de aplicar la corrección. Confirmar con Riot los horarios de reinicio y reapertura antes de añadirlos.
 - Hacer un build limpio en un entorno aislado, comprobar un iframe ya instalado y una fuente de navegador de OBS, y revisar canonicals y metadata en las cuatro páginas de cierre y la portada. Estas comprobaciones de entorno quedan fuera de la validación con datos ficticios.
 
