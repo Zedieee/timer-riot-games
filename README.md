@@ -281,15 +281,13 @@ Actualiza la fecha de finalización (protegido con API key).
 }
 ```
 
-### POST `/api/ai-update-season` ⭐ NUEVO
+### POST `/api/ai-update-season`
 
-Consulta a DeepSeek AI para obtener la fecha real de finalización de temporada.
+Consulta a Perplexity para obtener las fechas de temporada. Autentica la solicitud con `Authorization: Bearer <UPDATE_API_KEY>`. Las llamadas existentes pueden enviar `apiKey` en el cuerpo JSON con el valor de `UPDATE_API_KEY`. El servidor usa `PERPLEXITY_API_KEY` para consultar al proveedor.
 
-**Request:**
+**Cuerpo con autenticación por cabecera**
 ```json
-{
-  "apiKey": "tu-api-key-secreta"
-}
+{}
 ```
 
 **Respuesta:**
@@ -298,7 +296,7 @@ Consulta a DeepSeek AI para obtener la fecha real de finalización de temporada.
   "success": true,
   "endDate": "2026-01-10T23:59:59Z",
   "seasonName": "Season 2025",
-  "source": "DeepSeek AI",
+  "source": "Perplexity AI (with web search)",
   "saved": true,
   "message": "Date fetched from AI and saved to database"
 }
@@ -315,10 +313,11 @@ curl -X POST https://tu-dominio.vercel.app/api/update-season \
     "apiKey": "tu-api-key-secreta"
   }'
 
-# Actualización con DeepSeek AI
+# Actualización asistida por Perplexity
 curl -X POST https://tu-dominio.vercel.app/api/ai-update-season \
+  -H "Authorization: Bearer $UPDATE_API_KEY" \
   -H "Content-Type: application/json" \
-  -d '{"apiKey": "tu-api-key-secreta"}'
+  -d '{}'
 ```
 
 ## 🤖 Integración con DeepSeek ✅ IMPLEMENTADO
