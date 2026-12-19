@@ -15,6 +15,8 @@ const transport = vi.hoisted(() => {
   return request;
 });
 
+vi.mock('@/lib/public-rate-limit', () => ({ limitPublicRequest: async () => null }));
+
 vi.mock('@/lib/newsletter/resend-client', () => ({
   NewsletterContactSuppressedError: class extends Error {},
   subscribeResendContact: vi.fn(),
