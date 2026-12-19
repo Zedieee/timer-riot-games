@@ -2,12 +2,16 @@ import { getRedisClient } from './redis';
 import { syncLolSchedule } from '@/lib/riot/sync-to-redis';
 import {
   getActiveAnnualCycleFixture,
+  getOpenRanked2026Fixture,
   looksLikePatchHeuristicSeason,
 } from '@/lib/riot/annual-cycle-fixture';
+import { isLolSeasonManualLock } from '@/lib/riot/season-redis';
 import {
-  isLolSeasonManualLock,
-  writeDerivedLolSeason,
-} from '@/lib/riot/season-redis';
+  isRanked2026,
+  RANKED_2026_CALENDAR,
+  RANKED_2026_REFERENCE_END,
+  withOfficialRankedCutoff,
+} from '@/lib/riot/ranked-calendar';
 
 type RedisClient = Awaited<ReturnType<typeof getRedisClient>>;
 
@@ -27,8 +31,8 @@ export interface SeasonData {
 
 // Variables en memoria para desarrollo (por defecto, temporada 2026 de ejemplo con 3 splits)
 let devSeasonStartDate = '2026-01-08T00:00:00Z';
-let devSeasonEndDate = '2027-01-08T00:00:00Z';
-let devSeasonName = 'Season 15 - Trials of Twilight';
+let devSeasonEndDate = RANKED_2026_REFERENCE_END;
+let devSeasonName = 'Season 2026';
 
 const devSeasonSplits: Split[] = [
   {
@@ -47,7 +51,7 @@ const devSeasonSplits: Split[] = [
     splitNumber: 3,
     splitName: null,
     startDate: '2026-09-01T00:00:00Z',
-    endDate: '2027-01-08T00:00:00Z',
+    endDate: RANKED_2026_REFERENCE_END,
   },
 ];
 
@@ -56,12 +60,12 @@ async function fetchSeasonDataFromAI(): Promise<SeasonData> {
 
   if (!PERPLEXITY_API_KEY) {
     console.warn('⚠️ PERPLEXITY_API_KEY no configurada, usando datos por defecto');
-    return {
+    return withOfficialRankedCutoff({
       startDate: devSeasonStartDate,
       endDate: devSeasonEndDate,
       seasonName: devSeasonName,
       splits: devSeasonSplits,
-    };
+    });
   }
 
   try {
@@ -143,12 +147,12 @@ If you find Split dates instead of Season dates, ignore them and search for the 
     throw new Error('No se pudieron extraer las fechas de la respuesta');
   } catch (error) {
     console.error('❌ Error obteniendo datos de Perplexity:', error);
-    return {
+    return withOfficialRankedCutoff({
       startDate: devSeasonStartDate,
       endDate: devSeasonEndDate,
       seasonName: devSeasonName,
       splits: devSeasonSplits,
-    };
+    });
   }
 }
 
@@ -205,76 +209,54 @@ async function readSeasonFromRedis(redis: RedisClient): Promise<SeasonData | nul
 }
 
 export async function getSeasonData(): Promise<SeasonData> {
+  const now = new Date();
+  const fixture = getActiveAnnualCycleFixture(now);
+  const openRanked2026 = getOpenRanked2026Fixture(now);
   const isDev = !process.env.UPSTASH_REDIS_REST_URL && !process.env.KV_REST_API_URL;
 
   if (isDev) {
     console.log('🔧 Modo desarrollo: usando datos en memoria');
-    return {
+    return withOfficialRankedCutoff({
       startDate: devSeasonStartDate,
       endDate: devSeasonEndDate,
       seasonName: devSeasonName,
       splits: devSeasonSplits,
-    };
+    });
   }
 
   try {
     const redis = await getRedisClient();
 
     const fromRedis = await readSeasonFromRedis(redis);
-    const fixture = getActiveAnnualCycleFixture();
 
-    // Heal stale patch-heuristic Redis data (generic "2026 Split N" + wrong dates)
-    // with the checked-in wiki Annual Cycle fixture. Skips if manual lock is on.
-    if (
-      fixture &&
-      looksLikePatchHeuristicSeason(fromRedis) &&
-      !(await isLolSeasonManualLock(redis))
-    ) {
-      console.log(
-        `♻️ Replacing patch-heuristic season data with wiki fixture (${fixture.year})`
-      );
-      try {
-        await writeDerivedLolSeason(redis, fixture.season);
-        await redis.set(
-          'lol_schedule_signature',
-          JSON.stringify({ source: 'fixture', season: fixture.season })
+    if (fromRedis && await isLolSeasonManualLock(redis)) {
+      if (isRanked2026(fromRedis) || openRanked2026) {
+        const lastSplit = fromRedis.splits?.find((split) =>
+          split.splitNumber === RANKED_2026_CALENDAR.finalSplit
         );
-        await redis.set('lol_schedule_source_url', fixture.sourceUrl);
-      } catch (writeError) {
-        console.warn('⚠️ Could not persist wiki fixture to Redis:', writeError);
+        if (!isRanked2026(fromRedis) || fromRedis.endDate !== RANKED_2026_REFERENCE_END ||
+            (lastSplit && lastSplit.endDate !== RANKED_2026_REFERENCE_END)) {
+          console.warn('Stored LoL calendar differs from the official 2026 cutoff while manually locked');
+        }
       }
-      return {
-        startDate: fixture.season.startDate,
-        endDate: fixture.season.endDate,
-        seasonName: fixture.season.seasonName,
-        splits: fixture.season.splits,
-      };
-    }
-
-    if (fromRedis) {
-      console.log('✅ Datos obtenidos de Redis');
       return fromRedis;
     }
 
-    if (fixture) {
-      console.log(`✅ Using checked-in wiki fixture (${fixture.year})`);
-      try {
-        await writeDerivedLolSeason(redis, fixture.season);
-      } catch {
-        // read-only fallback is fine
-      }
-      return {
-        startDate: fixture.season.startDate,
-        endDate: fixture.season.endDate,
-        seasonName: fixture.season.seasonName,
-        splits: fixture.season.splits,
-      };
+    if (openRanked2026 && (!fromRedis || !isRanked2026(fromRedis))) {
+      return openRanked2026;
     }
+    if (fromRedis) {
+      if (isRanked2026(fromRedis) && looksLikePatchHeuristicSeason(fromRedis) && fixture) {
+        return fixture.season;
+      }
+      return withOfficialRankedCutoff(fromRedis);
+    }
+    if (fixture) return fixture.season;
 
     // Sin datos en Redis: sincronizar una vez desde el patch schedule oficial de Riot
     console.log('⚠️ No hay datos en Redis, sincronizando desde Riot...');
     try {
-      const { season } = await syncLolSchedule(redis);
+      const { season } = await syncLolSchedule(redis, now);
       if (season) {
         return {
           startDate: season.startDate,
@@ -291,7 +273,7 @@ export async function getSeasonData(): Promise<SeasonData> {
     return fetchSeasonDataFromAI();
   } catch (error) {
     console.error('❌ Error obteniendo datos:', error);
-    return fetchSeasonDataFromAI();
+    return fixture?.season ?? fetchSeasonDataFromAI();
   }
 }
 

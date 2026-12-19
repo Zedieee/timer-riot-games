@@ -1,3 +1,4 @@
+import { RANKED_YEAR_PROGRESS } from '@/lib/riot/ranked-rewards';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import CountdownTimer from '../components/CountdownTimer';
@@ -5,6 +6,7 @@ import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
 import { pageMetadata } from '@/lib/seo/site';
+import { describeRankedSeason, formatSeasonEndLabel } from '@/lib/seo/season-landing';
 import { getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
 
 export const revalidate = 300;
@@ -12,7 +14,7 @@ export const revalidate = 300;
 export const metadata: Metadata = pageMetadata({
   path: '/lol-split-end',
   title: 'LoL Split End Countdown – Ranked Split Timer',
-  description: 'Live countdown for the current League of Legends ranked split end date. Switch between splits and see when each mini-reset happens.',
+  description: 'Live countdown for the current League of Legends ranked split end date. Switch between splits and see when each split ends.',
   keywords: [
     'LoL split end',
     'when does LoL split end',
@@ -23,13 +25,12 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function LolSplitEndPage() {
-  const { startDate, endDate, seasonName, splits } = await getSeasonData();
+  const season = await getSeasonData();
+  const { startDate, endDate, seasonName, splits } = season;
+  const { timeZone } = describeRankedSeason(season, new Date());
   const targetSplit = getActiveOrNextSplit(splits);
   const targetLabel = formatSplitLabel(targetSplit) || 'Current split';
-  const endLabel = targetSplit
-    ? new Date(targetSplit.endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-    : new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const endLabel = formatSeasonEndLabel(targetSplit?.endDate ?? endDate, 'en-US', timeZone ?? 'UTC');
 
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
@@ -55,6 +56,7 @@ export default async function LolSplitEndPage() {
         <CountdownTimer
           startDate={startDate}
           endDate={endDate}
+          timeZone={timeZone ?? "UTC"}
           seasonName={`${seasonName} ${targetLabel}`}
           splits={splits}
           defaultSplitNumber={targetSplit?.splitNumber}
@@ -64,13 +66,12 @@ export default async function LolSplitEndPage() {
         <section className="mt-8 bg-[#12151C] border border-white/10 rounded-xl p-6">
           <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Split reminders</h2>
           <ul className="space-y-3 text-sm text-[#9C978E]">
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Split rewards reset each split—claim them before this timer hits zero.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Your rank carries between splits, but preseason and the full season reset will soft reset your MMR.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Check the seasonal ranked win objective in the League client before the split ends.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">{RANKED_YEAR_PROGRESS}</li>
             <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Need per-split timers? Check <Link href="/lol-split-1-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">Split 1</Link>, <Link href="/lol-split-2-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">Split 2</Link>, and <Link href="/lol-split-3-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">Split 3</Link>.</li>
           </ul>
         </section>
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

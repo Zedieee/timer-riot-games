@@ -1,4 +1,5 @@
 import tftSetsData from '@/lib/tft-sets.json';
+import { reconcilePublishedTftLaunches, type TftSetRange } from '@/lib/riot/tft-schedule';
 import { getRedisClient } from './redis';
 
 export interface TftSeasonData {
@@ -7,15 +8,11 @@ export interface TftSeasonData {
   seasonTitle: string;
   startDate: string;
   endDate: string;
+  endDateEstimated: boolean;
   seasonName: string;
 }
 
-export interface TftSetRange {
-  setNumber: number;
-  name: string;
-  start: string;
-  end: string;
-}
+export type { TftSetRange } from '@/lib/riot/tft-schedule';
 
 const fallbackSets = (tftSetsData as TftSetRange[])
   .slice()
@@ -120,7 +117,12 @@ async function loadTftSets(): Promise<TftSetRange[]> {
     }
 
     if (sets && sets.length > 0) {
-      return sortSets(sets);
+      const reconciled = sortSets(reconcilePublishedTftLaunches(sets));
+      const lastSet = reconciled.at(-1);
+      // The fallback includes the published Set 19 and supersedes an older Redis feed.
+      if (lastSet && lastSet.setNumber >= 19 && validateTftSetSchedule(reconciled).length === 0) {
+        return reconciled;
+      }
     }
   } catch (error) {
     console.error('❌ Error obteniendo sets de TFT desde Redis:', error);
@@ -138,6 +140,7 @@ function normalizeTftSetRange(setRange: TftSetRange): TftSeasonData {
     seasonTitle,
     startDate: setRange.start,
     endDate: setRange.end,
+    endDateEstimated: setRange.endDateEstimated ?? setRange.setNumber >= 19,
     seasonName: seasonTitle,
   };
 }
@@ -177,6 +180,7 @@ export async function getTftSeasonData(): Promise<TftSeasonData> {
     seasonTitle: 'Teamfight Tactics - Lore & Legends',
     startDate: '2025-12-03T00:00:00.000Z',
     endDate: '2026-04-15T08:00:00.000Z',
+    endDateEstimated: false,
     seasonName: 'Teamfight Tactics - Lore & Legends',
   };
 }

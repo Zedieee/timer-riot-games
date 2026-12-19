@@ -1,13 +1,16 @@
 import SimpleTimer from '../components/SimpleTimer';
 import { getSeasonData } from '../api/lib/getSeasonData';
+import { getRegionalSeason, RANKED_REFERENCE_REGION } from '@/lib/riot/ranked-calendar';
 
 export const dynamic = 'force-dynamic';
 
 export default async function EmbedPage(props: {
-  searchParams: Promise<{ transparent?: string; split?: string }>;
+  searchParams: Promise<{ transparent?: string | string[]; split?: string | string[] }>;
 }) {
   const searchParams = await props.searchParams;
-  const { endDate, splits } = await getSeasonData();
+  const regional = getRegionalSeason(await getSeasonData(), RANKED_REFERENCE_REGION);
+  const { endDate, splits } = regional.season;
+  const now = new Date();
   // transparent=1 o transparent=true = transparente
   // transparent=0 o sin parámetro = con fondo
   const transparentParam = searchParams?.transparent;
@@ -17,29 +20,22 @@ export default async function EmbedPage(props: {
   // split=1,2,3... -> usar ese split concreto si existe
   const splitParam = searchParams?.split;
 
-  let effectiveEndDate = endDate;
-
-  if (splits && splits.length > 0 && splitParam) {
-    const now = new Date();
-
+  let selectedSplit;
+  if (splits && typeof splitParam === 'string') {
     if (splitParam === 'current') {
-      const current = splits.find((split) => {
+      selectedSplit = splits.find((split) => {
         const start = new Date(split.startDate);
         const end = new Date(split.endDate);
         return now >= start && now < end;
       });
 
-      if (current) {
-        effectiveEndDate = current.endDate;
-      }
     } else if (/^\d+$/.test(splitParam)) {
       const splitNumber = parseInt(splitParam, 10);
-      const target = splits.find((split) => split.splitNumber === splitNumber);
-      if (target) {
-        effectiveEndDate = target.endDate;
-      }
+      selectedSplit = splits.find((split) => split.splitNumber === splitNumber);
     }
   }
+  const countdownEndDate = selectedSplit?.endDate ?? endDate;
+  const usesRankedCutoff = !selectedSplit || selectedSplit.splitNumber === regional.cutoff?.finalSplit;
 
   return (
     <>
@@ -50,7 +46,7 @@ export default async function EmbedPage(props: {
           padding: 0;
           overflow: hidden;
         }
-        ${transparent ? 'body { background: transparent !important; }' : ''}
+        [data-site-announcement] { display: none !important; }
       `}</style>
       <div 
         className="flex items-center justify-center min-h-screen"
@@ -58,7 +54,13 @@ export default async function EmbedPage(props: {
           background: transparent ? 'transparent' : '#090B10',
         }}
       >
-        <SimpleTimer endDate={effectiveEndDate} transparent={transparent} />
+        <SimpleTimer
+          endDate={countdownEndDate}
+          initialNow={now.getTime()}
+          transparent={transparent}
+          splitNumber={selectedSplit?.splitNumber}
+          closingStartsAt={usesRankedCutoff ? regional.cutoff?.closingStartsAt : undefined}
+        />
       </div>
     </>
   );

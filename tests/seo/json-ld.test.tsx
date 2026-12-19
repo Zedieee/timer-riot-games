@@ -32,11 +32,17 @@ describe('structured data script rendering', () => {
 
   it('uses the shared serializer for the LoL and TFT countdowns', () => {
     const startDate = '2026-01-01T00:00:00Z';
-    const lol = renderToStaticMarkup(<JsonLd seasonName={text} startDate={startDate} faqs={[{ question: text, answer: text }]} />);
+    const lol = renderToStaticMarkup(<JsonLd season={{ year: 2026, summary: text }} faqs={[{ question: text, answer: text }]} />);
     const tft = renderToStaticMarkup(<TftJsonLd seasonName={text} startDate={startDate} />);
-    expect(scriptData(lol)).toEqual(expect.arrayContaining([
-      expect.objectContaining({ '@type': 'FAQPage', mainEntity: [expect.objectContaining({ name: text })] }),
+    const scripts = lol.match(/<script type="application\/ld\+json">[^<]*<\/script>/g) ?? [];
+    expect(scripts).toHaveLength(2);
+    const [application = '', faq = ''] = scripts;
+    expect(scriptData(application)).toEqual(expect.arrayContaining([
+      expect.objectContaining({ '@type': 'WebApplication', description: text }),
     ]));
+    expect(scriptData(faq)).toMatchObject({
+      '@type': 'FAQPage', mainEntity: [expect.objectContaining({ name: text })],
+    });
     expect(scriptData(tft)).toEqual(expect.arrayContaining([
       expect.objectContaining({ '@type': 'WebApplication', keywords: expect.stringContaining(text) }),
     ]));

@@ -9,36 +9,40 @@
     "setNumber": 17,
     "name": "SPACEGODS",
     "start": "2026-04-15T08:00:00.000Z",
-    "end": "2026-08-12T08:00:00.000Z"
+    "end": "2026-08-26T07:00:00.000Z"
   },
   {
     "setNumber": 18,
-    "name": "Set 18 (TBD)",
-    "start": "2026-08-12T08:00:00.000Z",
+    "name": "Enchanted Wilds",
+    "start": "2026-08-26T07:00:00.000Z",
     "end": "2026-12-02T08:00:00.000Z"
   },
   {
     "setNumber": 19,
-    "name": "Set 19 (TBD)",
-    "start": "2026-11-18T08:00:00.000Z",
-    "end": "2027-03-10T08:00:00.000Z"
+    "name": "Prismatic Tour",
+    "start": "2026-12-02T08:00:00.000Z",
+    "end": "2027-03-10T08:00:00.000Z",
+    "endDateEstimated": true
   },
   {
     "setNumber": 20,
     "name": "Set 20 (TBD)",
     "start": "2027-03-10T08:00:00.000Z",
-    "end": "2027-06-30T08:00:00.000Z"
+    "end": "2027-06-30T08:00:00.000Z",
+    "endDateEstimated": true
   },
   {
     "setNumber": 21,
     "name": "Set 21 (TBD)",
     "start": "2027-06-30T08:00:00.000Z",
-    "end": "2027-10-20T08:00:00.000Z"
+    "end": "2027-10-20T08:00:00.000Z",
+    "endDateEstimated": true
   },
   {
     "setNumber": 22,
     "name": "Set 22 (TBD)",
     "start": "2027-10-20T08:00:00.000Z",
-    "end": "2028-02-16T08:00:00.000Z"
+    "end": "2028-02-16T08:00:00.000Z",
+    "endDateEstimated": true
   }
 ]

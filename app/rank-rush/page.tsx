@@ -1,6 +1,8 @@
+import { RANKED_2026_REWARDS } from '@/lib/riot/ranked-rewards';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import CountdownTimer from '../components/CountdownTimer';
+import RankedSeasonCountdown from '../components/RankedSeasonCountdown';
+import { describeRankedSeason } from '@/lib/seo/season-landing';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import { getSeasonData } from '../api/lib/getSeasonData';
@@ -10,15 +12,15 @@ export const revalidate = 300;
 
 export const metadata: Metadata = pageMetadata({
   path: '/rank-rush',
-  title: 'Rank Rush – Time Left to Climb Before the LoL Reset',
-  description: 'A shareable checklist for last-minute ranked climbs. Live timer, quick tips, and LP math to hit your goal before the League of Legends reset.',
+  title: 'Rank Rush – Time Left to Climb Before the LoL Season Ends',
+  description: 'A shareable checklist for last-minute ranked climbs. Live timer, quick tips, and LP math to hit your goal before the League of Legends season ends.',
   keywords: ['rank rush', 'last minute climb', 'lol ranked rush', 'season end tips', 'ranked checklist'],
 });
 
 export default async function RankRushPage() {
-  const { startDate, endDate, seasonName, splits } = await getSeasonData();
-  const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const season = await getSeasonData();
+  const now = new Date();
+  const description = describeRankedSeason(season, now);
 
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
@@ -38,17 +40,17 @@ export default async function RankRushPage() {
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">Rank Rush: time left to climb</h1>
-          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">The ranked season ends on <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. Share this page with your team to track the live countdown and follow a simple checklist before the reset.</p>
+          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">{description.summary} Use the checklist to plan your final climb.</p>
         </section>
 
-        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={`${seasonName} Rank Rush`} splits={splits} />
+        <RankedSeasonCountdown season={season} initialNow={now.getTime()} />
         </div>
 
         <div className="mt-12 grid md:grid-cols-3 gap-6">
           <section className="bg-[#12151C] border border-white/10 rounded-xl p-6">
             <h2 className="text-lg font-semibold text-[#EDE8DC] mb-3 tracking-tight">Quick win goals</h2>
             <ul className="space-y-3 text-sm text-[#9C978E]">
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Lock Gold in both Solo/Duo and Flex for double rewards.</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">{RANKED_2026_REWARDS.eligibility}</li>
               <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Play comfort picks only; avoid new champs and off-roles this week.</li>
               <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Stop queues after two straight losses to dodge tilt spirals.</li>
             </ul>
@@ -70,7 +72,6 @@ export default async function RankRushPage() {
           </section>
         </div>
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

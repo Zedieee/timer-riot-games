@@ -77,6 +77,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllEnvs();
   vi.unstubAllGlobals();
   vi.resetAllMocks();
@@ -136,7 +137,11 @@ describe('administrative route authorization', () => {
   });
 
   it('preserves the newsletter JSON credential and never broadcasts for a test email', async () => {
-    mocks.getSeasonData.mockResolvedValueOnce(season);
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-12-30T09:00:00Z'));
+    mocks.getSeasonData.mockResolvedValueOnce({
+      ...season, startDate: '2026-01-08T08:00:00.000Z', endDate: '2027-01-07T07:59:59.000Z',
+    });
     mocks.sendSeasonReminderTestEmail.mockResolvedValueOnce({ emailId: 'fixture-email' });
     const response = await sendReminder(request('POST', { secret: newsletterSecret, testEmail: 'test@example.invalid' }));
 

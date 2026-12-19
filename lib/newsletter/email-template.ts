@@ -1,12 +1,16 @@
 import { absoluteUrl, SITE_NAME } from '@/lib/seo/site';
 import { getNewsletterReplyTo } from './config';
+import { RANKED_REMINDER_MASTER_NOTE, RANKED_REMINDER_TIME_LABEL, isRanked2026ReminderDate } from './season-reminder';
+import { getRanked2026Schedule } from '@/lib/riot/ranked-calendar';
+
+const referenceTimeZone = getRanked2026Schedule().timeZone;
 
 export function formatSeasonEndDate(isoDate: string): string {
   return new Date(isoDate).toLocaleDateString('en-US', {
     year: 'numeric',
     month: 'long',
     day: 'numeric',
-    timeZone: 'UTC',
+    timeZone: isRanked2026ReminderDate(isoDate) ? referenceTimeZone : 'UTC',
   });
 }
 
@@ -22,12 +26,12 @@ export function buildReminderEmailHtml(input: {
   const toolsUrl = absoluteUrl('/tools/rank-calculator');
   const iconUrl = absoluteUrl('/icon?236053707fb2842');
   const replyTo = getNewsletterReplyTo();
-  const dayLabel = input.daysRemaining === 1 ? 'day' : 'days';
+  const isVerifiedRankedCutoff = isRanked2026ReminderDate(input.seasonEndDate);
   const unsubscribeHref = input.unsubscribeUrl ?? '{{{RESEND_UNSUBSCRIBE_URL}}}';
 
   const checklist = [
     'Reach your ranked goal before the deadline',
-    'Secure ranked rewards at your final tier',
+    'Check the season’s ranked reward requirements',
     'Plan your last push with our free calculators',
   ]
     .map(
@@ -58,7 +62,7 @@ export function buildReminderEmailHtml(input: {
   </head>
   <body style="margin: 0; padding: 0; background-color: #0A0E12; -webkit-text-size-adjust: 100%;">
     <div style="display: none; max-height: 0; overflow: hidden; opacity: 0; color: transparent;">
-      ${input.seasonName} ends in ${input.daysRemaining} ${dayLabel} on ${seasonEndLabel}.
+      ${buildReminderPreviewText(input)}
     </div>
 
     <table role="presentation" width="100%" cellspacing="0" cellpadding="0" border="0" style="background-color: #0A0E12; margin: 0; padding: 0;">
@@ -88,23 +92,17 @@ export function buildReminderEmailHtml(input: {
                     <td style="height: 4px; background-color: #C8AA6E; font-size: 0; line-height: 0;">&nbsp;</td>
                   </tr>
                   <tr>
-                    <td style="padding: 32px 28px 12px 28px; text-align: center;">
-                      <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 56px; font-weight: 800; line-height: 1; color: #C8AA6E;">
-                        ${input.daysRemaining}
-                      </div>
-                      <div style="padding-top: 8px; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: #A09B8C;">
-                        ${dayLabel} remaining
-                      </div>
-                    </td>
-                  </tr>
-                  <tr>
-                    <td style="padding: 0 28px 8px 28px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 700; line-height: 30px; color: #F0E6D2;">
+                    <td style="padding: 32px 28px 8px 28px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 22px; font-weight: 700; line-height: 30px; color: #F0E6D2;">
                       ${input.seasonName}
                     </td>
                   </tr>
                   <tr>
                     <td style="padding: 0 28px 24px 28px; text-align: center; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; font-size: 15px; line-height: 24px; color: #A09B8C;">
                       Season ends on <span style="color: #E8DCC4; font-weight: 600;">${seasonEndLabel}</span>
+                      ${isVerifiedRankedCutoff
+                        ? `<br />${RANKED_REMINDER_TIME_LABEL} in your server’s local time.
+                           <br />${RANKED_REMINDER_MASTER_NOTE}`
+                        : "(UTC)"}
                     </td>
                   </tr>
                   <tr>
@@ -161,17 +159,18 @@ export function buildReminderEmailHtml(input: {
 }
 
 export function buildReminderSubject(input: {
-  daysRemaining: number;
   seasonName: string;
-}): string {
-  const dayLabel = input.daysRemaining === 1 ? 'day' : 'days';
-  return `${input.seasonName} ends in ${input.daysRemaining} ${dayLabel}`;
-}
-
-export function buildReminderPreviewText(input: {
-  daysRemaining: number;
   seasonEndDate: string;
 }): string {
-  const seasonEndLabel = formatSeasonEndDate(input.seasonEndDate);
-  return `Season ends ${seasonEndLabel}. Open your countdown and rank calculator on endofseasontracker.com.`;
+  const date = formatSeasonEndDate(input.seasonEndDate);
+  const zone = isRanked2026ReminderDate(input.seasonEndDate) ? 'server local date' : 'UTC';
+  return `${input.seasonName} ends ${date} (${zone})`;
+}
+
+export function buildReminderPreviewText(input: { seasonEndDate: string }): string {
+  const date = formatSeasonEndDate(input.seasonEndDate);
+  if (isRanked2026ReminderDate(input.seasonEndDate)) {
+    return `Season ends ${date} at ${RANKED_REMINDER_TIME_LABEL} server local time. ${RANKED_REMINDER_MASTER_NOTE}`;
+  }
+  return `Season ends ${date} (UTC). View the countdown on endofseasontracker.com.`;
 }

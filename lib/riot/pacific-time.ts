@@ -43,7 +43,19 @@ export function pacificWallTimeToUtc(
   hour = 0,
   minute = 0
 ): Date {
-  const utcGuess = Date.UTC(year, monthIndex, day, hour, minute);
-  const offset = getTimeZoneOffsetMs(PACIFIC_TIME_ZONE, new Date(utcGuess));
+  return wallTimeToUtc(PACIFIC_TIME_ZONE, year, monthIndex, day, hour, minute);
+}
+
+export function wallTimeToUtc(
+  timeZone: string,
+  year: number,
+  monthIndex: number,
+  day: number,
+  hour: number,
+  minute: number,
+  second = 0
+): Date {
+  const utcGuess = Date.UTC(year, monthIndex, day, hour, minute, second);
+  const offset = getTimeZoneOffsetMs(timeZone, new Date(utcGuess));
   return new Date(utcGuess - offset);
 }

@@ -12,6 +12,7 @@ import {
   sendSeasonReminderTestEmail,
   syncContactsToSegment,
 } from '@/lib/newsletter/resend-client';
+import { getSeasonReminder, isRanked2026ReminderDate } from '@/lib/newsletter/season-reminder';
 import { buildUnsubscribeUrl } from '@/lib/newsletter/unsubscribe-token';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -35,32 +36,26 @@ export async function POST(request: Request) {
     if (!body || typeof body !== 'object' || Array.isArray(body)) {
       return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
     }
-    const { daysRemaining: daysOverride, testEmail } = body;
-
-    const season = await getSeasonData();
-    const seasonEnd = new Date(season.endDate);
+    const { expectedSeasonEndDate, testEmail } = body;
     const now = new Date();
-    const computedDays = Math.max(
-      0,
-      Math.ceil((seasonEnd.getTime() - now.getTime()) / (1000 * 60 * 60 * 24))
-    );
-    const daysRemaining =
-      typeof daysOverride === 'number' && daysOverride > 0 ? daysOverride : computedDays;
+    const reminder = getSeasonReminder(await getSeasonData(), now);
+    if (reminder.status !== 'ready') {
+      return NextResponse.json({ success: true, mode: 'skipped', reason: reminder.status });
+    }
+    if (expectedSeasonEndDate !== undefined &&
+        (typeof expectedSeasonEndDate !== 'string' || !isRanked2026ReminderDate(expectedSeasonEndDate))) {
+      return NextResponse.json({ success: true, mode: 'skipped', reason: 'cutoff-mismatch' });
+    }
+    if (!testEmail && !reminder.inSendWindow) {
+      return NextResponse.json({ success: true, mode: 'skipped', reason: 'outside-reminder-window' });
+    }
 
-    const subject = buildReminderSubject({
-      daysRemaining,
-      seasonName: season.seasonName,
-    });
-    const previewText = buildReminderPreviewText({
-      daysRemaining,
-      seasonEndDate: season.endDate,
-    });
-    const broadcastName = `Season reminder — ${daysRemaining} days left (${new Date().toISOString().slice(0, 10)})`;
-    const productionHtml = buildReminderEmailHtml({
-      daysRemaining,
-      seasonEndDate: season.endDate,
-      seasonName: season.seasonName,
-    });
+    const content = reminder.content;
+    const { daysRemaining, seasonEndDate, seasonName } = content;
+    const subject = buildReminderSubject(content);
+    const previewText = buildReminderPreviewText(content);
+    const broadcastName = `Ranked ${reminder.rankedYear} closing reminder (${now.toISOString().slice(0, 10)})`;
+    const productionHtml = buildReminderEmailHtml(content);
 
     if (testEmail) {
       const normalizedTestEmail = String(testEmail).trim().toLowerCase();
@@ -80,9 +75,7 @@ export async function POST(request: Request) {
       }
 
       const testHtml = buildReminderEmailHtml({
-        daysRemaining,
-        seasonEndDate: season.endDate,
-        seasonName: season.seasonName,
+        ...content,
         unsubscribeUrl: buildUnsubscribeUrl(normalizedTestEmail),
       });
 
@@ -101,8 +94,8 @@ export async function POST(request: Request) {
         stats: {
           recipients: 1,
           daysRemaining,
-          seasonName: season.seasonName,
-          seasonEndDate: season.endDate,
+          seasonName,
+          seasonEndDate,
         },
       });
     }
@@ -145,8 +138,8 @@ export async function POST(request: Request) {
         resendSynced: syncResult.synced,
         resendSyncFailed: syncResult.failed.length,
         daysRemaining,
-        seasonName: season.seasonName,
-        seasonEndDate: season.endDate,
+        seasonName,
+        seasonEndDate,
       },
     });
   } catch {

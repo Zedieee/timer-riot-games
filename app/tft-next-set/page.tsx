@@ -17,8 +17,8 @@ export const metadata: Metadata = pageMetadata({
 });
 
 export default async function TftNextSetPage() {
-  const { startDate, endDate, seasonName, setName, setNumber } = await getTftSeasonData();
-  const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const { startDate, endDate, endDateEstimated, seasonName, setName, setNumber } = await getTftSeasonData();
+  const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Los_Angeles' });
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
@@ -40,7 +40,7 @@ export default async function TftNextSetPage() {
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">TFT next set countdown</h1>
-          <p className="text-[#9C978E] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The next TFT set is expected shortly after the current set ends on <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. Use the timer to see when the new set window opens.</p>
+          <p className="text-[#9C978E] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The next TFT set is expected shortly after the current set {endDateEstimated ? 'is estimated to end on' : 'ends on'} <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. Rollout timing varies by region.</p>
           <p className="text-[#E0C17A] mt-2 text-xs md:text-sm">Current set: Set {setNumber} - {seasonName}</p>
         </section>
 

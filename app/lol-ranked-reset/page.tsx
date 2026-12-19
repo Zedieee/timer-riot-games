@@ -1,59 +1,46 @@
+import { RANKED_2026_REWARDS, RANKED_YEAR_PROGRESS } from '@/lib/riot/ranked-rewards';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import CountdownTimer from '../components/CountdownTimer';
+import RankedTransition from '../components/RankedTransition';
+import { getRanked2026Schedule, RANKED_2026_CALENDAR } from '@/lib/riot/ranked-calendar';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
-import { getSeasonData } from '../api/lib/getSeasonData';
-import { getActiveOrNextSplit, formatSplitLabel } from '@/lib/splits';
-import {
-  buildSeasonEndMetadata,
-  formatSeasonEndLabel,
-  getSeasonYear,
-} from '@/lib/seo/season-landing';
+import { buildSeasonEndMetadata } from '@/lib/seo/season-landing';
 import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
 
 export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { endDate } = await getSeasonData();
-  const endLabel = formatSeasonEndLabel(endDate);
-  const year = getSeasonYear(endDate);
-
   return buildSeasonEndMetadata({
     path: '/lol-ranked-reset',
-    title: `When Does LoL Ranked Reset? Live Timer (${year}) – ${endLabel}`,
-    description: `Live League of Legends ranked reset countdown to ${endLabel}. See exactly when the ladder resets at season end, plus split-specific timers and FAQ.`,
+    title: 'When Does LoL Ranked Reset? 2027 Reset and Queue Reopening',
+    description: 'Check the 2027 ranked reset and queue reopening announcements and the 2026 season cutoff for NA, LAN, and EUW.',
     keywords: [
       'when does LoL ranked reset',
       'LoL ranked reset timer',
       'League of Legends reset time',
       'LoL reset countdown',
       'ranked reset date',
-      `lol ranked reset ${year}`,
+      'lol ranked reset 2027',
     ],
-    ogTitle: 'LoL Ranked Reset Timer – Exact Countdown',
   });
 }
 
 export default async function LolRankedResetPage() {
-  const { startDate, endDate, seasonName, splits } = await getSeasonData();
-  const resetLabel = formatSeasonEndLabel(endDate);
-  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const split = getActiveOrNextSplit(splits);
-  const splitLabel = formatSplitLabel(split);
+  const schedules = { NA: getRanked2026Schedule('NA'), LAN: getRanked2026Schedule('LAN'), EUW: getRanked2026Schedule('EUW') };
 
   const faqItems = [
     {
       question: 'When does LoL ranked reset?',
-      answer: `The ranked ladder resets when the season ends on ${resetLabel}. Use the live timer above to plan your last climb before placement matches begin.`,
+      answer: 'Rank resets mark the start of a new ranked year. The reset time for 2027 is listed above when available.',
     },
     {
-      question: 'Are split resets the same as the season reset?',
-      answer: `No. Splits reset your milestone track but keep most of your rank. The full season reset happens on ${resetLabel} and includes placement matches for the next season.`,
+      question: 'How does the yearly reset relate to splits?',
+      answer: RANKED_YEAR_PROGRESS,
     },
     {
-      question: 'What is the current split?',
-      answer: `The active or next split is ${splitLabel || 'the main season countdown'}. Tap the split names in the progress bar to switch the countdown to a specific split.`,
+      question: 'When do ranked queues reopen?',
+      answer: 'Riot announced a temporary queue closure between Ranked 2026 and Ranked Rush 2027. Check the reopening entry above for your server.',
     },
     {
       question: 'Where can I see TFT resets?',
@@ -80,18 +67,19 @@ export default async function LolRankedResetPage() {
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">When does LoL ranked reset?</h1>
-          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">The ranked ladder resets when the season ends on <strong className="text-[#EDE8DC] font-semibold">{resetLabel}</strong>. Use the live timer below to plan your last climb and check split-specific reset timings.</p>
+          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">Ranked queues are scheduled to close temporarily between Season 3 of 2026 and Ranked Rush 2027.</p>
+          <p className="mt-3 text-sm"><Link href={RANKED_2026_CALENDAR.sources.patch} className="underline">Riot’s patch notes</Link></p>
         </section>
 
-        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} splits={splits} />
+        <RankedTransition schedules={schedules} initialNow={new Date().getTime()} />
         </div>
 
         <section className="mt-8 bg-[#12151C] border border-white/10 rounded-xl p-6">
           <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Reset checklist</h2>
           <ul className="space-y-3 text-sm text-[#9C978E]">
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Complete split milestones before the timer hits zero.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Aim for Gold+ in Solo/Duo or Flex to secure Victorious rewards.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Expect a soft reset and new placement games when the next season starts.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Check your server’s season cutoff before planning your last games.</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">{RANKED_2026_REWARDS.eligibility}</li>
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Check the reset and queue reopening schedule for the new ranked year.</li>
           </ul>
         </section>
 
@@ -119,7 +107,6 @@ export default async function LolRankedResetPage() {
           </div>
         </section>
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

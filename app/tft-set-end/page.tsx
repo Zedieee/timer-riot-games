@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
   return {
     title,
-    description: `Live TFT set end countdown for Teamfight Tactics Set ${setNumber} (${setName}), showing the exact time left before the next set begins.`,
+    description: `Live TFT set end countdown for Teamfight Tactics Set ${setNumber} (${setName}), with the current schedule for the next set transition.`,
     keywords: [
       `when does tft set ${setNumber} end`,
       `tft set ${setNumber} end date`,
@@ -49,8 +49,8 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TftSetEndPage() {
-  const { startDate, endDate, seasonName, setName, setNumber } = await getTftSeasonData();
-  const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+  const { startDate, endDate, endDateEstimated, seasonName, setName, setNumber } = await getTftSeasonData();
+  const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Los_Angeles' });
   const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
 
   return (
@@ -91,7 +91,7 @@ export default async function TftSetEndPage() {
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
           <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">When does the current TFT set end?</h1>
-          <p className="text-[#9C978E] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The current Teamfight Tactics set (Set {setNumber}: {setName}) is scheduled to end on <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. The timer below shows exactly how long you have to finish your ranked climb.</p>
+          <p className="text-[#9C978E] max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The current Teamfight Tactics set (Set {setNumber}: {setName}) {endDateEstimated ? 'is estimated to end on' : 'is scheduled to end on'} <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. Check the official patch notes for rollout timing on your server.</p>
         </section>
 
         <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} />

@@ -1,28 +1,22 @@
 import type { Metadata } from 'next';
-import CountdownTimer from '../components/CountdownTimer';
+import RankedSeasonCountdown from '../components/RankedSeasonCountdown';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import RegionSeasonEndSections from '../components/RegionSeasonEndSections';
 import { getSeasonData } from '../api/lib/getSeasonData';
 import {
   buildRegionFaqItems,
-  buildSeasonEndMetadata,
-  formatSeasonEndLabel,
-  formatSeasonEndTime,
-  getSeasonYear,
+  buildRankedLandingMetadata,
+  describeRankedSeason,
 } from '@/lib/seo/season-landing';
 
 export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { endDate } = await getSeasonData();
-  const endLabel = formatSeasonEndLabel(endDate);
-  const year = getSeasonYear(endDate);
-
-  return buildSeasonEndMetadata({
+  return buildRankedLandingMetadata({
     path: '/lol-season-end-na',
-    title: `When Does LoL Season End in NA? Live Countdown (${year}) – ${endLabel}`,
-    description: `North America LoL season end countdown to ${endLabel}. Exact NA ranked reset time in Pacific Time, split selector, and reward checklist.`,
+    season: describeRankedSeason(await getSeasonData(), new Date(), 'NA', 'en-US'),
+    region: 'NA',
     keywords: [
       'lol season end na',
       'when does lol season end na',
@@ -30,21 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
       'lol ranked reset na',
       'na season end countdown',
     ],
-    ogTitle: `LoL Season End NA – Live Countdown (${year})`,
   });
 }
 
 export default async function LolSeasonEndNaPage() {
-  const { startDate, endDate, seasonName, splits } = await getSeasonData();
-  const endLabel = formatSeasonEndLabel(endDate);
-  const localTimeLabel = formatSeasonEndTime(endDate, 'America/Los_Angeles');
-  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const faqItems = buildRegionFaqItems({
-    region: 'na',
-    endLabel,
-    localTimeLabel,
-    seasonName,
-  });
+  const season = await getSeasonData();
+  const description = describeRankedSeason(season, new Date(), 'NA', 'en-US');
+  const faqItems = buildRegionFaqItems({ region: 'NA', season: description });
 
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
@@ -67,24 +53,21 @@ export default async function LolSeasonEndNaPage() {
             When does the LoL season end in NA?
           </h1>
           <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">
-            North America servers share the global season end date of{' '}
-            <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. The countdown
-            below shows the exact NA cutoff in Pacific Time ({localTimeLabel}).
+            {description.summary}
           </p>
         </section>
 
-        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={`${seasonName} – NA`} splits={splits} />
+        <RankedSeasonCountdown season={season} fixedRegion="NA" initialNow={new Date().getTime()} />
         </div>
 
         <RegionSeasonEndSections
           region="na"
-          endLabel={endLabel}
-          localTimeLabel={localTimeLabel}
-          seasonName={seasonName}
+          endLabel={description.endLabel}
+          localTimeLabel={description.cutoffLabel}
+          seasonName={season.seasonName}
           faqItems={faqItems}
         />
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

@@ -1,0 +1,43 @@
+'use client';
+
+import { useId, useState } from 'react';
+import type { SeasonData } from '@/app/api/lib/getSeasonData';
+import {
+  getRegionalSeason, RANKED_REFERENCE_REGION, RANKED_REGIONS, type RankedRegion,
+} from '@/lib/riot/ranked-calendar';
+import CountdownTimer from './CountdownTimer';
+
+export default function RankedSeasonCountdown({
+  season, fixedRegion, initialNow,
+}: {
+  season: SeasonData;
+  fixedRegion?: RankedRegion;
+  initialNow: number;
+}) {
+  const [selectedRegion, setSelectedRegion] = useState(RANKED_REFERENCE_REGION);
+  const region = fixedRegion ?? selectedRegion;
+  const id = useId();
+  const regional = getRegionalSeason(season, region);
+
+  return (
+    <section>
+      {!fixedRegion && regional.cutoff && (
+        <div className="mb-4 flex items-center justify-center gap-2">
+          <label htmlFor={id}>Ranked server</label>
+          <select id={id} value={region} className="rounded bg-[#12151C] px-2 py-1"
+            onChange={(event) => setSelectedRegion(event.target.value as RankedRegion)}>
+            {RANKED_REGIONS.map((option) => <option key={option}>{option}</option>)}
+          </select>
+        </div>
+      )}
+      <CountdownTimer
+        key={region}
+        {...regional.season}
+        seasonName={fixedRegion || regional.cutoff ? `${regional.season.seasonName} · ${region}` : season.seasonName}
+        timeZone={fixedRegion || regional.cutoff ? regional.timeZone : undefined}
+        rankedCutoff={regional.cutoff}
+        initialNow={initialNow}
+      />
+    </section>
+  );
+}

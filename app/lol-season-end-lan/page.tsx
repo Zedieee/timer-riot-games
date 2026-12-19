@@ -1,28 +1,22 @@
 import type { Metadata } from 'next';
-import CountdownTimer from '../components/CountdownTimer';
+import RankedSeasonCountdown from '../components/RankedSeasonCountdown';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import RegionSeasonEndSections from '../components/RegionSeasonEndSections';
 import { getSeasonData } from '../api/lib/getSeasonData';
 import {
   buildRegionFaqItems,
-  buildSeasonEndMetadata,
-  formatSeasonEndLabel,
-  formatSeasonEndTime,
-  getSeasonYear,
+  buildRankedLandingMetadata,
+  describeRankedSeason,
 } from '@/lib/seo/season-landing';
 
 export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { endDate } = await getSeasonData();
-  const endLabel = formatSeasonEndLabel(endDate, 'en-US');
-  const year = getSeasonYear(endDate);
-
-  return buildSeasonEndMetadata({
+  return buildRankedLandingMetadata({
     path: '/lol-season-end-lan',
-    title: `When Does LoL Season End in LAN? Live Countdown (${year}) – ${endLabel}`,
-    description: `Latin America North LoL season end countdown to ${endLabel}. Exact LAN ranked reset time, split selector, and reward checklist.`,
+    season: describeRankedSeason(await getSeasonData(), new Date(), 'LAN', 'en-US'),
+    region: 'LAN',
     keywords: [
       'lol season end lan',
       'when does lol season end lan',
@@ -30,21 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
       'lol ranked reset lan',
       'lan season end countdown',
     ],
-    ogTitle: `LoL Season End LAN – Live Countdown (${year})`,
   });
 }
 
 export default async function LolSeasonEndLanPage() {
-  const { startDate, endDate, seasonName, splits } = await getSeasonData();
-  const endLabel = formatSeasonEndLabel(endDate, 'en-US');
-  const localTimeLabel = formatSeasonEndTime(endDate, 'America/Mexico_City');
-  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const faqItems = buildRegionFaqItems({
-    region: 'lan',
-    endLabel,
-    localTimeLabel,
-    seasonName,
-  });
+  const season = await getSeasonData();
+  const description = describeRankedSeason(season, new Date(), 'LAN', 'en-US');
+  const faqItems = buildRegionFaqItems({ region: 'LAN', season: description });
 
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
@@ -67,24 +53,21 @@ export default async function LolSeasonEndLanPage() {
             When does the LoL season end in LAN?
           </h1>
           <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">
-            Latin America North servers use the same global season end date:{' '}
-            <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. The timer below
-            shows the exact LAN cutoff ({localTimeLabel}).
+            {description.summary}
           </p>
         </section>
 
-        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={`${seasonName} – LAN`} splits={splits} />
+        <RankedSeasonCountdown season={season} fixedRegion="LAN" initialNow={new Date().getTime()} />
         </div>
 
         <RegionSeasonEndSections
           region="lan"
-          endLabel={endLabel}
-          localTimeLabel={localTimeLabel}
-          seasonName={seasonName}
+          endLabel={description.endLabel}
+          localTimeLabel={description.cutoffLabel}
+          seasonName={season.seasonName}
           faqItems={faqItems}
         />
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

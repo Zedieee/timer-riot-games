@@ -1,5 +1,6 @@
 import type { LolSeason } from './lol-schedule';
 import { annualCyclePageUrl } from './wiki-annual-cycle';
+import { RANKED_2026_CALENDAR, RANKED_2026_REFERENCE_END } from './ranked-calendar';
 
 /**
  * Checked-in snapshot of League wiki Annual Cycle dates.
@@ -8,12 +9,12 @@ import { annualCyclePageUrl } from './wiki-annual-cycle';
  *
  * Source: https://wiki.leagueoflegends.com/en-us/2026_Annual_Cycle
  * + Thematic Season pages (For Demacia, Pandemonium, Classic).
- * Dates are Pacific midnight → UTC.
+ * Starts and earlier splits use Pacific midnight. The final cutoff uses Riot Support.
  */
 export const LOL_ANNUAL_CYCLE_FIXTURES: Record<number, LolSeason> = {
   2026: {
     startDate: '2026-01-08T08:00:00.000Z',
-    endDate: '2027-01-08T08:00:00.000Z',
+    endDate: RANKED_2026_REFERENCE_END,
     seasonName: 'Season 2026',
     splits: [
       {
@@ -34,8 +35,7 @@ export const LOL_ANNUAL_CYCLE_FIXTURES: Record<number, LolSeason> = {
         splitNumber: 3,
         splitName: 'Classic',
         startDate: '2026-07-29T07:00:00.000Z',
-        // Wiki has no Season 3 end yet → default Jan 8 next year.
-        endDate: '2027-01-08T08:00:00.000Z',
+        endDate: RANKED_2026_REFERENCE_END,
       },
     ],
   },
@@ -51,8 +51,18 @@ export function getAnnualCycleFixture(
   return {
     year,
     season,
-    sourceUrl: annualCyclePageUrl(year),
+    sourceUrl: year === RANKED_2026_CALENDAR.rankedYear
+      ? RANKED_2026_CALENDAR.sources.seasonEnd
+      : annualCyclePageUrl(year),
   };
+}
+
+export function getOpenRanked2026Fixture(now: Date) {
+  const fixture = getAnnualCycleFixture(RANKED_2026_CALENDAR.rankedYear);
+  if (!fixture) return null;
+
+  const { startDate, endDate } = fixture.season;
+  return now >= new Date(startDate) && now < new Date(endDate) ? fixture.season : null;
 }
 
 /** Pick fixture year that contains `now`, else the upcoming/latest known. */

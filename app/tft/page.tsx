@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title,
     description:
-      `Live countdown timer for Teamfight Tactics Set ${setNumber} (${setName}). Track exactly when the current TFT set ends so you can plan your climb and rewards.`,
+      `Live countdown timer for Teamfight Tactics Set ${setNumber} (${setName}). Track the TFT set schedule so you can plan your climb and rewards.`,
     keywords: [
       'Teamfight Tactics',
       `Teamfight Tactics set ${setNumber}`,
@@ -34,7 +34,7 @@ export async function generateMetadata(): Promise<Metadata> {
     openGraph: {
       title: `TFT Set ${setNumber} End Date Timer - ${seasonName}`,
       description:
-        `Real-time countdown showing exactly when Teamfight Tactics Set ${setNumber} (${setName}) ends.`,
+        `Real-time countdown showing the end date for Teamfight Tactics Set ${setNumber} (${setName}).`,
       type: 'website',
       url: 'https://endofseasontracker.com/tft',
       siteName: 'LoL & TFT Season Timer',
@@ -44,7 +44,7 @@ export async function generateMetadata(): Promise<Metadata> {
       card: 'summary_large_image',
       title,
       description:
-        `Track the exact end date for Teamfight Tactics Set ${setNumber} with our live TFT countdown timer.`,
+        `Track the end date for Teamfight Tactics Set ${setNumber} with our live TFT countdown timer.`,
       images: [image],
     },
     alternates: {
@@ -54,7 +54,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function TftPage() {
-  const { startDate, endDate, seasonName, setName, setNumber } = await getTftSeasonData();
+  const { startDate, endDate, endDateEstimated, seasonName, setName, setNumber } = await getTftSeasonData();
 
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
@@ -88,11 +88,14 @@ export default async function TftPage() {
           </h1>
           <p className="text-[#9C978E] max-w-xl text-xs md:text-sm leading-relaxed">
             Real-time countdown for the current Teamfight Tactics ranked set end date, using official Riot Games
-            support information so you always know exactly when the TFT set finishes and the next one begins.
+            support information to track the upcoming set transition. Rollout timing varies by region.
           </p>
           <p className="text-[#9C978E] mt-2 text-xs md:text-sm">Current set: Set {setNumber} - {seasonName}</p>
         </section>
 
+        {endDateEstimated && (
+          <p className="text-sm text-[#9C978E] mb-3">Estimated end date. Riot has yet to confirm the next set launch.</p>
+        )}
         <CountdownTimer
           startDate={startDate}
           endDate={endDate}
@@ -117,7 +120,7 @@ export default async function TftPage() {
             <p className="text-[#9C978E] leading-relaxed text-[0.9375rem] mb-4">
               Just like in League of Legends, the end of a <strong className="text-[#EDE8DC] font-semibold">Teamfight
               Tactics ranked set</strong> is when all your progress and rewards for that set are locked in. Knowing
-              the exact <strong className="text-[#EDE8DC] font-semibold">TFT set end date</strong> lets you plan
+              the expected <strong className="text-[#EDE8DC] font-semibold">TFT set end date</strong> lets you plan
               your climb, avoid last‑minute panic, and maximize your chances to hit your goal rank before the reset.
             </p>
             <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">

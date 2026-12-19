@@ -124,7 +124,7 @@ export default function EmbedConfigPage() {
                       <option value="split2">Split 2 end</option>
                       <option value="split3">Split 3 end</option>
                     </select>
-                    <p className="text-xs text-[#6E6A63] mt-1">Splits are configured from Riot season data (1–3).</p>
+                    <p className="text-xs text-[#9C978E] mt-1">The widget uses the NA server cutoff for the ranked season and its final split.</p>
                   </div>
                 </div>
               </div>

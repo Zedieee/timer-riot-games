@@ -1,3 +1,4 @@
+import fallbackSets from '../tft-sets.json';
 import type { PatchEntry } from './patch-schedule-parser';
 
 export interface TftSetRange {
@@ -5,6 +6,7 @@ export interface TftSetRange {
   name: string;
   start: string;
   end: string;
+  endDateEstimated?: boolean;
 }
 
 // Known set names; future sets fall back to "Set {N}" until Riot publishes them.
@@ -12,6 +14,23 @@ const TFT_SET_NAMES: Record<number, string> = {
   16: 'Lore & Legends',
   17: 'SPACEGODS',
 };
+
+// Published set launch dates take precedence over the preliminary patch schedule.
+const publishedLaunches = new Map(fallbackSets
+  .filter((set) => set.setNumber === 18 || set.setNumber === 19)
+  .map((set) => [set.setNumber, set]));
+
+export function reconcilePublishedTftLaunches(sets: TftSetRange[]): TftSetRange[] {
+  return sets.map((set) => {
+    const launch = publishedLaunches.get(set.setNumber);
+    const nextLaunch = publishedLaunches.get(set.setNumber + 1);
+    return {
+      ...set,
+      ...(launch && { name: launch.name, start: launch.start }),
+      ...(nextLaunch && { end: nextLaunch.start, endDateEstimated: false }),
+    };
+  });
+}
 
 interface ParsedTftPatch {
   setNumber: number;
@@ -53,8 +72,7 @@ function estimateFinalSetEnd(start: Date, previousLengthMs: number | null): Date
  * schedule. A set starts with its first patch and ends when the next set
  * begins; the latest set's end is estimated until Riot publishes the next one.
  *
- * Set names are resolved with the precedence: external `names` (KV override +
- * CommunityDragon) → in-code map → generic "Set {N}".
+ * Published launch names take precedence over external names and local defaults.
  */
 export function buildTftSetsFromPatches(
   entries: PatchEntry[],
@@ -70,6 +88,14 @@ export function buildTftSetsFromPatches(
     const existing = startBySet.get(patch.setNumber);
     if (!existing || patch.date < existing) {
       startBySet.set(patch.setNumber, patch.date);
+    }
+  }
+
+  if (startBySet.has(18) || startBySet.has(19)) {
+    for (const [number, launch] of publishedLaunches) {
+      if (startBySet.has(number) || (number === 19 && startBySet.has(18))) {
+        startBySet.set(number, new Date(launch.start));
+      }
     }
   }
 
@@ -97,8 +123,9 @@ export function buildTftSetsFromPatches(
       name: names[setNumber] ?? TFT_SET_NAMES[setNumber] ?? `Set ${setNumber}`,
       start: start.toISOString(),
       end: end.toISOString(),
+      endDateEstimated: !publishedLaunches.has(setNumber + 1),
     });
   }
 
-  return ranges;
+  return reconcilePublishedTftLaunches(ranges);
 }

@@ -14,8 +14,13 @@ import { buildTftSetsFromPatches, type TftSetRange } from './tft-schedule';
 import { fetchTftSetNames } from './tft-set-names';
 import {
   isLolSeasonManualLock,
+  LOL_SEASON_END_KEY,
+  LOL_SEASON_SPLITS_KEY,
+  LOL_SEASON_START_KEY,
   writeDerivedLolSeason,
 } from './season-redis';
+import { getOpenRanked2026Fixture } from './annual-cycle-fixture';
+import { isRanked2026, RANKED_2026_CALENDAR, withOfficialRankedCutoff } from './ranked-calendar';
 
 // Manual override keys (edit in KV to set thematic names without a redeploy):
 //   lol_split_names → { "2026": { "1": "For Demacia" } }
@@ -31,7 +36,7 @@ export interface LolSyncResult {
   changed: boolean;
   updatedAt: string;
   season: LolSeason | null;
-  source?: 'wiki' | 'fixture' | 'patches';
+  source?: 'wiki' | 'fixture' | 'patches' | 'official';
   sourceUrl?: string;
   skippedDueToManualLock?: boolean;
 }
@@ -43,6 +48,65 @@ export interface TftSyncResult {
 }
 
 type RedisClient = Awaited<ReturnType<typeof getRedisClient>>;
+
+export async function persistSyncedLolSeason(
+  redis: RedisClient,
+  candidate: LolSeason,
+  source: NonNullable<LolSyncResult['source']>,
+  updatedAt: string,
+  now: Date,
+  sourceUrl?: string
+): Promise<LolSyncResult> {
+  const activeFixture = getOpenRanked2026Fixture(now);
+  const hasFinal2026Split = isRanked2026(candidate) &&
+    candidate.splits.some((split) => split.splitNumber === RANKED_2026_CALENDAR.finalSplit);
+  const season = withOfficialRankedCutoff(
+    activeFixture && !hasFinal2026Split ? activeFixture : candidate
+  );
+  if (isRanked2026(season)) {
+    source = 'official';
+    sourceUrl = RANKED_2026_CALENDAR.sources.seasonEnd;
+  }
+
+  if (await isLolSeasonManualLock(redis)) {
+    console.warn('LoL calendar sync skipped because the manual lock is active', { source });
+    return { changed: false, updatedAt, season, source, sourceUrl, skippedDueToManualLock: true };
+  }
+
+  if (!activeFixture && isRanked2026(season)) {
+    const storedStart = await redis.get<string>(LOL_SEASON_START_KEY);
+    if (storedStart && new Date(storedStart).getUTCFullYear() > RANKED_2026_CALENDAR.rankedYear) {
+      return { changed: false, updatedAt, season: null, source, sourceUrl };
+    }
+  }
+
+  const signature = JSON.stringify({ source, season });
+  const storedSignature = await redis.get('lol_schedule_signature');
+  // Upstash normally decodes JSON values before returning them.
+  const previousSignature = typeof storedSignature === 'string'
+    ? storedSignature
+    : JSON.stringify(storedSignature);
+  let changed = previousSignature !== signature;
+  if (!changed && source === 'official') {
+    // Legacy or manual writers may have changed the live keys after this signature was stored.
+    const [end, splits] = await Promise.all([
+      redis.get<string>(LOL_SEASON_END_KEY),
+      redis.get(LOL_SEASON_SPLITS_KEY),
+    ]);
+    const serializedSplits = typeof splits === 'string' ? splits : JSON.stringify(splits);
+    changed = end !== season.endDate || serializedSplits !== JSON.stringify(season.splits);
+  }
+
+  if (changed) {
+    await writeDerivedLolSeason(redis, season);
+    await redis.set('lol_schedule_updated_at', updatedAt);
+    if (sourceUrl) await redis.set('lol_schedule_source_url', sourceUrl);
+    // Write the signature last so a failed partial write gets retried.
+    await redis.set('lol_schedule_signature', signature);
+  }
+
+  return { changed, updatedAt, season, source, sourceUrl };
+}
 
 async function writeIfChanged(
   redis: RedisClient,
@@ -91,7 +155,8 @@ export async function syncLolSchedule(
   const splitNameOverrides =
     (await readJsonOverride<SplitNameOverrides>(redis, LOL_SPLIT_NAMES_KEY)) ??
     {};
-  const season = buildLolSeasonFromPatches(patches, now, splitNameOverrides);
+  const season = buildLolSeasonFromPatches(patches, now, splitNameOverrides)
+    ?? getOpenRanked2026Fixture(now);
 
   if (!season) {
     return {
@@ -102,34 +167,7 @@ export async function syncLolSchedule(
     };
   }
 
-  if (await isLolSeasonManualLock(redis)) {
-    console.log(
-      '🔒 lol_season_manual_lock active — skipping overwrite of season/split dates'
-    );
-    return {
-      changed: false,
-      updatedAt: article.updatedAt,
-      season,
-      source: 'patches',
-      skippedDueToManualLock: true,
-    };
-  }
-
-  const signature = JSON.stringify({ source: 'patches', season });
-  const changed = await writeIfChanged(redis, 'lol_schedule_signature', signature);
-
-  if (changed) {
-    await writeDerivedLolSeason(redis, season);
-    await redis.set('lol_schedule_signature', signature);
-    await redis.set('lol_schedule_updated_at', article.updatedAt);
-  }
-
-  return {
-    changed,
-    updatedAt: article.updatedAt,
-    season,
-    source: 'patches',
-  };
+  return persistSyncedLolSeason(redis, season, 'patches', article.updatedAt, now);
 }
 
 export async function syncTftSchedule(

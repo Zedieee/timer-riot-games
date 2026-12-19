@@ -1,28 +1,22 @@
 import type { Metadata } from 'next';
-import CountdownTimer from '../components/CountdownTimer';
+import RankedSeasonCountdown from '../components/RankedSeasonCountdown';
 import Navigation from '../components/Navigation';
 import AdSense from '../components/AdSense';
 import RegionSeasonEndSections from '../components/RegionSeasonEndSections';
 import { getSeasonData } from '../api/lib/getSeasonData';
 import {
   buildRegionFaqItems,
-  buildSeasonEndMetadata,
-  formatSeasonEndLabel,
-  formatSeasonEndTime,
-  getSeasonYear,
+  buildRankedLandingMetadata,
+  describeRankedSeason,
 } from '@/lib/seo/season-landing';
 
 export const revalidate = 300;
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { endDate } = await getSeasonData();
-  const endLabel = formatSeasonEndLabel(endDate, 'en-GB');
-  const year = getSeasonYear(endDate);
-
-  return buildSeasonEndMetadata({
+  return buildRankedLandingMetadata({
     path: '/lol-season-end-euw',
-    title: `When Does LoL Season End in EUW? Live Countdown (${year}) – ${endLabel}`,
-    description: `Europe West LoL season end countdown to ${endLabel}. Exact EUW ranked reset time in CET, split selector, and reward checklist.`,
+    season: describeRankedSeason(await getSeasonData(), new Date(), 'EUW', 'en-GB'),
+    region: 'EUW',
     keywords: [
       'lol season end euw',
       'when does lol season end euw',
@@ -30,21 +24,13 @@ export async function generateMetadata(): Promise<Metadata> {
       'lol ranked reset euw',
       'euw season end countdown',
     ],
-    ogTitle: `LoL Season End EUW – Live Countdown (${year})`,
   });
 }
 
 export default async function LolSeasonEndEuwPage() {
-  const { startDate, endDate, seasonName, splits } = await getSeasonData();
-  const endLabel = formatSeasonEndLabel(endDate, 'en-GB');
-  const localTimeLabel = formatSeasonEndTime(endDate, 'Europe/Berlin', 'en-GB');
-  const lastUpdatedLabel = new Date().toLocaleDateString('en-GB', { month: 'long', year: 'numeric' });
-  const faqItems = buildRegionFaqItems({
-    region: 'euw',
-    endLabel,
-    localTimeLabel,
-    seasonName,
-  });
+  const season = await getSeasonData();
+  const description = describeRankedSeason(season, new Date(), 'EUW', 'en-GB');
+  const faqItems = buildRegionFaqItems({ region: 'EUW', season: description });
 
   return (
     <div className="min-h-screen bg-[#090B10] flex flex-col">
@@ -67,24 +53,21 @@ export default async function LolSeasonEndEuwPage() {
             When does the LoL season end in EUW?
           </h1>
           <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">
-            Europe West servers end on the same global date:{' '}
-            <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. The timer below
-            shows the exact EUW cutoff in Central European Time ({localTimeLabel}).
+            {description.summary}
           </p>
         </section>
 
-        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={`${seasonName} – EUW`} splits={splits} />
+        <RankedSeasonCountdown season={season} fixedRegion="EUW" initialNow={new Date().getTime()} />
         </div>
 
         <RegionSeasonEndSections
           region="euw"
-          endLabel={endLabel}
-          localTimeLabel={localTimeLabel}
-          seasonName={seasonName}
+          endLabel={description.endLabel}
+          localTimeLabel={description.cutoffLabel}
+          seasonName={season.seasonName}
           faqItems={faqItems}
         />
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
     </div>
   );

@@ -1,3 +1,4 @@
+import { RANKED_2026_REWARDS } from '@/lib/riot/ranked-rewards';
 import Link from 'next/link';
 import Navigation from '../components/Navigation';
 import SupportButton from '../components/SupportButton';
@@ -219,18 +220,8 @@ export default function GuidesPage() {
               sure you get the most value out of your grind:
             </p>
             <ul className="text-[#9C978E] text-[0.95rem] leading-relaxed space-y-2 pl-6 list-disc mb-4">
-              <li>
-                Confirm your{' '}
-                <span className="font-semibold text-[#EDE8DC]">
-                  highest rank of the season
-                </span>{' '}
-                is the one you want for rewards
-              </li>
-              <li>
-                Check that your{' '}
-                <span className="font-semibold text-[#EDE8DC]">Honor level</span>{' '}
-                is at least 2 so you stay eligible
-              </li>
+              <li>{RANKED_2026_REWARDS.eligibility}</li>
+              <li>{RANKED_2026_REWARDS.chromas} {RANKED_2026_REWARDS.annualPeak}</li>
               <li>
                 Avoid queueing when there are less than 30–45 minutes before the
                 official cutoff for your server

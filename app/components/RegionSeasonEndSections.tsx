@@ -1,3 +1,4 @@
+import { RANKED_2026_REWARDS } from '@/lib/riot/ranked-rewards';
 import Link from 'next/link';
 import type { FaqItem } from '@/lib/seo/faq-json-ld';
 import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
@@ -49,13 +50,13 @@ export default function RegionSeasonEndSections({
         <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Quick answers</h2>
         <ul className="grid md:grid-cols-3 gap-4 text-sm text-[#9C978E]">
           <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">
-            {regionLabel} season ends: {endLabel}
+            {regionLabel} cutoff date: {endLabel}
           </li>
           <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">
-            Local reset time: {localTimeLabel}
+            Local cutoff: {localTimeLabel}
           </li>
           <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">
-            Current season: {seasonName}
+            Ranked season: {seasonName}
           </li>
         </ul>
       </section>
@@ -63,12 +64,10 @@ export default function RegionSeasonEndSections({
       <div className="mt-12 grid md:grid-cols-2 gap-8">
         <section className="bg-[#12151C] border border-white/10 rounded-xl p-8">
           <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">
-            {regionLabel} reset timing
+            {regionLabel} cutoff
           </h2>
           <p className="text-[#9C978E] text-[0.95rem] leading-relaxed mb-3">
-            Riot uses one global season end date for all servers. On {regionLabel}, the countdown
-            hits zero at <strong className="text-[#EDE8DC] font-semibold">{localTimeLabel}</strong>.
-            Queue lock and reward cutoff follow Riot&apos;s official schedule for that date.
+            The season cutoff for {regionLabel} is <strong className="text-[#EDE8DC] font-semibold">{localTimeLabel}</strong>.
           </p>
           <p className="text-[#9C978E] text-[0.95rem] leading-relaxed">
             Need the global overview? See the{' '}
@@ -77,7 +76,7 @@ export default function RegionSeasonEndSections({
             </Link>{' '}
             or the{' '}
             <Link href="/lol-ranked-reset" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
-              ranked reset timer
+              ranked reset and queue reopening
             </Link>
             .
           </p>
@@ -87,7 +86,7 @@ export default function RegionSeasonEndSections({
           <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">Before the timer hits zero</h2>
           <ul className="space-y-3 text-[#9C978E] text-[0.95rem]">
             <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">
-              Lock Gold+ in Solo/Duo or Flex for Victorious rewards.
+              {RANKED_2026_REWARDS.eligibility}
             </li>
             <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">
               Finish split milestones before the active split ends.
@@ -128,7 +127,7 @@ export default function RegionSeasonEndSections({
           ))}
           . For all regions, use the{' '}
           <Link href="/lol-season-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
-            global countdown
+            regional countdown selector
           </Link>
           .
         </p>

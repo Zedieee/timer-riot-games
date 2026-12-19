@@ -33,7 +33,7 @@ export default function AnnouncementBanner() {
   if (!visible) return null;
 
   return (
-    <div className="relative border-b border-white/10 bg-[#12151C]">
+    <div data-site-announcement className="relative border-b border-white/10 bg-[#12151C]">
       <div className="mx-auto flex max-w-7xl items-center gap-3 px-6 py-2.5 sm:px-8">
         <Link
           href="/lp-cutoff/na/challenger"

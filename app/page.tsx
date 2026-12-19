@@ -1,5 +1,6 @@
+import { RANKED_2026_REWARDS, RANKED_YEAR_PROGRESS } from '@/lib/riot/ranked-rewards';
 import type { Metadata } from 'next';
-import CountdownTimer from './components/CountdownTimer';
+import RankedSeasonCountdown from './components/RankedSeasonCountdown';
 import Navigation from './components/Navigation';
 import JsonLd from './components/JsonLd';
 import NewsletterSignup from './components/NewsletterSignup';
@@ -11,30 +12,23 @@ import { fetchSanity } from '@/lib/sanity/client';
 import { featuredArticlesQuery, type SanityArticleListItem } from '@/lib/sanity/queries';
 import { isSanityConfigured } from '@/sanity/env';
 import {
-  buildSeasonEndMetadata,
-  formatSeasonEndLabel,
-  getSeasonYear,
+  buildRankedLandingMetadata,
+  describeRankedSeason,
 } from '@/lib/seo/season-landing';
 import { homeFaqItems } from '@/lib/seo/home-faq';
 
 export async function generateMetadata(): Promise<Metadata> {
-  const { endDate } = await getSeasonData();
-  const endLabel = formatSeasonEndLabel(endDate);
-  const year = getSeasonYear(endDate);
-
-  return buildSeasonEndMetadata({
+  return buildRankedLandingMetadata({
     path: '/',
-    title: `When Does LoL Season End? Live Countdown (${year}) – ${endLabel}`,
-    description: `When does the League of Legends ranked season end? Live countdown to ${endLabel} with split timers, ranked reset timing, regional pages (NA, EUW, LAN), and reward FAQs.`,
+    titlePrefix: 'LoL Ranked Season Tracker',
+    season: describeRankedSeason(await getSeasonData(), new Date()),
     keywords: [
       'when does lol season end',
       'lol season end countdown',
       'league of legends ranked reset',
-      `lol season ${year} end date`,
       'lol ranked reset timer',
       'lol split end',
     ],
-    ogTitle: `LoL Season End Countdown (${year}) – Exact Reset Timer`,
   });
 }
 
@@ -74,24 +68,15 @@ async function getFeaturedNews(): Promise<FeaturedNewsArticle[]> {
 }
 
 export default async function Home() {
-  const { startDate, endDate, seasonName, splits } = await getSeasonData();
+  const season = await getSeasonData();
+  const { seasonName } = season;
   const featuredNews = await getFeaturedNews();
-  const formattedEndDate = new Date(endDate).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-  const formattedStartDate = new Date(startDate).toLocaleDateString('en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
-  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
-  const faqs = homeFaqItems(formattedEndDate);
+  const description = describeRankedSeason(season, new Date());
+  const faqs = homeFaqItems(description.summary);
 
   return (
     <div className="flex min-h-screen flex-col bg-[#090B10]">
-      <JsonLd seasonName={seasonName} startDate={startDate} faqs={faqs} />
+      <JsonLd season={description} faqs={faqs} />
       <Navigation />
 
       {/* Left Sidebar Ad - desktop only */}
@@ -118,13 +103,13 @@ export default async function Home() {
       <main className="mx-auto w-full max-w-[1100px] flex-1 px-6 py-12 sm:px-8 lg:py-16" role="main">
         <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
           <div>
-            <p className="mb-4 text-sm text-[#6E6A63]">Live ranked reset tracker</p>
+            <p className="mb-4 text-sm text-[#6E6A63]">Ranked season tracker</p>
             <h1 className="max-w-[14ch] text-4xl font-semibold leading-[1.05] tracking-tight text-[#EDE8DC] sm:text-5xl">
               When does the League of Legends ranked season end?
             </h1>
             <p className="mt-5 max-w-[42ch] text-sm leading-relaxed text-[#9C978E]">
               This timer tracks the full ranked season plus every split/act announced by Riot for this year.
-              Use the split bar below the timer to focus the countdown on a specific split, or keep it on the full season to see exactly when all ranked rewards lock in.
+              Use the split bar below the timer to focus the countdown on a specific split, or keep it on the full season to see when the ranked season ends.
             </p>
             <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-[#9C978E]">
               <Link href="/lol-season-end" className="underline decoration-white/20 underline-offset-4 hover:text-[#EDE8DC] hover:decoration-[#E0C17A]">LoL season end</Link>
@@ -135,12 +120,7 @@ export default async function Home() {
             </div>
           </div>
 
-          <CountdownTimer
-            startDate={startDate}
-            endDate={endDate}
-            seasonName={seasonName}
-            splits={splits}
-          />
+          <RankedSeasonCountdown season={season} initialNow={new Date().getTime()} />
         </section>
         
         {/* Content Sections - VISIBLE */}
@@ -151,28 +131,29 @@ export default async function Home() {
           <section className="border-t border-white/10 py-12">
             <h2 className="text-2xl font-semibold text-[#EDE8DC] mb-5 tracking-tight">When does the LoL season end?</h2>
             <p className="text-[#9C978E] leading-relaxed text-[0.9375rem] mb-4">
-              The current League of Legends ranked season is scheduled to end on <strong className="text-[#EDE8DC] font-semibold">{formattedEndDate}</strong>. The live countdown above shows exactly how much time is left before the ranked reset and end-of-season rewards lock in. Dates are aligned across NA, EUW, EUNE, KR, LAN, LAS, BR, OCE, JP and other Riot regions.
+              {description.summary} See the ranked reset page for the reset and queue reopening schedule.
             </p>
             <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
-              Each ranked split inside the season has its own mini-reset for split rewards. Use the split selector on the timer to focus on a specific split, or open the dedicated countdowns for <Link href="/lol-split-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/40 underline-offset-4 hover:decoration-[#E0C17A]">LoL split end dates</Link> and the <Link href="/lol-ranked-reset" className="text-[#EDE8DC] underline decoration-[#E0C17A]/40 underline-offset-4 hover:decoration-[#E0C17A]">ranked reset timer</Link>.
+              Each split has its own end date and reward objective. Use the split selector on the timer to focus on a specific split, or open the dedicated countdowns for <Link href="/lol-split-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/40 underline-offset-4 hover:decoration-[#E0C17A]">LoL split end dates</Link> and the <Link href="/lol-ranked-reset" className="text-[#EDE8DC] underline decoration-[#E0C17A]/40 underline-offset-4 hover:decoration-[#E0C17A]">ranked reset timer</Link>.
             </p>
           </section>
 
           <section className="border-t border-white/10 py-12">
             <h2 className="text-2xl font-semibold text-[#EDE8DC] mb-5 tracking-tight">What happens when the season ends?</h2>
             <ul className="space-y-3 text-[#9C978E] text-[0.9375rem]">
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Ranks soft reset for the next season; your placement matches use hidden MMR from the previous split.</li>
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">End-of-season rewards are calculated based on your peak rank with Honor Level 2+ requirements.</li>
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Preseason begins with major balance changes; your ladder position no longer grants additional season rewards.</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">The rank reset belongs to the new ranked year.</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">{RANKED_2026_REWARDS.delivery}</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Riot announced a temporary queue closure between Ranked 2026 and Ranked Rush 2027.</li>
             </ul>
           </section>
 
           <section className="border-t border-white/10 py-12">
             <h2 className="text-2xl font-semibold text-[#EDE8DC] mb-5 tracking-tight">What rewards do players get?</h2>
             <div className="space-y-4 text-[#9C978E] text-[0.9375rem]">
-              <p>Reach <strong className="text-[#EDE8DC] font-semibold">Gold</strong> or higher in Solo/Duo or Flex to secure the Victorious skin, loading-screen border, profile icon, and Ranked Armor upgrades. Rewards are granted per queue, so climbing both ladders doubles your haul.</p>
-              <p>Split rewards refresh every split: you earn Hextech chests, keys, and emotes as you complete milestones. These do not require a specific rank—just games played with Honor Level 2+.</p>
-              <p>Want to maximize rewards before the reset? Use the <Link href="/rank-rush" className="text-[#EDE8DC] underline decoration-[#E0C17A]/40 underline-offset-4 hover:decoration-[#E0C17A]">Rank Rush</Link> guide for last-minute climb plans.</p>
+              <p>{RANKED_2026_REWARDS.eligibility}</p>
+              <p>{RANKED_2026_REWARDS.chromas} {RANKED_2026_REWARDS.annualPeak}</p>
+              <p>See <Link href={RANKED_2026_REWARDS.sourceUrl} className="underline">Riot’s Ranked 2026 rewards guide</Link> for the full list.</p>
+              <p>Planning your last ranked games? Use the <Link href="/rank-rush" className="text-[#EDE8DC] underline decoration-[#E0C17A]/40 underline-offset-4 hover:decoration-[#E0C17A]">Rank Rush</Link> guide for last-minute climb plans.</p>
             </div>
           </section>
 
@@ -191,7 +172,7 @@ export default async function Home() {
                   <span className="text-[#EDE8DC] font-semibold">LoL ranked reset</span>
                   <span className="text-[11px] text-[#6E6A63]">Full reset</span>
                 </div>
-                <p>Exact reset timer plus FAQ on rewards.</p>
+                <p>Rank reset and queue reopening schedule.</p>
               </Link>
               <Link href="/lol-split-end" className="group rounded-2xl border border-white/10 bg-[#12151C] p-4 transition-colors hover:border-[#E0C17A]/40">
                 <div className="flex justify-between items-center mb-1">
@@ -318,24 +299,24 @@ export default async function Home() {
             <section className="border-t border-white/10 py-12">
               <h3 className="text-xl font-bold text-[#EDE8DC] mb-4 tracking-tight">Current Season: {seasonName}</h3>
               <p className="text-[#9C978E] leading-relaxed text-[0.9375rem] mb-4">
-                The current League of Legends ranked season is active and our timer tracks the exact time remaining until it concludes. Season dates are confirmed by Riot Games and apply to all major regions including North America (NA), Europe West (EUW), Europe Nordic & East (EUNE), Korea (KR), China (CN), and other regional servers worldwide.
+                The countdown follows the selected server’s ranked season cutoff.
               </p>
               <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
-                While the season end date is consistent across regions, exact timing may vary by a few hours due to timezone differences. Riot typically ends seasons late at night PST for NA servers, which translates to different local times for other regions. It's crucial to check your specific server's exact cutoff time to avoid last-minute disappointments.
+                For Ranked 2026, Riot announced the season cutoff in each server’s local time. Use the regional selector for NA, LAN or EUW.
               </p>
             </section>
 
             <section className="border-t border-white/10 py-12">
               <h3 className="text-xl font-bold text-[#EDE8DC] mb-4 tracking-tight">Why Season End Matters</h3>
               <p className="text-[#9C978E] leading-relaxed text-[0.9375rem] mb-4">
-                The season end date is one of the most important events in the League of Legends calendar for competitive players. It determines your final ranked standing and the rewards you'll receive based on your peak rank during the season.
+                The season cutoff determines your final standing. Ranked 2026 chromas use that finish, while the icon and emote use your highest tier across the year.
               </p>
               <ul className="space-y-3">
                 <li className="text-[#9C978E] text-[0.9375rem] pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Ranked rewards distribution including exclusive Victorious skins</li>
                 <li className="text-[#9C978E] text-[0.9375rem] pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Final deadline to climb ranks and achieve personal goals</li>
                 <li className="text-[#9C978E] text-[0.9375rem] pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Season-end ranked borders and profile icons</li>
                 <li className="text-[#9C978E] text-[0.9375rem] pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Rank soft resets for new season placement matches</li>
-                <li className="text-[#9C978E] text-[0.9375rem] pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Major preseason gameplay updates and meta shifts</li>
+                <li className="text-[#9C978E] text-[0.9375rem] pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Ranked queues pause between Ranked 2026 and Ranked Rush 2027</li>
               </ul>
             </section>
           </div>
@@ -346,28 +327,28 @@ export default async function Home() {
               <div>
                 <h4 className="text-lg font-semibold text-[#EDE8DC] mb-3">What Are Ranked Seasons?</h4>
                 <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
-                  League of Legends operates on a seasonal ranking system where players compete over approximately 10-12 months to achieve the highest possible rank. Each season features its own meta, balance changes, new champions, and unique rewards. The ranked ladder consists of nine tiers: Iron, Bronze, Silver, Gold, Platinum, Emerald, Diamond, Master, Grandmaster, and Challenger. Most tiers have four divisions (IV through I), while Master and above have no divisions.
+                  League of Legends divides each ranked year into three seasons with their own themes and rewards. The ranked ladder consists of nine tiers: Iron, Bronze, Silver, Gold, Platinum, Emerald, Diamond, Master, Grandmaster, and Challenger. Most tiers have four divisions (IV through I), while Master and above have no divisions.
                 </p>
               </div>
               <div>
                 <h4 className="text-lg font-semibold text-[#EDE8DC] mb-3">Season Rewards Explained</h4>
                 <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
-                  Players who reach Gold rank or higher by the season's end receive exclusive Victorious skins, which are never available again after the season concludes. Additionally, you earn a special loading screen border that displays your achievement to other players, ranked profile icons, and Ranked Armor cosmetics. The rewards are based on your highest rank achieved during the season, not your ending rank, so even if you drop from Gold to Silver, you'll still receive Gold rewards. However, you must maintain Honor Level 2 or higher to be eligible for end-of-season rewards.
+                  {RANKED_2026_REWARDS.border} {RANKED_2026_REWARDS.capsule}
                 </p>
               </div>
               <div>
                 <h4 className="text-lg font-semibold text-[#EDE8DC] mb-3">How Splits and Acts Work</h4>
                 <p className="text-[#9C978E] leading-relaxed text-[0.9375rem] mb-3">
-                  Modern ranked seasons in League of Legends are broken into smaller segments, often called splits or acts. Each split has its own start and end date, with milestone rewards you earn as you keep playing ranked. When a split ends, your rank carries over into the next segment, but the progress bar for split rewards is reset.
+                  {RANKED_YEAR_PROGRESS}
                 </p>
                 <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
                   This site tracks every official split/act for the current season. The progress bar under the main timer is divided into sections for each split, and you can click a split name to see a dedicated countdown for that part of the season. That way you always know both how long is left in the full season and how much time remains to finish your current split rewards.
                 </p>
               </div>
               <div>
-                <h4 className="text-lg font-semibold text-[#EDE8DC] mb-3">Preseason Period</h4>
+                <h4 className="text-lg font-semibold text-[#EDE8DC] mb-3">Transition to Ranked 2027</h4>
                 <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
-                  After the ranked season ends, League of Legends enters a preseason period lasting approximately 2-3 months. During preseason, ranked play continues but your rank doesn't carry the same weight since rewards have already been distributed. Riot Games uses this time to test major gameplay changes, item reworks, map adjustments, and other significant updates that will shape the upcoming season's meta. Your preseason rank affects your placement matches for the next season, so maintaining a decent MMR (Matchmaking Rating) during this period can give you a better starting point.
+                  To check the next ranked year, visit the <Link href="/lol-ranked-reset" className="underline">rank reset and queue reopening schedule</Link>.
                 </p>
               </div>
             </div>
@@ -413,7 +394,6 @@ export default async function Home() {
           </section>
         </div>
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">Last updated: {lastUpdatedLabel}</p>
       </main>
 
       {/* Footer */}
