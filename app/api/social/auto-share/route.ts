@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { isCronAuthorized } from '@/lib/cron-auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 30;
@@ -117,42 +118,18 @@ async function postToTwitter(tweet: string): Promise<boolean> {
     console.log(`🔗 URL: https://twitter.com/user/status/${result.data.id}`);
     
     return true;
-  } catch (error) {
-    console.error('❌ Error posting to Twitter:', error);
-    
-    // Mostrar detalles del error
-    if (error instanceof Error) {
-      console.error('   Error message:', error.message);
-    }
-    
-    // Errores comunes de Twitter API
-    if (typeof error === 'object' && error !== null) {
-      const twitterError = error as any;
-      if (twitterError.code) {
-        console.error('   Twitter error code:', twitterError.code);
-      }
-      if (twitterError.data) {
-        console.error('   Twitter error data:', JSON.stringify(twitterError.data, null, 2));
-      }
-    }
-    
+  } catch {
+    console.error('Failed to post the article to Twitter/X');
     return false;
   }
 }
 
 export async function POST(request: Request) {
-  try {
-    // Verificar autorización
-    const authHeader = request.headers.get('authorization');
-    const cronSecret = process.env.CRON_SECRET;
-    
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
-    }
+  if (!isCronAuthorized(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
+  try {
     const article: ShareRequest = await request.json();
     
     console.log(`\n🔄 Auto-sharing article: ${article.title.substring(0, 60)}...`);
@@ -180,10 +157,10 @@ export async function POST(request: Request) {
         tweet: tweet, // Devolver el tweet generado para referencia
       });
     }
-  } catch (error) {
-    console.error('❌ Error in auto-share:', error);
+  } catch {
+    console.error('Auto-share failed');
     return NextResponse.json(
-      { error: 'Failed to share article', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Failed to share article' },
       { status: 500 }
     );
   }

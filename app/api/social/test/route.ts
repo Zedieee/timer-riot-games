@@ -1,21 +1,15 @@
 import { NextResponse } from 'next/server';
+import { isCronAuthorized } from '@/lib/cron-auth';
 
 export const runtime = 'nodejs';
 export const maxDuration = 10;
 
 export async function GET(request: Request) {
-  try {
-    // Verificar autorización
-    const authHeader = request.headers.get('authorization');
-    const cronSecret = process.env.CRON_SECRET;
-    
-    if (cronSecret && authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      );
-    }
+  if (!isCronAuthorized(request)) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
 
+  try {
     const apiKey = process.env.TWITTER_API_KEY;
     const apiSecret = process.env.TWITTER_API_SECRET;
     const accessToken = process.env.TWITTER_ACCESS_TOKEN;
@@ -71,41 +65,20 @@ export async function GET(request: Request) {
         },
         ready: true,
       });
-    } catch (apiError) {
-      console.error('❌ Twitter API error:', apiError);
-      
-      let errorMessage = 'Unknown error';
-      let errorDetails = {};
-
-      if (apiError instanceof Error) {
-        errorMessage = apiError.message;
-      }
-
-      if (typeof apiError === 'object' && apiError !== null) {
-        const twitterError = apiError as any;
-        if (twitterError.code) {
-          errorDetails = { code: twitterError.code };
-        }
-        if (twitterError.data) {
-          errorDetails = { ...errorDetails, data: twitterError.data };
-        }
-      }
-
+    } catch {
+      console.error('Twitter/X credential verification failed');
       return NextResponse.json({
         success: false,
         message: 'Twitter credentials are invalid or expired',
         credentials: credentialsStatus,
-        error: errorMessage,
-        errorDetails,
         help: 'Check your credentials in Vercel environment variables. You may need to regenerate them in Twitter Developer Portal.',
       }, { status: 401 });
     }
-  } catch (error) {
-    console.error('Error testing Twitter credentials:', error);
+  } catch {
+    console.error('Error testing Twitter credentials');
     return NextResponse.json(
       { 
-        error: 'Failed to test credentials', 
-        details: error instanceof Error ? error.message : 'Unknown error' 
+      error: 'Failed to test credentials',
       },
       { status: 500 }
     );

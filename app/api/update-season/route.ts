@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getRedisClient } from '../lib/redis';
 import { writeLolSeasonToRedis } from '@/lib/riot/season-redis';
 import type { LolSplit } from '@/lib/riot/lol-schedule';
+import { isServerAuthorized } from '@/lib/server-auth';
 
 export const runtime = 'edge';
 
@@ -42,12 +43,14 @@ function parseSplits(raw: unknown): LolSplit[] | null {
 
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { startDate, endDate, seasonName, apiKey, manualLock } = body;
-
-    if (apiKey !== process.env.UPDATE_API_KEY) {
+    const body = await request.json().catch(() => null);
+    if (!isServerAuthorized(request, process.env.UPDATE_API_KEY, body?.apiKey)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    }
+    const { startDate, endDate, seasonName, manualLock } = body;
 
     if (!endDate && !startDate && !seasonName && body.splits == null) {
       return NextResponse.json(
@@ -130,8 +133,8 @@ export async function POST(request: NextRequest) {
           ? 'Season data updated (manual lock ON — wiki/patch sync will not overwrite)'
           : 'Season data updated (sync still active — wiki Annual Cycle can refresh dates)',
     });
-  } catch (error) {
-    console.error('Error updating season data:', error);
+  } catch {
+    console.error('Error updating season data');
     return NextResponse.json(
       { error: 'Failed to update season data' },
       { status: 500 }

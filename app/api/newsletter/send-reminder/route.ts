@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { getSupabaseAdmin } from '@/lib/supabase-admin';
+import { isServerAuthorized } from '@/lib/server-auth';
 import { getSeasonData } from '@/app/api/lib/getSeasonData';
 import {
   buildReminderEmailHtml,
@@ -27,11 +28,14 @@ function getAllowedTestEmails(): Set<string> {
 
 export async function POST(request: Request) {
   try {
-    const { secret, daysRemaining: daysOverride, testEmail } = await request.json();
-
-    if (secret !== process.env.NEWSLETTER_SECRET) {
+    const body = await request.json().catch(() => null);
+    if (!isServerAuthorized(request, process.env.NEWSLETTER_SECRET, body?.secret)) {
       return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
     }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
+    }
+    const { daysRemaining: daysOverride, testEmail } = body;
 
     const season = await getSeasonData();
     const seasonEnd = new Date(season.endDate);
@@ -112,7 +116,7 @@ export async function POST(request: Request) {
 
     if (fetchError) {
       return NextResponse.json(
-        { error: 'Failed to load subscribers', details: fetchError },
+        { error: 'Failed to load subscribers' },
         { status: 500 }
       );
     }
@@ -144,14 +148,12 @@ export async function POST(request: Request) {
         seasonName: season.seasonName,
         seasonEndDate: season.endDate,
       },
-      ...(syncResult.failed.length > 0 ? { failedSyncEmails: syncResult.failed } : {}),
     });
-  } catch (error) {
-    console.error('Send reminder error:', error);
+  } catch {
+    console.error('Failed to send season reminders');
     return NextResponse.json(
       {
         error: 'Failed to send reminders',
-        details: error instanceof Error ? error.message : String(error),
       },
       { status: 500 }
     );

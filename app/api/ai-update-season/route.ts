@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getRedisClient } from '../lib/redis';
+import { isServerAuthorized } from '@/lib/server-auth';
 
 export const runtime = 'edge';
 
@@ -9,23 +10,23 @@ export const runtime = 'edge';
  */
 export async function POST(request: NextRequest) {
   try {
-    const body = await request.json();
-    const { apiKey } = body;
-    
-    // Proteger el endpoint
-    if (apiKey !== process.env.PERPLEXITY_API_KEY) {
+    const body = await request.json().catch(() => null);
+    if (!isServerAuthorized(request, process.env.UPDATE_API_KEY, body?.apiKey)) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
+    }
+    if (!body || typeof body !== 'object' || Array.isArray(body)) {
+      return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 });
     }
 
     const perplexityApiKey = process.env.PERPLEXITY_API_KEY;
     
     if (!perplexityApiKey) {
       return NextResponse.json(
-        { error: 'PERPLEXITY_API_KEY not configured. Get one at https://www.perplexity.ai/settings/api' },
-        { status: 500 }
+        { error: 'Season lookup is unavailable' },
+        { status: 503 }
       );
     }
 
@@ -75,21 +76,15 @@ NO agregues explicaciones, SOLO el JSON.`
     });
 
     if (!response.ok) {
-      const error = await response.text();
-      console.error('Perplexity API error:', error);
+      console.error('Season lookup provider returned HTTP', response.status);
       return NextResponse.json(
-        { error: 'Failed to query Perplexity API', details: error },
-        { status: response.status }
+        { error: 'Season lookup provider failed' },
+        { status: 502 }
       );
     }
 
     const data = await response.json();
     const aiResponse = data.choices?.[0]?.message?.content?.trim();
-
-    console.log('=== Perplexity Response Debug ===');
-    console.log('Full response:', JSON.stringify(data, null, 2));
-    console.log('AI Response:', aiResponse);
-    console.log('==================================');
 
     if (!aiResponse) {
       return NextResponse.json(
@@ -105,19 +100,15 @@ NO agregues explicaciones, SOLO el JSON.`
       const jsonMatch = aiResponse.match(/\{[\s\S]*\}/);
       const jsonString = jsonMatch ? jsonMatch[0] : aiResponse;
       seasonData = JSON.parse(jsonString);
-      
-      console.log('Parsed JSON:', seasonData);
-    } catch (parseError) {
-      console.error('Failed to parse JSON, trying regex fallback:', parseError);
+    } catch {
+      console.error('Failed to parse season dates from the provider JSON');
       
       // Fallback: extraer fechas con regex
       const dates = aiResponse.match(/\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z/g);
       if (!dates || dates.length < 2) {
         return NextResponse.json(
           { 
-            error: 'Could not extract dates from AI response', 
-            aiResponse,
-            debug: 'Expected JSON format or at least 2 ISO dates'
+            error: 'Could not extract dates from AI response'
           },
           { status: 400 }
         );
@@ -134,9 +125,7 @@ NO agregues explicaciones, SOLO el JSON.`
     if (!seasonData.startDate || !seasonData.endDate) {
       return NextResponse.json(
         { 
-          error: 'Missing required dates', 
-          aiResponse,
-          extracted: seasonData
+          error: 'Missing required dates'
         },
         { status: 400 }
       );
@@ -149,9 +138,7 @@ NO agregues explicaciones, SOLO el JSON.`
     if (isNaN(startDate.getTime()) || isNaN(endDate.getTime())) {
       return NextResponse.json(
         { 
-          error: 'Invalid date format from AI', 
-          aiResponse,
-          extracted: seasonData
+          error: 'Invalid date format from AI'
         },
         { status: 400 }
       );
@@ -171,7 +158,6 @@ NO agregues explicaciones, SOLO el JSON.`
           error: 'End date is in the past', 
           endDate: endDate.toISOString(),
           currentDate: now.toISOString(),
-          aiResponse,
           suggestion: 'Perplexity returned an outdated date. Please check manually or try again.'
         },
         { status: 400 }
@@ -221,10 +207,10 @@ NO agregues explicaciones, SOLO el JSON.`
         : 'Season data fetched from AI and saved (sync still active)'
     });
 
-  } catch (error) {
-    console.error('Error querying Perplexity:', error);
+  } catch {
+    console.error('Error querying the season lookup provider or saving the season');
     return NextResponse.json(
-      { error: 'Internal server error', details: error instanceof Error ? error.message : 'Unknown error' },
+      { error: 'Internal server error' },
       { status: 500 }
     );
   }
@@ -236,6 +222,6 @@ export async function GET() {
     example: {
       apiKey: 'your-secret-key'
     },
-    note: 'Requires PERPLEXITY_API_KEY environment variable. Get one at https://www.perplexity.ai/settings/api'
+    note: 'Authenticate with UPDATE_API_KEY. The server uses PERPLEXITY_API_KEY for its provider requests.'
   });
 }

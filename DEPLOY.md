@@ -126,14 +126,26 @@ Deberías ver:
 ### 3. Probar actualización manual (opcional):
 ```bash
 curl -X POST https://tu-proyecto.vercel.app/api/update-season \
+  -H "Authorization: Bearer $UPDATE_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
     "startDate": "2025-09-03T00:00:00Z",
     "endDate": "2025-12-09T23:59:59Z",
-    "seasonName": "Season 2025 - Split 3",
-    "apiKey": "tu-UPDATE_API_KEY-aqui"
+    "seasonName": "Season 2025 - Split 3"
   }'
 ```
+
+### Credenciales de operaciones administrativas
+
+| Operaciones | Credencial de entrada |
+| --- | --- |
+| `POST /api/update-season` y `POST /api/ai-update-season` | `UPDATE_API_KEY`. Las llamadas existentes pueden enviar el campo JSON `apiKey`. |
+| `POST /api/newsletter/send-reminder` | `NEWSLETTER_SECRET`. Las llamadas existentes pueden enviar el campo JSON `secret`. |
+| `POST /api/social/auto-share` y `GET /api/social/test` | `CRON_SECRET` en la cabecera `Authorization`. |
+
+Usa `Authorization: Bearer <credencial>` para las llamadas nuevas. Cuando la cabecera está presente se valida esa credencial. Las solicitudes con configuración ausente o credencial incorrecta reciben `401` antes de ejecutar la operación.
+
+Si una automatización de `/api/ai-update-season` enviaba la clave de Perplexity, actualízala para que use `UPDATE_API_KEY` antes de publicar. `PERPLEXITY_API_KEY`, `RESEND_API_KEY` y las claves de Twitter/X son credenciales de proveedor y se usan en el servidor.
 
 ## 📊 Monitorear
 
