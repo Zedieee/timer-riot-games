@@ -47,6 +47,8 @@ export type DecayResult = {
   leaguePoints: number | null;
 };
 
+export type MatchHistoryStatus = "complete" | "partial" | "empty" | "unavailable";
+
 export type DecayApiResponse = {
   puuid: string;
   gameName: string;
@@ -56,7 +58,8 @@ export type DecayApiResponse = {
   queueMode: DecayQueueMode;
   rankData: RankData[];
   matchHistory: MatchSummary[];
-  decay: DecayResult;
+  historyStatus?: MatchHistoryStatus;
+  decay: DecayResult | null;
   fetchedAt: number;
 };
 

@@ -42,11 +42,31 @@ function formatTier(tier: string | null): string {
   return tier.charAt(0) + tier.slice(1).toLowerCase();
 }
 
+function getTrustedDecay(data: DecayApiResponse) {
+  // Older saved results may have mistaken an upstream failure for active decay.
+  return data.historyStatus === 'complete' || data.decay?.isDecayEligible === false ? data.decay : null;
+}
+
+function getSavedTier(data: DecayApiResponse) {
+  const queue = DECAY_QUEUE_CONFIG[data.queueMode ?? 'solo'].rankQueueType;
+  return data.rankData.find((rank) => rank.queueType === queue)?.tier ?? data.decay?.tier ?? null;
+}
+
 function getStatusMeta(
   data: DecayApiResponse,
   queueConfig: (typeof DECAY_QUEUE_CONFIG)[DecayQueueMode]
 ) {
-  const { decay } = data;
+  const decay = getTrustedDecay(data);
+  if (!decay) {
+    return {
+      tone: 'warning' as const,
+      title: 'Decay estimate unavailable',
+      subtitle: data.historyStatus === 'empty' ? 'No ranked matches in the available history.'
+        : data.historyStatus === 'partial' ? 'Riot returned incomplete match history.'
+        : 'Refresh to check for current match history.',
+      detail: 'Check your banked days in the Riot client.',
+    };
+  }
   const minTierLabel = queueConfig.ruleset === 'tft' ? 'Master' : 'Diamond';
 
   if (!decay.isDecayEligible) {
@@ -112,7 +132,7 @@ function DecayStatusCard({
 }) {
   const meta = getStatusMeta(data, queueConfig);
   const styles = toneStyles[meta.tone];
-  const progress = 'progress' in meta ? meta.progress : 100;
+  const progress = meta.progress ?? null;
 
   return (
     <div className={`rounded-2xl border p-4 sm:p-5 ${styles.panel}`}>
@@ -132,7 +152,7 @@ function DecayStatusCard({
           <p className="mt-1 text-sm text-[#9C978E]">{meta.subtitle}</p>
           <p className="mt-2 text-xs leading-relaxed text-[#6E6A63]">{meta.detail}</p>
 
-          {meta.tone !== 'safe' ? (
+          {progress !== null ? (
             <div className="mt-4">
               <div className="mb-1.5 flex justify-between text-[10px] uppercase tracking-[0.16em] text-[#6E6A63]">
                 <span>Bank protection</span>
@@ -177,23 +197,24 @@ function ResultsPanel({
   }
 
   const meta = getStatusMeta(data, queueConfig);
-  const { decay, rankData } = data;
+  const decay = getTrustedDecay(data);
+  const { rankData } = data;
   const activeQueue = rankData.find((q) => q.queueType === queueConfig.rankQueueType);
 
   const stats = [
     {
       label: 'Last ranked',
-      value: formatRelativeDays(decay.daysSinceLastGame),
-      hint: formatDate(decay.lastMatchAt),
+      value: decay ? formatRelativeDays(decay.daysSinceLastGame) : 'Unavailable',
+      hint: decay ? formatDate(decay.lastMatchAt) : null,
     },
     {
       label: 'Protection',
-      value: decay.isDecayEligible
+      value: decay?.isDecayEligible
         ? `${decay.bankedDays}/${decay.maxBankedDays}`
         : 'N/A',
-      hint: decay.isDecayEligible
+      hint: decay?.isDecayEligible
         ? `${decay.lpLossPerDecay} LP/day`
-        : queueConfig.ruleset === 'tft'
+        : !decay ? null : queueConfig.ruleset === 'tft'
           ? 'Master+ only'
           : 'Diamond+ only',
     },
@@ -301,7 +322,7 @@ function CachedAccountPicker({
     <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-white/10 bg-[#090B10]/98 shadow-2xl shadow-black/40 backdrop-blur-xl">
       <ul className="max-h-48 overflow-y-auto py-1">
         {filtered.map((player) => {
-          const tier = player.representative.cachedData.decay.tier;
+          const tier = getSavedTier(player.representative.cachedData);
           const theme = getTierTheme(tier);
           return (
             <li key={`${player.gameName}#${player.tagLine}|${player.region}`}>
@@ -711,7 +732,7 @@ export default function DecayCalculator({
                   .slice(0, 6)
                   .map((account) => {
                   const isActive = account.puuid === selectedPuuid;
-                  const tier = account.cachedData.decay.tier;
+                  const tier = getSavedTier(account.cachedData);
                   return (
                     <button
                       key={`${account.puuid}:${account.queueMode ?? 'solo'}`}

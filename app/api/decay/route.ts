@@ -12,6 +12,7 @@ import {
 import type {
   DecayApiResponse,
   MatchSummary,
+  MatchHistoryStatus,
   RankData,
   RiotRegion,
 } from "@/lib/decay/types";
@@ -155,7 +156,7 @@ export async function GET(request: NextRequest) {
   const matchRouting =
     getRegionalRoutingForPlatform(regionServer) ?? continent;
 
-  const [rankResult, matchHistory] = await Promise.all([
+  const [rankResult, history] = await Promise.all([
     getRankDataFromPuuid(puuid, regionServer, queueConfig, riotProduct),
     getMatchHistoryFromPuuid(puuid, matchRouting, queueConfig, riotProduct),
   ]);
@@ -175,10 +176,11 @@ export async function GET(request: NextRequest) {
     }, { status: 404 });
   }
 
-  const decay = calculateDecay(rankResult, matchHistory, {
+  const estimate = calculateDecay(rankResult, history.matches, {
     queueType: queueConfig.rankQueueType,
     ruleset: queueConfig.ruleset,
   });
+  const decay = history.status === "complete" || !estimate.isDecayEligible ? estimate : null;
   const fetchedAt = Date.now();
 
   const payload: DecayApiResponse = {
@@ -189,7 +191,8 @@ export async function GET(request: NextRequest) {
     regionServer,
     queueMode,
     rankData: rankResult,
-    matchHistory,
+    matchHistory: history.matches,
+    historyStatus: history.status,
     decay,
     fetchedAt,
   };
@@ -294,105 +297,34 @@ async function getMatchHistoryFromPuuid(
   regionalRouting: string,
   queueConfig: (typeof DECAY_QUEUE_CONFIG)[DecayQueueMode],
   product: RiotApiProduct
-): Promise<MatchSummary[]> {
-  if (queueConfig.riotAccountGame === "tft") {
-    return getTftMatchHistory(
-      puuid,
-      regionalRouting,
-      queueConfig.matchQueueId
-    );
+): Promise<{ matches: MatchSummary[]; status: MatchHistoryStatus }> {
+  const matches: MatchSummary[] = [];
+  const isTft = product === "tft";
+  const base = `https://${regionalRouting}.api.riotgames.com/${isTft ? "tft/match/v1" : "lol/match/v5"}`;
+  const idsUrl = new URL(`${base}/matches/by-puuid/${encodeURIComponent(puuid)}/ids`);
+  idsUrl.searchParams.set("start", "0");
+  idsUrl.searchParams.set("count", String(MATCH_FETCH_COUNT));
+  if (!isTft) idsUrl.searchParams.set("queue", String(queueConfig.matchQueueId));
+  const signal = AbortSignal.timeout(8_000);
+  const options = { product, signal };
+  const ids = await fetchRiotApi<string[]>(idsUrl.href, options).catch(() => null);
+  if (!Array.isArray(ids) || ids.some((id) => typeof id !== "string" || !id)) {
+    return { matches, status: "unavailable" };
   }
 
-  return getLolMatchHistory(
-    puuid,
-    regionalRouting,
-    queueConfig.matchQueueId,
-    product
-  );
-}
+  const details = await Promise.all(ids.map(async (matchId) => {
+    const response = await fetchRiotApi<{ info?: TftMatchInfo & { gameStartTimestamp?: number } }>(
+      `${base}/matches/${encodeURIComponent(matchId)}`, options
+    ).catch(() => null);
+    if (!response || isRiotApiError(response) || !response.info) return undefined;
+    const { info } = response;
+    if (isTft && !Number.isInteger(info.queue_id)) return undefined;
+    if (isTft && info.queue_id !== queueConfig.matchQueueId) return null;
+    const timestamp = normalizeMatchTimestampMs((isTft ? info.game_datetime : info.gameStartTimestamp) ?? 0);
+    return Number.isFinite(timestamp) && timestamp > 0 ? { matchId, timestamp } : undefined;
+  }));
 
-async function getLolMatchHistory(
-  puuid: string,
-  regionalRouting: string,
-  rankedQueueId: number,
-  product: RiotApiProduct
-): Promise<MatchSummary[]> {
-  const url = `https://${regionalRouting}.api.riotgames.com/lol/match/v5/matches/by-puuid/${encodeURIComponent(puuid)}/ids?queue=${rankedQueueId}&start=0&count=${MATCH_FETCH_COUNT}`;
-  const response = await fetchRiotApi<string[]>(url, { product });
-
-  if (isRiotApiError(response) || response.length === 0) {
-    return [];
-  }
-
-  const matchDetails = await Promise.all(
-    response.map(async (matchId) => {
-      const matchUrl = `https://${regionalRouting}.api.riotgames.com/lol/match/v5/matches/${matchId}`;
-      const matchResponse = await fetchRiotApi<{
-        info?: { gameStartTimestamp?: number };
-      }>(matchUrl, { product });
-
-      if (isRiotApiError(matchResponse)) {
-        return null;
-      }
-
-      const timestamp = normalizeMatchTimestampMs(
-        matchResponse.info?.gameStartTimestamp ?? 0
-      );
-      if (timestamp <= 0) {
-        return null;
-      }
-
-      return { matchId, timestamp };
-    })
-  );
-
-  return matchDetails.filter(
-    (match): match is MatchSummary => match !== null
-  );
-}
-
-async function getTftMatchHistory(
-  puuid: string,
-  regionalRouting: string,
-  rankedQueueId: number
-): Promise<MatchSummary[]> {
-  const base = `https://${regionalRouting}.api.riotgames.com/tft/match/v1`;
-  const url = `${base}/matches/by-puuid/${encodeURIComponent(puuid)}/ids?start=0&count=${MATCH_FETCH_COUNT}`;
-  const response = await fetchRiotApi<string[]>(url, { product: "tft" });
-
-  if (isRiotApiError(response) || response.length === 0) {
-    return [];
-  }
-
-  const matchDetails = await Promise.all(
-    response.map(async (matchId) => {
-      const matchUrl = `${base}/matches/${matchId}`;
-      const matchResponse = await fetchRiotApi<{ info?: TftMatchInfo }>(
-        matchUrl,
-        { product: "tft" }
-      );
-
-      if (isRiotApiError(matchResponse)) {
-        return null;
-      }
-
-      const queueId = matchResponse.info?.queue_id;
-      if (queueId !== undefined && queueId !== rankedQueueId) {
-        return null;
-      }
-
-      const timestamp = normalizeMatchTimestampMs(
-        matchResponse.info?.game_datetime ?? 0
-      );
-      if (timestamp <= 0) {
-        return null;
-      }
-
-      return { matchId, timestamp };
-    })
-  );
-
-  return matchDetails.filter(
-    (match): match is MatchSummary => match !== null
-  );
+  matches.push(...details.filter((match): match is MatchSummary => match != null));
+  const status = details.includes(undefined) ? "partial" : matches.length > 0 ? "complete" : "empty";
+  return { matches, status };
 }
