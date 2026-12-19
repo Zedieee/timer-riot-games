@@ -6,10 +6,11 @@ import type { CutoffSnapshot } from './summarize';
 
 const TABLE = 'lp_cutoffs';
 
-/** Cron runs every 30 minutes → ~48 snapshots/day. */
-const SNAPSHOTS_PER_DAY = 48;
+// Stay below the default Data API maximum of 1,000 rows per response.
+const SNAPSHOT_PAGE_SIZE = 500;
 
 interface CutoffRow {
+  id: number;
   cutoff_lp: number;
   target_lp: number | null;
   player_count: number;
@@ -37,56 +38,53 @@ export async function saveCutoffSnapshot(
   }
 }
 
-/**
- * How many rows to pull for a chart window.
- * PostgREST/Supabase defaults to a max of 1000 rows per request — if we ask for
- * ascending order without an explicit newest-first limit, we silently get the
- * *oldest* 1000 rows and the UI freezes on a stale "last updated".
- */
-export function cutoffSnapshotLimit(days: number): number {
-  const estimated = Math.ceil(days * SNAPSHOTS_PER_DAY);
-  // Keep enough headroom for the full window, but stay under typical max-rows caps.
-  return Math.min(Math.max(estimated, 100), 2000);
-}
+type CutoffHistory = {
+  snapshots: CutoffSnapshot[];
+  status: 'available' | 'empty' | 'unavailable';
+};
 
 export async function getCutoffSnapshots(
   region: RiotRegion,
   tier: ApexTier,
   days = 30,
   queue: string = RANKED_SOLO_QUEUE
-): Promise<CutoffSnapshot[]> {
+): Promise<CutoffHistory> {
   if (!isSupabaseAdminConfigured()) {
-    return [];
+    return { snapshots: [], status: 'empty' };
   }
 
   const sinceIso = new Date(Date.now() - days * 24 * 3600 * 1000).toISOString();
   const admin = getSupabaseAdmin();
-  const limit = cutoffSnapshotLimit(days);
+  const snapshots: CutoffSnapshot[] = [];
+  let cursor: CutoffRow | undefined;
 
-  // Newest first + explicit limit so we always include the latest snapshot.
-  const { data, error } = await admin
-    .from(TABLE)
-    .select('cutoff_lp, target_lp, player_count, captured_at')
-    .eq('region', region)
-    .eq('tier', tier)
-    .eq('queue', queue)
-    .gte('captured_at', sinceIso)
-    .order('captured_at', { ascending: false })
-    .limit(limit);
+  while (true) {
+    let query = admin.from(TABLE)
+      .select('id, cutoff_lp, target_lp, player_count, captured_at')
+      .eq('region', region)
+      .eq('tier', tier)
+      .eq('queue', queue)
+      .gte('captured_at', sinceIso)
+      .order('captured_at', { ascending: false })
+      .order('id', { ascending: false })
+      .limit(SNAPSHOT_PAGE_SIZE);
+    if (cursor) {
+      query = query.or(`captured_at.lt.${cursor.captured_at},and(captured_at.eq.${cursor.captured_at},id.lt.${cursor.id})`);
+    }
 
-  if (error || !data) {
-    console.error(`Failed to read cutoff snapshots (${region}/${tier}):`, error?.message);
-    return [];
+    const { data, error } = await query;
+    if (error || !data) {
+      console.error(`Failed to read cutoff snapshots (${region}/${tier}):`, error?.message);
+      return { snapshots: [], status: 'unavailable' };
+    }
+
+    const rows = data as CutoffRow[];
+    for (const row of rows) {
+      snapshots.push({ cutoffLp: row.cutoff_lp, targetLp: row.target_lp, playerCount: row.player_count, capturedAt: row.captured_at });
+    }
+    if (rows.length < SNAPSHOT_PAGE_SIZE) break;
+    cursor = rows[rows.length - 1];
   }
 
-  // Reverse to chronological order for charts / summarizeCutoff.
-  return (data as CutoffRow[])
-    .slice()
-    .reverse()
-    .map((row) => ({
-      cutoffLp: row.cutoff_lp,
-      targetLp: row.target_lp,
-      playerCount: row.player_count,
-      capturedAt: row.captured_at,
-    }));
+  return { snapshots: snapshots.reverse(), status: snapshots.length ? 'available' : 'empty' };
 }

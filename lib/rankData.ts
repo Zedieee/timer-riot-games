@@ -176,54 +176,25 @@ export function calculateLpNeeded(options: {
   };
 }
 
+export function expectedLpPerGame(winrate: number, lpGain: number, lpLoss: number): number {
+  const percent = Math.min(100, Math.max(0, winrate));
+  return (percent * Math.max(1, lpGain) - (100 - percent) * Math.max(0, lpLoss)) / 100;
+}
+
 export function calculateGamesNeeded(
   lpNeeded: number,
   winrate: number,
   lpGain: number = AVG_LP_GAIN,
   lpLoss: number = AVG_LP_LOSS
-): { best: number; average: number; worst: number } {
+): { best: number; average: number; slower: number } | null {
+  if (lpNeeded <= 0) return { best: 0, average: 0, slower: 0 };
   const gain = Math.max(1, lpGain);
-  const loss = Math.max(0, lpLoss);
-  const wr = Math.min(100, Math.max(0, winrate)) / 100;
-
-  const expectedLpPerGame = wr * gain - (1 - wr) * loss;
-
-  if (expectedLpPerGame <= 0.5) {
-    return {
-      best: Math.ceil(lpNeeded / gain),
-      average: Math.ceil(lpNeeded / 0.5),
-      worst: Math.ceil(lpNeeded / 0.3),
-    };
-  }
-
-  const avgGames = Math.ceil(lpNeeded / expectedLpPerGame);
-  const bestGames = Math.ceil(lpNeeded / gain);
-  const worstLpPerGame = Math.max(0.3, expectedLpPerGame * 0.7);
-  const worstGames = Math.ceil(lpNeeded / worstLpPerGame);
+  const expected = expectedLpPerGame(winrate, gain, lpLoss);
+  if (expected <= 0) return null;
 
   return {
-    best: Math.min(Math.max(bestGames, 1), 10000),
-    average: Math.min(Math.max(avgGames, 1), 10000),
-    worst: Math.min(Math.max(worstGames, 1), 10000),
+    best: Math.ceil(lpNeeded / gain),
+    average: Math.ceil(lpNeeded / expected),
+    slower: Math.ceil(lpNeeded / (expected * 0.7)),
   };
-}
-
-export function calculateSuccessProbability(
-  gamesNeeded: number,
-  daysRemaining: number,
-  winrate: number
-): number {
-  const gamesPerDay = gamesNeeded / Math.max(daysRemaining, 1);
-
-  let feasibilityScore = 100;
-  if (gamesPerDay > 10) feasibilityScore = 20;
-  else if (gamesPerDay > 7) feasibilityScore = 40;
-  else if (gamesPerDay > 5) feasibilityScore = 60;
-  else if (gamesPerDay > 3) feasibilityScore = 80;
-
-  let winrateScore = winrate;
-  if (winrate < 48) winrateScore = winrate * 0.7;
-
-  const probability = feasibilityScore * 0.4 + winrateScore * 0.6;
-  return Math.min(Math.max(probability, 5), 95);
 }

@@ -87,7 +87,7 @@ function buildFaq(
     },
     {
       question: `How is the TFT ${tierLabel} cutoff calculated?`,
-      answer: `TFT ${tierLabel} is capped by slots on the ranked ladder. We rank Challenger, Grandmaster and Master by LP, see which decayed players fall out and which players below them take those spots, then use the LP of the last player who keeps a spot as the cutoff. The target to beat it is one LP higher. We refresh it every 30 minutes.`,
+      answer: `We estimate the TFT ${tierLabel} cutoff by sorting the ranked Challenger, Grandmaster and Master entries by LP and using the number of occupied spots reported by Riot. The target to beat the estimated cutoff is one LP higher. We refresh it every 30 minutes.`,
     },
     {
       question: `Is the TFT ${tierLabel} cutoff the same as League of Legends?`,
@@ -112,7 +112,7 @@ export default async function TftLpCutoffPage({
   const tierLabel = TIER_LABELS[tier];
   const regionLabel = REGION_LABELS[region];
 
-  const series = await getCutoffSnapshots(region, tier, 30, TFT_RANKED_QUEUE_TYPE);
+  const { snapshots: series, status } = await getCutoffSnapshots(region, tier, 30, TFT_RANKED_QUEUE_TYPE);
   const { latest, deltaLp, comparisonHours } = summarizeCutoff(series, 48);
 
   const targetLp = latest?.targetLp ?? null;
@@ -176,7 +176,7 @@ export default async function TftLpCutoffPage({
               </p>
             ) : (
               <p className="mt-1 text-xs text-[#6E6A63]">
-                Data is syncing — check back shortly.
+                {status === 'unavailable' ? 'Cutoff history is temporarily unavailable.' : 'Data is syncing — check back shortly.'}
               </p>
             )}
           </div>

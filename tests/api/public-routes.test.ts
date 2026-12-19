@@ -153,8 +153,9 @@ describe('Riot service destinations', () => {
     const target = 'https://euw1.api.riotgames.com/tft/league/v1/challenger';
     expect(await fetchRiotApi(target, { product: 'tft' })).toMatchObject({ status: 502 });
     expect(mocks.fetch).toHaveBeenCalledExactlyOnceWith(target, expect.objectContaining({
-      headers: { 'X-Riot-Token': 'fixture-tft-key' },
+      headers: expect.any(Headers),
       redirect: 'manual',
     }));
+    expect(new Headers(mocks.fetch.mock.calls[0][1]?.headers).get('X-Riot-Token')).toBe('fixture-tft-key');
   });
 });

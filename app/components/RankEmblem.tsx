@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import {
   formatRankLabel,
   getRankEmblemUrl,
@@ -66,8 +67,10 @@ export default function RankEmblem({
             style={{ backgroundColor: theme.glow }}
           />
 
-          <img
+          <Image
             src={emblemUrl}
+            width={96}
+            height={96}
             alt={rankLabel}
             className="relative z-10 h-full w-full object-contain drop-shadow-[0_12px_32px_rgba(0,0,0,0.55)]"
           />

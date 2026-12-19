@@ -68,15 +68,6 @@ function extractDatesFromArticleText(text: string): { startDate?: string; endDat
 
   const datePattern = `${monthNames}\\s+([0-9]{1,2}),\\s+([0-9]{4})`; // "January 8, 2025"
 
-  const patterns = [
-    // "starts on January 8, 2025" / "start on January 8, 2025"
-    new RegExp(`(?:(?:starts|start) on|begin[s]?:?)\\s+${datePattern}`, 'i'),
-    // "ends on January 8, 2025" / "end on January 8, 2025"
-    new RegExp(`(?:(?:ends|end) on|until|through)\\s+${datePattern}`, 'i'),
-  ];
-
-  const lower = text.toLowerCase();
-
   let startDate: string | undefined;
   let endDate: string | undefined;
 

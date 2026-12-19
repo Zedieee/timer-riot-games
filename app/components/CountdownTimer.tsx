@@ -47,20 +47,28 @@ function getTimeLeft(endDate: string, now: number, round: (value: number) => num
   };
 }
 
-export default function CountdownTimer({
+export default function CountdownTimer(props: CountdownTimerProps) {
+  const { endDate, defaultSplitNumber, splits } = props;
+  return <SeasonCountdown key={JSON.stringify([endDate, defaultSplitNumber, splits])} {...props} />;
+}
+
+function SeasonCountdown({
   startDate, endDate, seasonName, splits, defaultSplitNumber, timeZone, rankedCutoff, initialNow,
 }: CountdownTimerProps) {
+  const [selectedSplitNumber, setSelectedSplitNumber] = useState<number | null>(
+    () => getSplitByNumber(splits ?? [], defaultSplitNumber ?? 0)?.splitNumber ?? null
+  );
+  const selectedSplit = selectedSplitNumber === null ? undefined : getSplitByNumber(splits ?? [], selectedSplitNumber);
+  const targetEndDate = selectedSplit?.endDate ?? endDate;
+  const targetLabel = selectedSplit ? formatSplitLabel(selectedSplit) || `Split ${selectedSplit.splitNumber}` : 'season';
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     rankedCutoff && initialNow !== undefined
-      ? getTimeLeft(endDate, initialNow, Math.ceil)
+      ? getTimeLeft(targetEndDate, initialNow, Math.ceil)
       : { days: 0, hours: 0, minutes: 0, seconds: 0 }
   );
   const [progress, setProgress] = useState(0);
   const [splitProgress, setSplitProgress] = useState<SplitProgressState[] | null>(null);
   const [currentSplitLabel, setCurrentSplitLabel] = useState<string | null>(null);
-  const [targetEndDate, setTargetEndDate] = useState<string>(endDate);
-  const [targetLabel, setTargetLabel] = useState<string>('season');
-  const [selectedSplitNumber, setSelectedSplitNumber] = useState<number | null>(null);
   const [now, setNow] = useState(initialNow);
   const rankedStatus = rankedCutoff && now !== undefined ? getRanked2026Status(rankedCutoff, now) : undefined;
   const showingRankedCutoff = selectedSplitNumber === null || selectedSplitNumber === rankedCutoff?.finalSplit;
@@ -163,24 +171,6 @@ export default function CountdownTimer({
 
     return () => clearInterval(interval);
   }, [startDate, endDate, splits, targetEndDate, rankedCutoff]);
-
-  // Si cambia la fecha de fin global (nueva season), reseteamos el objetivo al final de temporada
-  useEffect(() => {
-    if (defaultSplitNumber && splits && splits.length > 0) {
-      const targetSplit = getSplitByNumber(splits, defaultSplitNumber);
-      if (targetSplit) {
-        const label = formatSplitLabel(targetSplit) || `Split ${targetSplit.splitNumber}`;
-        setTargetEndDate(targetSplit.endDate);
-        setTargetLabel(label);
-        setSelectedSplitNumber(targetSplit.splitNumber);
-        return;
-      }
-    }
-
-    setTargetEndDate(endDate);
-    setTargetLabel('season');
-    setSelectedSplitNumber(null);
-  }, [defaultSplitNumber, endDate, splits]);
 
   return (
     <div className="flex w-full flex-col items-center text-center">
@@ -318,17 +308,9 @@ export default function CountdownTimer({
                       type="button"
                       className="mt-1 w-full text-left group"
                       title={`${label} · Ends ${endLabel} · Click to focus countdown`}
-                      onClick={() => {
-                        if (selectedSplitNumber === split.splitNumber) {
-                          setSelectedSplitNumber(null);
-                          setTargetEndDate(endDate);
-                          setTargetLabel('season');
-                        } else {
-                          setSelectedSplitNumber(split.splitNumber);
-                          setTargetEndDate(split.endDate);
-                          setTargetLabel(label);
-                        }
-                      }}
+                      onClick={() => setSelectedSplitNumber(
+                        selectedSplitNumber === split.splitNumber ? null : split.splitNumber
+                      )}
                     >
                       <span
                         className={`font-display block truncate text-sm transition-colors ${

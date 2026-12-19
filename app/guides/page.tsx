@@ -182,7 +182,7 @@ export default function GuidesPage() {
             </h2>
             <p className="text-[#9C978E] text-[0.95rem] leading-relaxed mb-4">
               Ironically, many players tilt the hardest when they look at the
-              season end date and feel "behind schedule". Instead of using the
+              season end date and feel &quot;behind schedule&quot;. Instead of using the
               countdown as a source of panic, treat it as a guardrail.
             </p>
             <p className="text-[#9C978E] text-[0.95rem] leading-relaxed mb-3">

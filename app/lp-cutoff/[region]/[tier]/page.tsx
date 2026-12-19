@@ -113,7 +113,7 @@ export default async function LpCutoffPage({
 
   // Read only from our stored snapshots (populated by the cron). The Riot API is
   // never called from page/request traffic so we stay well within rate limits.
-  const series = await getCutoffSnapshots(region, tier, 30);
+  const { snapshots: series, status } = await getCutoffSnapshots(region, tier, 30);
   const { latest, deltaLp, comparisonHours } = summarizeCutoff(series, 48);
 
   const targetLp = latest?.targetLp ?? null;
@@ -177,7 +177,7 @@ export default async function LpCutoffPage({
               </p>
             ) : (
               <p className="mt-1 text-xs text-[#6E6A63]">
-                Data is syncing — check back shortly.
+                {status === 'unavailable' ? 'Cutoff history is temporarily unavailable.' : 'Data is syncing — check back shortly.'}
               </p>
             )}
           </div>

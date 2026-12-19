@@ -230,13 +230,12 @@ function DesktopNavItem({ group }: { group: NavGroup }) {
 
 export default function Navigation() {
   const pathname = usePathname();
+  return <NavigationForPath key={pathname} pathname={pathname} />;
+}
+
+function NavigationForPath({ pathname }: { pathname: string }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSection, setMobileSection] = useState<string | null>(null);
-
-  useEffect(() => {
-    setMobileOpen(false);
-    setMobileSection(null);
-  }, [pathname]);
 
   return (
     <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#090B10]/90 backdrop-blur-xl">

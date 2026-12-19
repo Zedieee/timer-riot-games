@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Navigation from '@/app/components/Navigation';
 import SideRailAds from '@/app/components/SideRailAds';
@@ -237,11 +238,7 @@ function ResultsPanel({
             <span className="text-[#E0C17A]">#{data.tagLine}</span>
           </h2>
           <p className="mt-1 text-xs text-[#9C978E]">
-            {data.regionServer} · synced{' '}
-            {formatRelativeDays(
-              Math.floor((Date.now() - data.fetchedAt) / (1000 * 60 * 60 * 24))
-            )}{' '}
-            ago
+            {data.regionServer} · synced {formatDate(data.fetchedAt)}
           </p>
         </div>
 
@@ -332,8 +329,10 @@ function CachedAccountPicker({
                 onClick={() => onSelect(player)}
                 className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[#E0C17A]/8"
               >
-                <img
+                <Image
                   src={getRankEmblemUrl(tier)}
+                  width={32}
+                  height={32}
                   alt=""
                   aria-hidden
                   className="h-8 w-8 shrink-0 object-contain"
@@ -744,8 +743,10 @@ export default function DecayCalculator({
                           : 'border-white/10 bg-[#090B10]/70 text-[#9C978E] hover:border-[#E0C17A]/40 hover:text-[#EDE8DC]'
                       }`}
                     >
-                      <img
+                      <Image
                         src={getRankEmblemUrl(tier)}
+                        width={24}
+                        height={24}
                         alt=""
                         aria-hidden
                         className="h-6 w-6 object-contain"

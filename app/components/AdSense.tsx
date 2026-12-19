@@ -1,5 +1,6 @@
 'use client';
 
+import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 
 interface AdSenseProps {
@@ -23,15 +24,12 @@ export default function AdSense({
   const adClient = process.env.NEXT_PUBLIC_ADSENSE_CLIENT_ID;
 
   useEffect(() => {
-    if (!adClient) {
-      setShowFallback(true);
-      return;
-    }
+    if (!adClient) return;
 
     // Evitar ejecutar AdSense si el contenedor no está visible o no tiene ancho.
     // Solo comprobamos el ancho: las unidades responsive/fluid (p.ej. in-article)
     // empiezan con altura 0 hasta que se rellena el anuncio.
-    const node = adRef.current as unknown as HTMLElement | null;
+    const node = adRef.current;
     if (!node || node.offsetWidth === 0) {
       return;
     }
@@ -41,13 +39,13 @@ export default function AdSense({
       (window.adsbygoogle = window.adsbygoogle || []).push({});
     } catch (err) {
       console.error('AdSense error:', err);
-      setShowFallback(true);
-      return;
+      const fallbackTimer = window.setTimeout(() => setShowFallback(true), 0);
+      return () => window.clearTimeout(fallbackTimer);
     }
  
     // Si después de un tiempo razonable el slot sigue vacío (sin contenido), asumimos bloqueo o falta de fill y mostramos fallback
     const timeoutId = window.setTimeout(() => {
-      const currentNode = adRef.current as unknown as HTMLElement | null;
+      const currentNode = adRef.current;
       if (!currentNode) return;
 
       const hasContent = currentNode.innerHTML.trim().length > 0;
@@ -64,11 +62,14 @@ export default function AdSense({
     };
   }, [adClient]);
 
-  if (showFallback) {
+  if (!adClient || showFallback) {
     return (
       <div className="flex justify-center items-center" style={style}>
-        <img
+        <Image
           src="/adblock-reminder.png"
+          width={1024}
+          height={1536}
+          sizes="(min-width: 1280px) 320px, 100vw"
           alt="Please consider disabling ad blocker to support the site"
           className="max-w-full h-auto"
         />
@@ -79,7 +80,7 @@ export default function AdSense({
   return (
     <ins
       className="adsbygoogle"
-      ref={adRef as React.RefObject<any>}
+      ref={adRef}
       style={style}
       data-ad-client={adClient}
       data-ad-slot={adSlot}

@@ -13,7 +13,7 @@ import {
   FALLBACK_CHALLENGER_CUTOFF,
   calculateGamesNeeded,
   calculateLpNeeded,
-  calculateSuccessProbability,
+  expectedLpPerGame,
   isApexRank,
   riotTierToRank,
   type Rank,
@@ -212,18 +212,21 @@ export default function ClimbCalculator({
     }
 
     const games = calculateGamesNeeded(lpNeeded, winrate, lpGain, lpLoss);
+    if (!games) {
+      return { error: 'Your expected LP gain is zero or negative. Increase the win rate or improve the LP gained per win to estimate a climb.' };
+    }
     const winsNeeded = Math.ceil(games.average * (winrate / 100));
     const minutesPerGame = 35;
     const totalHours = {
       best: (games.best * minutesPerGame) / 60,
       average: (games.average * minutesPerGame) / 60,
-      worst: (games.worst * minutesPerGame) / 60,
+      worst: (games.slower * minutesPerGame) / 60,
     };
 
     const gamesPerDay = {
       best: games.best / daysRemaining,
       average: games.average / daysRemaining,
-      worst: games.worst / daysRemaining,
+      worst: games.slower / daysRemaining,
     };
     const timePerDay = {
       best: (gamesPerDay.best * minutesPerGame) / 60,
@@ -238,12 +241,6 @@ export default function ClimbCalculator({
       };
     }
 
-    const probability = calculateSuccessProbability(
-      games.average,
-      daysRemaining,
-      winrate
-    );
-
     return {
       error: null as string | null,
       lpNeeded,
@@ -254,7 +251,6 @@ export default function ClimbCalculator({
       totalHours,
       gamesPerDay,
       timePerDay,
-      probability,
     };
   }, [
     currentRank,
@@ -315,14 +311,6 @@ export default function ClimbCalculator({
     }
   }, [gameName, tagLine, region]);
 
-  const probabilityColor =
-    result && 'probability' in result && result.probability != null
-      ? result.probability >= 75
-        ? 'text-emerald-400'
-        : result.probability >= 50
-          ? 'text-yellow-400'
-          : 'text-red-400'
-      : 'text-[#E0C17A]';
 
   return (
     <div className="min-h-screen bg-[#090B10]">
@@ -525,7 +513,7 @@ export default function ClimbCalculator({
             </div>
 
             <p className="mt-5 text-xs leading-relaxed text-[#6E6A63]">
-              Expected LP/game ≈ {((winrate / 100) * lpGain - ((100 - winrate) / 100) * lpLoss).toFixed(1)}{' '}
+              Expected LP/game ≈ {expectedLpPerGame(winrate, lpGain, lpLoss).toFixed(1)}{' '}
               with +{lpGain} / −{lpLoss}. Apex targets use {region} cutoffs
               {cutoffs.challenger != null ? ` (Challenger ${cutoffs.challenger} LP)` : ''}.
             </p>
@@ -541,13 +529,13 @@ export default function ClimbCalculator({
               <>
                 <div className="rounded-[1.5rem] border border-white/10 bg-gradient-to-br from-[#E0C17A]/10 to-[#12151C] p-8 text-center">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6A63]">
-                    Success chance
+                    Estimated pace
                   </p>
-                  <p className={`font-display mt-2 text-6xl ${probabilityColor}`}>
-                    {Math.round(result.probability ?? 0)}%
+                  <p className="font-display mt-2 text-5xl text-[#E0C17A]">
+                    {result.gamesPerDay?.average.toFixed(1)} games/day
                   </p>
                   <p className="mt-2 text-sm text-[#9C978E]">
-                    Based on {daysRemaining} days and {winrate}% WR
+                    Based on {daysRemaining} days, {winrate}% win rate and constant LP gains and losses
                   </p>
                 </div>
 
@@ -557,21 +545,21 @@ export default function ClimbCalculator({
                   </h3>
                   <div className="space-y-3">
                     <div className="flex justify-between text-sm">
-                      <span className="text-[#9C978E]">Best case</span>
+                      <span className="text-[#9C978E]">All wins</span>
                       <span className="font-semibold text-emerald-400">
                         {result.games?.best} games
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-[#9C978E]">Most likely</span>
+                      <span className="text-[#9C978E]">At expected LP gain</span>
                       <span className="text-xl font-bold text-[#EDE8DC]">
                         {result.games?.average} games
                       </span>
                     </div>
                     <div className="flex justify-between text-sm">
-                      <span className="text-[#9C978E]">Worst case</span>
+                      <span className="text-[#9C978E]">At 30% less LP per game</span>
                       <span className="font-semibold text-[#9C978E]">
-                        {result.games?.worst} games
+                        {result.games?.slower} games
                       </span>
                     </div>
                   </div>

@@ -52,14 +52,14 @@ describe('calculateLpNeeded with apex cutoffs', () => {
 
 describe('calculateGamesNeeded with custom LP swings', () => {
   it('respects +30 / -30 swings', () => {
-    // 50% WR with +30/-30 → 0 expected LP → capped path
-    const even = calculateGamesNeeded(300, 50, 30, 30);
-    expect(even.best).toBe(10); // 300/30
-    expect(even.average).toBeGreaterThan(even.best);
+    expect(calculateGamesNeeded(300, 45, 30, 30)).toBeNull();
+    expect(calculateGamesNeeded(300, 50, 30, 30)).toBeNull();
+    expect(calculateGamesNeeded(300, 60, 30, 30)).toEqual({ best: 10, average: 50, slower: 72 });
+  });
 
-    // 60% WR with +30/-30 → 0.6*30 - 0.4*30 = 6 LP/game → 50 games
-    const positive = calculateGamesNeeded(300, 60, 30, 30);
-    expect(positive.average).toBe(50);
+  it('keeps small positive expectations and handles achieved goals', () => {
+    expect(calculateGamesNeeded(100, 50.2, 25, 25)?.average).toBe(1000);
+    expect(calculateGamesNeeded(0, 0, 25, 25)).toEqual({ best: 0, average: 0, slower: 0 });
   });
 });
 

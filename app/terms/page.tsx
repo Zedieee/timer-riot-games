@@ -21,7 +21,7 @@ export default function TermsPage() {
           <section className="bg-[#12151C] border border-white/10 rounded-xl p-10">
             <h2 className="text-3xl font-bold text-[#EDE8DC] mb-5 tracking-tight">Agreement to Terms</h2>
             <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
-              By accessing and using LoL Season Timer ("the Service"), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our Service.
+              By accessing and using LoL Season Timer (&quot;the Service&quot;), you agree to be bound by these Terms of Service. If you do not agree to these terms, please do not use our Service.
             </p>
           </section>
 
@@ -77,7 +77,7 @@ export default function TermsPage() {
           <section className="bg-[#12151C] border border-white/10 rounded-xl p-10">
             <h2 className="text-3xl font-bold text-[#EDE8DC] mb-5 tracking-tight">Disclaimer of Warranties</h2>
             <p className="text-[#9C978E] leading-relaxed text-[0.9375rem] mb-4">
-              The Service is provided on an "AS IS" and "AS AVAILABLE" basis without warranties of any kind, either express or implied. We do not warrant that:
+              The Service is provided on an &quot;AS IS&quot; and &quot;AS AVAILABLE&quot; basis without warranties of any kind, either express or implied. We do not warrant that:
             </p>
             <ul className="space-y-2">
               <li className="text-[#9C978E] text-[0.9375rem] pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.6em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">The Service will function uninterrupted or error-free</li>
@@ -104,7 +104,7 @@ export default function TermsPage() {
           <section className="bg-[#12151C] border border-white/10 rounded-xl p-10">
             <h2 className="text-3xl font-bold text-[#EDE8DC] mb-5 tracking-tight">Changes to Terms</h2>
             <p className="text-[#9C978E] leading-relaxed text-[0.9375rem]">
-              We reserve the right to modify or replace these Terms at any time at our sole discretion. If a revision is material, we will update the "Last updated" date at the top of this page. Your continued use of the Service after any changes constitutes acceptance of those changes.
+              We reserve the right to modify or replace these Terms at any time at our sole discretion. If a revision is material, we will update the &quot;Last updated&quot; date at the top of this page. Your continued use of the Service after any changes constitutes acceptance of those changes.
             </p>
           </section>
 

@@ -9,12 +9,10 @@ import {
 
 type TftApexLeague = 'challenger' | 'grandmaster' | 'master';
 
-interface LeagueEntryDTO {
-  leaguePoints?: number;
-}
-
 interface LeagueListDTO {
-  entries?: LeagueEntryDTO[];
+  tier?: string;
+  queue?: string;
+  entries?: Array<{ leaguePoints?: number }>;
 }
 
 /** Platform-host TFT apex league. `queue` defaults to ranked on Riot's side; we set it anyway. */
@@ -37,14 +35,24 @@ async function fetchTftLeagueLps(region: RiotRegion, league: TftApexLeague): Pro
     );
   }
 
-  return (result.entries ?? [])
-    .map((entry) => entry.leaguePoints)
-    .filter((lp): lp is number => typeof lp === 'number');
+  if (
+    !Array.isArray(result?.entries) ||
+    (result.tier && result.tier !== league.toUpperCase()) ||
+    (result.queue && result.queue !== TFT_RANKED_QUEUE_TYPE)
+  ) {
+    throw new Error(`Unexpected TFT ranked league response (${region}/${league})`);
+  }
+  return result.entries.map((entry) => {
+    if (typeof entry?.leaguePoints !== 'number' || !Number.isSafeInteger(entry.leaguePoints)) {
+      throw new Error(`Invalid TFT ranked LP (${region}/${league})`);
+    }
+    return entry.leaguePoints;
+  });
 }
 
 /**
- * Challenger and Grandmaster LP needed to climb on the TFT ranked ladder.
- * Uses the same slot rule as League: pass the last player who keeps the spot.
+ * Estimate the TFT ranked boundary using occupied spots returned by Riot.
+ * Regional quotas and promotion eligibility are distinct from this estimate.
  */
 export async function fetchTftRegionCutoffs(region: RiotRegion): Promise<RegionCutoffs> {
   const [challengerLps, grandmasterLps, masterLps] = await Promise.all([

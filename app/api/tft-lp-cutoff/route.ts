@@ -19,8 +19,8 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const series = await getCutoffSnapshots(region, tier, 30, TFT_RANKED_QUEUE_TYPE);
-  const { latest, deltaLp, comparisonHours, series: sorted } = summarizeCutoff(series, 48);
+  const { snapshots, status } = await getCutoffSnapshots(region, tier, 30, TFT_RANKED_QUEUE_TYPE);
+  const { latest, deltaLp, comparisonHours, series: sorted } = summarizeCutoff(snapshots, 48);
 
   return NextResponse.json({
     region,
@@ -32,6 +32,7 @@ export async function GET(request: NextRequest) {
     updatedAt: latest?.capturedAt ?? null,
     deltaLp,
     comparisonHours,
+    historyStatus: status,
     history: sorted.map((s) => ({ lp: s.cutoffLp, at: s.capturedAt, targetLp: s.targetLp })),
-  });
+  }, { status: status === 'unavailable' ? 503 : 200 });
 }

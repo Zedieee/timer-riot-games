@@ -25,8 +25,6 @@ import {
 import { NextRequest, NextResponse } from "next/server";
 import { limitPublicRequest } from "@/lib/public-rate-limit";
 
-export { calculateDecay as isInDecay };
-
 type AccountResponse = {
   puuid: string;
   gameName: string;
@@ -213,7 +211,7 @@ async function getAccount(
   | { error: string; status: number }
 > {
   const url = `https://${continent}.api.riotgames.com/riot/account/v1/accounts/by-riot-id/${encodeURIComponent(gameName)}/${encodeURIComponent(tagLine)}`;
-  const response = await fetchRiotApi<AccountResponse>(url, { product });
+  const response = await fetchRiotApi<AccountResponse>(url, { product, cacheSeconds: 15 });
 
   if (isRiotApiError(response)) {
     if (response.status === 404) {
@@ -236,7 +234,7 @@ async function getRegionServer(
   product: RiotApiProduct
 ): Promise<{ regionServer: string } | { error: string; status: number }> {
   const url = `https://${continent}.api.riotgames.com/riot/account/v1/region/by-game/${game}/by-puuid/${encodeURIComponent(puuid)}`;
-  const response = await fetchRiotApi<RegionByGameResponse>(url, { product });
+  const response = await fetchRiotApi<RegionByGameResponse>(url, { product, cacheSeconds: 15 });
 
   if (isRiotApiError(response)) {
     return { error: "Error retrieving region server", status: response.status };

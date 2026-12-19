@@ -17,7 +17,7 @@ describe('cutoff pages', () => {
     [LolCutoffPage, lolMetadata, '/lp-cutoff/na/challenger'],
     [TftCutoffPage, tftMetadata, '/tft-lp-cutoff/na/challenger'],
   ] as const)('renders cutoff and target independently on %s', async (page, metadata, path) => {
-    vi.mocked(getCutoffSnapshots).mockResolvedValueOnce([historical, current]);
+    vi.mocked(getCutoffSnapshots).mockResolvedValueOnce({ snapshots: [historical, current], status: 'available' });
     const html = renderToStaticMarkup(await page({ params }));
 
     expect(html).toContain('Estimated LP cutoff');
@@ -30,7 +30,7 @@ describe('cutoff pages', () => {
   });
 
   it('labels a historical-only reading and leaves its target unavailable', async () => {
-    vi.mocked(getCutoffSnapshots).mockResolvedValueOnce([historical]);
+    vi.mocked(getCutoffSnapshots).mockResolvedValueOnce({ snapshots: [historical], status: 'available' });
     const html = renderToStaticMarkup(await LolCutoffPage({ params }));
     expect(html).toContain('Last recorded reading');
     expect(html).toContain('Target unavailable');

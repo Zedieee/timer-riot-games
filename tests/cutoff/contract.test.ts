@@ -13,9 +13,11 @@ const { from, insert, select, eq, gte, order, limit } = vi.hoisted(() => {
     eq: vi.fn().mockReturnThis(),
     gte: vi.fn().mockReturnThis(),
     order: vi.fn().mockReturnThis(),
-    limit,
+    limit: vi.fn().mockReturnThis(),
+    or: vi.fn().mockReturnThis(),
+    then: (resolve: (value: unknown) => void) => limit().then(resolve),
   };
-  return { ...query, from: vi.fn(() => query) };
+  return { ...query, limit, from: vi.fn(() => query) };
 });
 
 vi.mock('@/lib/supabase-admin', () => ({
@@ -48,7 +50,7 @@ describe('cutoff snapshot contract', () => {
 
     const response = await handler(new NextRequest(`https://example.test${route}?region=NA&tier=challenger`));
     expect(response.status).toBe(200);
-    expect(select).toHaveBeenCalledWith('cutoff_lp, target_lp, player_count, captured_at');
+    expect(select).toHaveBeenCalledWith('id, cutoff_lp, target_lp, player_count, captured_at');
     expect(eq).toHaveBeenCalledWith('queue', queue);
     expect(gte).toHaveBeenCalledWith('captured_at', expect.any(String));
     expect(order).toHaveBeenCalledWith('captured_at', { ascending: false });
@@ -64,6 +66,6 @@ describe('cutoff snapshot contract', () => {
       error: null, data: [{ cutoff_lp: 801, target_lp: null, player_count: 2, captured_at: capturedAt }],
     });
     expect(await getCutoffSnapshots('NA', 'challenger'))
-      .toEqual([{ cutoffLp: 801, targetLp: null, playerCount: 2, capturedAt }]);
+      .toEqual({ status: 'available', snapshots: [{ cutoffLp: 801, targetLp: null, playerCount: 2, capturedAt }] });
   });
 });
