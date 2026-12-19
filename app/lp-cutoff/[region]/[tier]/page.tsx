@@ -71,20 +71,22 @@ function formatUpdatedAgo(iso: string): string {
 function buildFaq(
   region: RiotRegion,
   tier: ApexTier,
-  cutoffLp: number | null
+  targetLp: number | null
 ): FaqItem[] {
   const tierLabel = TIER_LABELS[tier];
   const regionLabel = REGION_LABELS[region];
-  const lpText = cutoffLp !== null ? `${cutoffLp} LP` : 'a live LP value';
+  const targetText = targetLp !== null
+    ? `${targetLp} LP would beat the latest estimated cutoff.`
+    : 'The target will appear after the next cutoff update.';
 
   return [
     {
       question: `How much LP do you need for ${tierLabel} on ${region}?`,
-      answer: `You currently need ${lpText} to reach ${tierLabel} on ${region} (${regionLabel}). That is one LP more than the last player who would hold a ${tierLabel} spot after decayed players drop and the players above them rise.`,
+      answer: `${targetText} Promotion to ${tierLabel} in ${regionLabel} also depends on the ladder update and Riot’s eligibility rules.`,
     },
     {
       question: `How is the ${tierLabel} cutoff calculated?`,
-      answer: `${tierLabel} is capped by slots. We rank Challenger, Grandmaster and Master by LP, see which decayed players fall out and which players below them take those spots, then set the cutoff one LP above the last player who keeps a spot. We refresh it every 30 minutes.`,
+      answer: `${tierLabel} is capped by slots. We rank Challenger, Grandmaster and Master by LP, see which decayed players fall out and which players below them take those spots, then use the LP of the last player who keeps a spot as the cutoff. The target to beat it is one LP higher. We refresh it every 30 minutes.`,
     },
     {
       question: `Does the ${tierLabel} LP cutoff change during the day?`,
@@ -114,7 +116,8 @@ export default async function LpCutoffPage({
   const series = await getCutoffSnapshots(region, tier, 30);
   const { latest, deltaLp, comparisonHours } = summarizeCutoff(series, 48);
 
-  const faqItems = buildFaq(region, tier, latest?.cutoffLp ?? null);
+  const targetLp = latest?.targetLp ?? null;
+  const faqItems = buildFaq(region, tier, targetLp);
   const otherTier: ApexTier = tier === 'challenger' ? 'grandmaster' : 'challenger';
   const otherRegions = CUTOFF_REGIONS.filter((r) => r !== region);
 
@@ -140,7 +143,7 @@ export default async function LpCutoffPage({
             How much <span className="text-[#E0C17A]">LP</span> to reach {tierLabel} in {region}?
           </h1>
           <p className="mt-3 text-sm md:text-base text-[#9C978E] max-w-2xl mx-auto leading-relaxed">
-            Live cutoff for {regionLabel}. Pick your server and rank to see exactly how much League Points you need.
+            Live cutoff for {regionLabel}. Pick your server and rank to see the estimated cutoff and the LP target to beat it.
           </p>
         </section>
 
@@ -148,9 +151,12 @@ export default async function LpCutoffPage({
           <LpCutoffSelector region={region} tier={tier} />
 
           <div className="mt-8 text-center">
-            <p className="text-sm uppercase tracking-[0.14em] text-[#9C978E]">You will need</p>
+            <p className="text-sm uppercase tracking-[0.14em] text-[#9C978E]">{latest && targetLp === null ? 'Last recorded reading' : 'Estimated LP cutoff'}</p>
             <p className="font-display mt-2 text-5xl text-[#EDE8DC] md:text-6xl">
               {latest ? `${latest.cutoffLp} LP` : '—'}
+            </p>
+            <p className="mt-2 text-sm text-[#9C978E]">
+              {targetLp === null ? 'Target unavailable until the next cutoff update.' : `Target to beat the cutoff: ${targetLp} LP`}
             </p>
 
             {deltaLp !== null ? (

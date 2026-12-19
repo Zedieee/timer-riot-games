@@ -32,6 +32,7 @@ interface LeagueListDTO {
 
 export interface CutoffResult {
   cutoffLp: number;
+  targetLp: number;
   playerCount: number;
 }
 
@@ -55,7 +56,7 @@ const LEAGUE_PATH: Record<ApexLeague, string> = {
  */
 export function computeCutoff(
   entries: ReadonlyArray<{ leaguePoints?: number }> | undefined
-): CutoffResult | null {
+): Omit<CutoffResult, 'targetLp'> | null {
   if (!entries || entries.length === 0) {
     return null;
   }
@@ -79,21 +80,13 @@ export function computeCutoff(
   return { cutoffLp: min, playerCount: count };
 }
 
-/**
- * LP required to enter a full tier: one more than the player who ends up in
- * the last slot after decayed players are replaced by whoever outranks them.
- *
- * If four Grandmasters outrank four decayed Challengers, those four rise and
- * the last of them holds the final slot. Matching that LP does not get you in;
- * you have to pass them.
- */
-function lpRequiredToEnter(sortedDesc: ReadonlyArray<number>, slots: number): number {
-  const index = Math.min(Math.max(slots, 1), sortedDesc.length) - 1;
-  return sortedDesc[index] + 1;
+function cutoffAtSlot(sortedDesc: ReadonlyArray<number>, slot: number, playerCount: number): CutoffResult {
+  const cutoffLp = sortedDesc[slot - 1];
+  return { cutoffLp, targetLp: cutoffLp + 1, playerCount };
 }
 
 /**
- * Compute the LP you need to enter Challenger or Grandmaster.
+ * Estimate the LP at the last Challenger or Grandmaster slot.
  *
  * Those tiers are capped by slot count. Riot leaves decayed players in the
  * league until the next rebucket, so the lowest LP in the Challenger list is
@@ -101,7 +94,7 @@ function lpRequiredToEnter(sortedDesc: ReadonlyArray<number>, slots: number): nu
  *
  * Everyone in Challenger, Grandmaster and Master is sorted by LP. The player
  * on the last slot is whoever keeps that spot once the people below them rise
- * and the decayed players drop. The cutoff is one LP above that player.
+ * and the decayed players drop. The target is one LP above that cutoff.
  * Slot counts come from the league sizes Riot returns.
  */
 export function computeApexCutoffs(
@@ -122,18 +115,12 @@ export function computeApexCutoffs(
 
   const challenger =
     challengerSlots > 0
-      ? {
-          cutoffLp: lpRequiredToEnter(combined, challengerSlots),
-          playerCount: challengerSlots,
-        }
+      ? cutoffAtSlot(combined, challengerSlots, challengerSlots)
       : null;
 
   const grandmaster =
     grandmasterSlots > 0
-      ? {
-          cutoffLp: lpRequiredToEnter(combined, challengerSlots + grandmasterSlots),
-          playerCount: grandmasterSlots,
-        }
+      ? cutoffAtSlot(combined, challengerSlots + grandmasterSlots, grandmasterSlots)
       : null;
 
   return { challenger, grandmaster };

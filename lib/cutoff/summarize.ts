@@ -1,5 +1,7 @@
 export interface CutoffSnapshot {
   cutoffLp: number;
+  /** Null for legacy readings whose calculation was not recorded. */
+  targetLp: number | null;
   playerCount: number;
   capturedAt: string;
 }
@@ -14,7 +16,7 @@ export interface CutoffSummary {
 
 /**
  * Reduce a list of cutoff snapshots into the latest value and the change
- * versus the most recent snapshot at least `comparisonHours` old.
+ * versus the most recent comparable snapshot at least `comparisonHours` old.
  */
 export function summarizeCutoff(
   snapshots: CutoffSnapshot[],
@@ -34,10 +36,11 @@ export function summarizeCutoff(
 
   let comparison: CutoffSnapshot | null = null;
   for (const snapshot of series) {
-    if (new Date(snapshot.capturedAt).getTime() <= targetTime) {
-      comparison = snapshot;
-    } else {
+    if (new Date(snapshot.capturedAt).getTime() > targetTime) {
       break;
+    }
+    if (latest.targetLp !== null && snapshot.targetLp !== null) {
+      comparison = snapshot;
     }
   }
 

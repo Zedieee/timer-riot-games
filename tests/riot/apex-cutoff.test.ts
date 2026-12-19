@@ -43,9 +43,9 @@ describe('computeApexCutoffs', () => {
     const result = computeApexCutoffs(challenger, grandmaster, master);
 
     // 4 challenger slots -> pass the player holding the 4th spot (1256).
-    expect(result.challenger).toEqual({ cutoffLp: 1257, playerCount: 4 });
+    expect(result.challenger).toEqual({ cutoffLp: 1256, targetLp: 1257, playerCount: 4 });
     // 4 + 4 = pass the player holding the 8th spot (900).
-    expect(result.grandmaster).toEqual({ cutoffLp: 901, playerCount: 4 });
+    expect(result.grandmaster).toEqual({ cutoffLp: 900, targetLp: 901, playerCount: 4 });
   });
 
   it('sets the climb bar one LP above the last player who would promote', () => {
@@ -57,12 +57,18 @@ describe('computeApexCutoffs', () => {
 
     const result = computeApexCutoffs(challenger, grandmaster, []);
 
-    expect(result.challenger).toEqual({ cutoffLp: 1301, playerCount: 8 });
+    expect(result.challenger).toEqual({ cutoffLp: 1300, targetLp: 1301, playerCount: 8 });
   });
 
-  it('clamps to available players when the ladder is smaller than the slots', () => {
+  it('keeps an LP tie at the boundary and sets a strictly higher target', () => {
+    const result = computeApexCutoffs([900, 800], [800, 750], [700]);
+    expect(result.challenger).toEqual({ cutoffLp: 800, targetLp: 801, playerCount: 2 });
+    expect(result.grandmaster).toEqual({ cutoffLp: 750, targetLp: 751, playerCount: 2 });
+  });
+
+  it('uses available entries and leaves an empty tier without a cutoff', () => {
     const result = computeApexCutoffs([300, 250], [], []);
-    expect(result.challenger).toEqual({ cutoffLp: 251, playerCount: 2 });
+    expect(result.challenger).toEqual({ cutoffLp: 250, targetLp: 251, playerCount: 2 });
     expect(result.grandmaster).toBeNull();
   });
 

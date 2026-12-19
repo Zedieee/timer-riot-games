@@ -11,6 +11,7 @@ const SNAPSHOTS_PER_DAY = 48;
 
 interface CutoffRow {
   cutoff_lp: number;
+  target_lp: number | null;
   player_count: number;
   captured_at: string;
 }
@@ -27,6 +28,7 @@ export async function saveCutoffSnapshot(
     tier,
     queue,
     cutoff_lp: result.cutoffLp,
+    target_lp: result.targetLp,
     player_count: result.playerCount,
   });
 
@@ -64,7 +66,7 @@ export async function getCutoffSnapshots(
   // Newest first + explicit limit so we always include the latest snapshot.
   const { data, error } = await admin
     .from(TABLE)
-    .select('cutoff_lp, player_count, captured_at')
+    .select('cutoff_lp, target_lp, player_count, captured_at')
     .eq('region', region)
     .eq('tier', tier)
     .eq('queue', queue)
@@ -83,6 +85,7 @@ export async function getCutoffSnapshots(
     .reverse()
     .map((row) => ({
       cutoffLp: row.cutoff_lp,
+      targetLp: row.target_lp,
       playerCount: row.player_count,
       capturedAt: row.captured_at,
     }));

@@ -155,9 +155,10 @@ export default function ClimbCalculator({
         const chall = challRes.ok ? await challRes.json() : null;
         if (cancelled) return;
         setCutoffs({
-          grandmaster: typeof gm?.cutoffLp === 'number' ? gm.cutoffLp : null,
-          challenger: typeof chall?.cutoffLp === 'number' ? chall.cutoffLp : null,
-          updatedAt: chall?.updatedAt ?? gm?.updatedAt ?? null,
+          grandmaster: typeof gm?.targetLp === 'number' ? gm.targetLp : null,
+          challenger: typeof chall?.targetLp === 'number' ? chall.targetLp : null,
+          updatedAt: (typeof chall?.targetLp === 'number' ? chall.updatedAt : null)
+            ?? (typeof gm?.targetLp === 'number' ? gm.updatedAt : null),
           loading: false,
         });
       } catch {

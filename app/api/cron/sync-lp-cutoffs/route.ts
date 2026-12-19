@@ -15,6 +15,7 @@ interface SyncEntryResult {
   tier: string;
   status: 'saved' | 'empty' | 'error';
   cutoffLp?: number;
+  targetLp?: number;
   playerCount?: number;
   message?: string;
 }
@@ -67,6 +68,7 @@ export async function GET(request: NextRequest) {
           tier,
           status: 'saved',
           cutoffLp: cutoff.cutoffLp,
+          targetLp: cutoff.targetLp,
           playerCount: cutoff.playerCount,
         });
       } catch (error) {

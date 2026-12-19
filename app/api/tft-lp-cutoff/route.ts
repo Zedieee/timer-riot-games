@@ -27,10 +27,11 @@ export async function GET(request: NextRequest) {
     tier,
     queue: TFT_RANKED_QUEUE_TYPE,
     cutoffLp: latest?.cutoffLp ?? null,
+    targetLp: latest?.targetLp ?? null,
     playerCount: latest?.playerCount ?? null,
     updatedAt: latest?.capturedAt ?? null,
     deltaLp,
     comparisonHours,
-    history: sorted.map((s) => ({ lp: s.cutoffLp, at: s.capturedAt })),
+    history: sorted.map((s) => ({ lp: s.cutoffLp, at: s.capturedAt, targetLp: s.targetLp })),
   });
 }

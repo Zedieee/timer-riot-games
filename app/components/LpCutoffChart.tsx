@@ -43,11 +43,15 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
   const y = (lp: number) =>
     PAD_T + (1 - (lp - lpMin) / Math.max(1, lpMax - lpMin)) * innerH;
 
-  const linePoints = series
-    .map((p) => `${x(new Date(p.capturedAt).getTime()).toFixed(1)},${y(p.cutoffLp).toFixed(1)}`)
-    .join(' ');
-
-  const areaPoints = `${PAD_L},${PAD_T + innerH} ${linePoints} ${PAD_L + innerW},${PAD_T + innerH}`;
+  const segments: CutoffSnapshot[][] = [];
+  for (const point of series) {
+    const segment = segments.at(-1);
+    if (segment && (segment[0].targetLp === null) === (point.targetLp === null)) {
+      segment.push(point);
+    } else {
+      segments.push([point]);
+    }
+  }
 
   const yTicks = 4;
   const yTickValues = Array.from({ length: yTicks + 1 }, (_, i) =>
@@ -63,13 +67,18 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
   const first = series[0];
   const mid = series[Math.floor(series.length / 2)];
 
-  const labelPoints = [first, mid, last];
+  const labelPoints = [...new Set([first, mid, last])];
 
   return (
     <figure className="rounded-xl border border-white/10 bg-[#12151C] p-4 sm:p-6">
       <figcaption className="mb-4 text-center text-base font-bold uppercase tracking-tight text-[#EDE8DC]">
         {title}
       </figcaption>
+      {series.some((point) => point.targetLp === null) && (
+        <p className="mb-2 text-center text-xs text-[#9C978E]">
+          Dashed lines show historical readings recorded under earlier calculations.
+        </p>
+      )}
       <svg
         viewBox={`0 0 ${W} ${H}`}
         className="h-auto w-full"
@@ -118,15 +127,26 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
           </text>
         ))}
 
-        <polygon points={areaPoints} fill="url(#lpArea)" />
-        <polyline
-          points={linePoints}
-          fill="none"
-          stroke="#E6C84F"
-          strokeWidth={2.5}
-          strokeLinejoin="round"
-          strokeLinecap="round"
-        />
+        {segments.map((segment) => {
+          const first = segment[0];
+          const last = segment[segment.length - 1];
+          const historical = first.targetLp === null;
+          const position = (point: CutoffSnapshot) => x(new Date(point.capturedAt).getTime());
+          const line = segment.map((point) => `${position(point)},${y(point.cutoffLp)}`).join(' ');
+          const area = `${position(first)},${PAD_T + innerH} ${line} ${position(last)},${PAD_T + innerH}`;
+          if (segment.length === 1) {
+            return <circle key={first.capturedAt} cx={position(first)} cy={y(first.cutoffLp)} r={3}
+              fill={historical ? '#9C978E' : '#E6C84F'} />;
+          }
+          return (
+            <g key={first.capturedAt}>
+              {!historical && <polygon points={area} fill="url(#lpArea)" />}
+              <polyline points={line} fill="none" stroke={historical ? '#9C978E' : '#E6C84F'}
+                strokeDasharray={historical ? '5 4' : undefined} strokeWidth={2.5}
+                strokeLinejoin="round" strokeLinecap="round" />
+            </g>
+          );
+        })}
 
         {labelPoints.map((point) => {
           const px = x(new Date(point.capturedAt).getTime());
@@ -156,7 +176,7 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
               >
                 {label}
               </text>
-              <circle cx={px} cy={py} r={3.5} fill="#E6C84F" />
+              <circle cx={px} cy={py} r={3.5} fill={point.targetLp === null ? '#9C978E' : '#E6C84F'} />
             </g>
           );
         })}

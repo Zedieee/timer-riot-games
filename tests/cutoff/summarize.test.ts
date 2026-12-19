@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { summarizeCutoff, type CutoffSnapshot } from '../../lib/cutoff/summarize';
 
-function snap(capturedAt: string, cutoffLp: number): CutoffSnapshot {
-  return { capturedAt, cutoffLp, playerCount: 300 };
+function snap(capturedAt: string, cutoffLp: number, targetLp: number | null = cutoffLp + 1): CutoffSnapshot {
+  return { capturedAt, cutoffLp, targetLp, playerCount: 300 };
 }
 
 describe('summarizeCutoff', () => {
@@ -35,6 +35,18 @@ describe('summarizeCutoff', () => {
     const summary = summarizeCutoff(series, 48);
     expect(summary.latest?.cutoffLp).toBe(1210);
     expect(summary.deltaLp).toBeNull();
+  });
+
+  it('retains historical values and skips the delta across calculation changes', () => {
+    const historical = snap('2026-06-25T00:00:00.000Z', 1181, null);
+    const current = snap('2026-06-29T00:00:00.000Z', 1207);
+    expect(summarizeCutoff([historical, current])).toMatchObject({
+      series: [historical, current],
+      latest: current,
+      comparison: null,
+      deltaLp: null,
+    });
+    expect(summarizeCutoff([historical, { ...current, targetLp: null }]).deltaLp).toBeNull();
   });
 
   it('sorts unordered input before summarizing', () => {
