@@ -1,5 +1,4 @@
 import { getRedisClient } from './redis';
-import { syncLolSchedule } from '@/lib/riot/sync-to-redis';
 import {
   getActiveAnnualCycleFixture,
   getOpenRanked2026Fixture,
@@ -55,105 +54,13 @@ const devSeasonSplits: Split[] = [
   },
 ];
 
-async function fetchSeasonDataFromAI(): Promise<SeasonData> {
-  const PERPLEXITY_API_KEY = process.env.PERPLEXITY_API_KEY;
-
-  if (!PERPLEXITY_API_KEY) {
-    console.warn('⚠️ PERPLEXITY_API_KEY no configurada, usando datos por defecto');
-    return withOfficialRankedCutoff({
-      startDate: devSeasonStartDate,
-      endDate: devSeasonEndDate,
-      seasonName: devSeasonName,
-      splits: devSeasonSplits,
-    });
-  }
-
-  try {
-    const response = await fetch('https://api.perplexity.ai/chat/completions', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${PERPLEXITY_API_KEY}`
-      },
-      body: JSON.stringify({
-        model: 'sonar',
-        messages: [
-          {
-            role: 'system',
-            content: 'You are a League of Legends expert. Search the official Riot Games website and recent announcements for accurate ranked season dates. Today is ' + new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })
-          },
-          {
-            role: 'user',
-            content: `Search for the COMPLETE League of Legends Season 2025 ranked season dates (NOT splits, the FULL season):
-
-IMPORTANT: I need the dates for the ENTIRE Season 2025, not individual splits.
-- Season 2025 started around January 2025
-- Season 2025 will end around November/December 2025
-
-Search these sources:
-1. Official League of Legends website (leagueoflegends.com)
-2. Riot Games official announcements
-3. Recent news about Season 2025 ranked
-
-Respond ONLY with this exact JSON format (no explanations):
-{
-  "startDate": "2025-01-09T00:00:00Z",
-  "endDate": "2025-11-XX or 2025-12-XX",
-  "seasonName": "Season 2025"
-}
-
-If you find Split dates instead of Season dates, ignore them and search for the full season.`
-          }
-        ],
-        temperature: 0.1,
-        max_tokens: 300
-      })
-    });
-
-    if (!response.ok) {
-      throw new Error(`Perplexity API error: ${response.status}`);
-    }
-
-    const data = await response.json();
-    const content = data.choices?.[0]?.message?.content || '';
-
-    // Intentar parsear JSON directamente
-    try {
-      const jsonMatch = content.match(/\{[\s\S]*\}/);
-      if (jsonMatch) {
-        const parsed = JSON.parse(jsonMatch[0]);
-        if (parsed.startDate && parsed.endDate && parsed.seasonName) {
-          console.log('✅ Datos parseados de Perplexity:', parsed);
-          return parsed;
-        }
-      }
-    } catch {
-      console.warn('⚠️ Error parseando JSON de Perplexity, usando regex fallback');
-    }
-
-    // Fallback: extraer con regex
-    const startMatch = content.match(/startDate["\s:]+([0-9T:\-Z]+)/i);
-    const endMatch = content.match(/endDate["\s:]+([0-9T:\-Z]+)/i);
-    const seasonMatch = content.match(/seasonName["\s:]+([^",\n]+)/i);
-
-    if (startMatch && endMatch && seasonMatch) {
-      return {
-        startDate: startMatch[1],
-        endDate: endMatch[1],
-        seasonName: seasonMatch[1].trim()
-      };
-    }
-
-    throw new Error('No se pudieron extraer las fechas de la respuesta');
-  } catch (error) {
-    console.error('❌ Error obteniendo datos de Perplexity:', error);
-    return withOfficialRankedCutoff({
-      startDate: devSeasonStartDate,
-      endDate: devSeasonEndDate,
-      seasonName: devSeasonName,
-      splits: devSeasonSplits,
-    });
-  }
+function readDevSeason(): SeasonData {
+  return withOfficialRankedCutoff({
+    startDate: devSeasonStartDate,
+    endDate: devSeasonEndDate,
+    seasonName: devSeasonName,
+    splits: devSeasonSplits,
+  });
 }
 
 async function readSeasonFromRedis(redis: RedisClient): Promise<SeasonData | null> {
@@ -201,7 +108,7 @@ async function readSeasonFromRedis(redis: RedisClient): Promise<SeasonData | nul
     }
   }
 
-  if (startDate && endDate && seasonName) {
+  if (startDate && endDate && seasonName && Date.parse(startDate) < Date.parse(endDate)) {
     return { startDate, endDate, seasonName, splits };
   }
 
@@ -216,12 +123,7 @@ export async function getSeasonData(): Promise<SeasonData> {
 
   if (isDev) {
     console.log('🔧 Modo desarrollo: usando datos en memoria');
-    return withOfficialRankedCutoff({
-      startDate: devSeasonStartDate,
-      endDate: devSeasonEndDate,
-      seasonName: devSeasonName,
-      splits: devSeasonSplits,
-    });
+    return readDevSeason();
   }
 
   try {
@@ -251,30 +153,12 @@ export async function getSeasonData(): Promise<SeasonData> {
       }
       return withOfficialRankedCutoff(fromRedis);
     }
-    if (fixture) return fixture.season;
-
-    // Sin datos en Redis: sincronizar una vez desde el patch schedule oficial de Riot
-    console.log('⚠️ No hay datos en Redis, sincronizando desde Riot...');
-    try {
-      const { season } = await syncLolSchedule(redis, now);
-      if (season) {
-        return {
-          startDate: season.startDate,
-          endDate: season.endDate,
-          seasonName: season.seasonName,
-          splits: season.splits,
-        };
-      }
-    } catch (syncError) {
-      console.error('❌ Error sincronizando desde Riot:', syncError);
-    }
-
-    // Fallback de emergencia (Perplexity), solo si Riot falla
-    return fetchSeasonDataFromAI();
-  } catch (error) {
-    console.error('❌ Error obteniendo datos:', error);
-    return fixture?.season ?? fetchSeasonDataFromAI();
+  } catch {
+    console.warn('Unable to read the ranked calendar from Redis; using the last verified calendar');
   }
+
+  // Synchronization and repairs are owned by cron and authenticated update routes.
+  return fixture?.season ?? readDevSeason();
 }
 
 // Función para actualizar datos en desarrollo

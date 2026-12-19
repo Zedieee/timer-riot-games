@@ -100,6 +100,18 @@ describe('reading the LoL calendar', () => {
     expect(fetchSupportArticle).not.toHaveBeenCalled();
   });
 
+  it('returns the last verified calendar on an incomplete Redis read after the cutoff', async () => {
+    vi.setSystemTime(new Date('2027-02-01T09:00:00Z'));
+    store.set('lol_season_start', 'invalid');
+    store.set('lol_season_end', '2028-01-01T00:00:00Z');
+    store.set('lol_season_name', 'Invalid cached season');
+    vi.stubEnv('PERPLEXITY_API_KEY', 'fictitious-key');
+    expect(await getSeasonData()).toMatchObject({ seasonName: 'Season 2026', endDate: end });
+    expect(set).not.toHaveBeenCalled();
+    expect(fetchLolSeasonFromWiki).not.toHaveBeenCalled();
+    expect(fetchSupportArticle).not.toHaveBeenCalled();
+  });
+
   it('keeps a manually locked season and reports a cutoff discrepancy', async () => {
     seedSeason(stale);
     store.set('lol_season_manual_lock', '1');
