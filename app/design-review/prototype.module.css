@@ -305,6 +305,13 @@
   .tierCard .emblem { width: 25px; }
   .primaryMetric .emblem { width: 32px; }
   .cardArrow { display: none; }
+  .preview[data-direction="a"] .primaryMetric {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--space-1);
+  }
+  .preview[data-direction="a"] .primaryMetric > div { display: contents; }
+  .preview[data-direction="a"] .primaryMetric strong { grid-column: 1 / -1; }
 }
 
 @media (max-width: 660px) {
