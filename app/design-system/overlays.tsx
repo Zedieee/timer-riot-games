@@ -7,7 +7,7 @@ import styles from './overlays.module.css';
 export function Dialog({ label, title, children, className, placement = 'center' }: {
   label: string;
   title: string;
-  children: ReactNode | ((close: () => void) => ReactNode);
+  children: ReactNode;
   className?: string;
   placement?: 'center' | 'drawer';
 }) {
@@ -30,7 +30,7 @@ export function Dialog({ label, title, children, className, placement = 'center'
           <h2 id={titleId}>{title}</h2>
           <Button appearance="secondary" onClick={close}>Close</Button>
         </div>
-        {typeof children === 'function' ? children(close) : children}
+        {children}
       </dialog>
     </div>
   );
@@ -63,7 +63,7 @@ export function Tooltip({ label, children }: { label: string; children: string }
       <Button appearance="secondary" className={styles.tooltipTrigger} aria-label={label} aria-describedby={id}
         onFocus={() => { setFocused(true); setDismissed(false); }}
         onBlur={() => setFocused(false)}
-        onClick={() => { setFocused(true); setDismissed(false); }}>?</Button>
+        onClick={(event) => { event.currentTarget.focus(); setDismissed(false); }}>?</Button>
       <span role="tooltip" id={id} hidden={!visible} className={styles.tooltip}>{children}</span>
     </span>
   );

@@ -7,11 +7,16 @@ import styles from './site-navigation.module.css';
 
 type Destination = { label: string; href: string; current?: boolean };
 
-function NavigationLinks({ destinations, onNavigate }: { destinations: Destination[]; onNavigate?: () => void }) {
+function NavigationLinks({ destinations }: { destinations: Destination[] }) {
   return (
     <nav aria-label="Main navigation" className={styles.nav}>
       {destinations.map(({ label, href, current }) =>
-        <Link key={href} href={href} onNavigate={onNavigate} aria-current={current ? 'page' : undefined}>{label}</Link>,
+        <Link key={href} href={href} aria-current={current ? 'page' : undefined}
+          onClick={(event) => {
+            if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+              event.currentTarget.closest('dialog')?.close();
+            }
+          }}>{label}</Link>,
       )}
     </nav>
   );
@@ -28,7 +33,7 @@ export function SiteNavigation({ homeHref, destinations, mainId }: {
       <Link className={styles.brand} href={homeHref}>End of Season<span>.</span></Link>
       <div className={styles.desktop}><NavigationLinks destinations={destinations} /></div>
       <Dialog className={styles.mobile} label="Menu" title="Navigation" placement="drawer">
-        {(close) => <NavigationLinks destinations={destinations} onNavigate={close} />}
+        <NavigationLinks destinations={destinations} />
       </Dialog>
     </header>
   );
