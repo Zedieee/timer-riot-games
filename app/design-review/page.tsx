@@ -18,6 +18,8 @@ export default function DesignReview() {
         <Link className={styles.tokenLink} href="/design-review/tokens/dark">Review Competitive Legacy tokens</Link>
         {' '}
         <Link className={styles.tokenLink} href="/design-review/controls/dark">Review form controls</Link>
+        {' '}
+        <Link className={styles.tokenLink} href="/design-review/feedback/dark">Review panels and feedback</Link>
         <div className={styles.reviewChoices}>
           {directions.map((direction) => (
             <section key={direction}>

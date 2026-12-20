@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { previewPath, type Direction, type Game, type Region, type Screen, type Theme, type Tier } from './variants';
 import designTokens from '../design-system/competitive-legacy.module.css';
 import { ChoiceGroup, SelectField } from '../design-system/controls';
+import { Badge } from '../design-system/feedback';
 import layout from '../design-system/legacy-layout.module.css';
 import styles from './prototype.module.css';
 
@@ -326,7 +327,8 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
             <HistoryChart observations={observations.slice(-range)} />
           </section>
           <div className={styles.cutoffNote}>
-            <span>Sample capture · Dec 19 at 23:35 UTC</span>
+            {direction === 'a' ? <Badge>Sample capture · Dec 19 at 23:35 UTC</Badge>
+              : <span>Sample capture · Dec 19 at 23:35 UTC</span>}
             <details><summary>How is the cutoff estimated?</summary>
               <p className={layout.reading}>The cutoff estimates the LP of the last occupied spot. The target to beat it is one LP higher. Riot applies its own promotion requirements.</p>
             </details>

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Button, InputField, SelectField } from '../../design-system/controls';
+import { Alert, Panel } from '../../design-system/feedback';
 import layout from '../../design-system/legacy-layout.module.css';
 import styles from './specimen.module.css';
 
@@ -85,44 +86,48 @@ export default function GoalPreview() {
 
   return (
     <div className={layout.grid + ' ' + styles.dashboard}>
-      <section className={styles.panel} aria-labelledby="goal-preview-title">
-        <h2 id="goal-preview-title">Ranked goal</h2>
-        <p>Estimate your LP gap using the same controls as the prototypes.</p>
-        <form ref={formRef} onSubmit={submit} noValidate className={styles.form}>
-          {hasErrors && <p role="alert" className={styles.formError}>Review the highlighted fields.</p>}
-          <fieldset disabled={pending} className={styles.fields}>
-            <legend className="sr-only">Goal settings</legend>
-            <SelectField label="Server" name="server" value={goal.server} required error={errors.server}
-              onChange={(event) => update('server', event.target.value)}>
-              <option value="">Select a server</option>
-              {Object.entries(servers).map(([code, server]) => <option key={code} value={code}>{server} ({code})</option>)}
-            </SelectField>
-            <div className={styles.lpFields}>
-              <InputField label="Current LP" name="current" type="number" min={0} step={1}
-                hint="Example: 400 LP" value={goal.current} required error={errors.current}
-                onChange={(event) => update('current', event.target.value)} />
-              <InputField label="Target LP" name="target" type="number" min={0} step={1}
-                hint="Choose a value above your current LP." value={goal.target} required error={errors.target}
-                onChange={(event) => update('target', event.target.value)} />
+      <section className={styles.goalColumn} aria-labelledby="goal-preview-title">
+        <Panel className={styles.panel}>
+          <h2 id="goal-preview-title">Ranked goal</h2>
+          <p>Estimate your LP gap using the same controls as the prototypes.</p>
+          <form ref={formRef} onSubmit={submit} noValidate className={styles.form}>
+            {hasErrors && <Alert tone="error" announce="assertive">Review the highlighted fields.</Alert>}
+            <fieldset disabled={pending} className={styles.fields}>
+              <legend className="sr-only">Goal settings</legend>
+              <SelectField label="Server" name="server" value={goal.server} required error={errors.server}
+                onChange={(event) => update('server', event.target.value)}>
+                <option value="">Select a server</option>
+                {Object.entries(servers).map(([code, server]) => <option key={code} value={code}>{server} ({code})</option>)}
+              </SelectField>
+              <div className={styles.lpFields}>
+                <InputField label="Current LP" name="current" type="number" min={0} step={1}
+                  hint="Example: 400 LP" value={goal.current} required error={errors.current}
+                  onChange={(event) => update('current', event.target.value)} />
+                <InputField label="Target LP" name="target" type="number" min={0} step={1}
+                  hint="Choose a value above your current LP." value={goal.target} required error={errors.target}
+                  onChange={(event) => update('target', event.target.value)} />
+              </div>
+            </fieldset>
+            <div className={styles.actions}>
+              <Button type="submit" loading={pending}>Preview goal</Button>
+              <Button appearance="secondary" disabled={pending || pristine} onClick={reset}>Reset</Button>
             </div>
-          </fieldset>
-          <div className={styles.actions}>
-            <Button type="submit" loading={pending}>Preview goal</Button>
-            <Button appearance="secondary" disabled={pending || pristine} onClick={reset}>Reset</Button>
-          </div>
-        </form>
+          </form>
+        </Panel>
       </section>
 
-      <section className={styles.result} aria-labelledby="goal-estimate-title">
-        <h2 id="goal-estimate-title">LP estimate</h2>
-        <div role="status" aria-live="polite" aria-atomic="true">
-          {pending ? <p>Calculating the LP gap…</p> : result ? (
-            <>
-              <p className={styles.resultValue}>{formatter.format(result.remaining)} <small>LP remaining</small></p>
-              <p>Sample goal for {result.server}.</p>
-            </>
-          ) : <p>Choose a server and enter both LP values to preview your goal.</p>}
-        </div>
+      <section className={styles.resultColumn} aria-labelledby="goal-estimate-title">
+        <Panel className={styles.result}>
+          <h2 id="goal-estimate-title">LP estimate</h2>
+          <div role="status" aria-live="polite" aria-atomic="true">
+            {pending ? <p>Calculating the LP gap…</p> : result ? (
+              <>
+                <p className={styles.resultValue}>{formatter.format(result.remaining)} <small>LP remaining</small></p>
+                <p>Sample goal for {result.server}.</p>
+              </>
+            ) : <p>Choose a server and enter both LP values to preview your goal.</p>}
+          </div>
+        </Panel>
       </section>
     </div>
   );
