@@ -28,9 +28,10 @@ export default function RankedCountdownCard({
   const date = (value: string) => new Date(value).toLocaleDateString('en-US', {
     timeZone: zone, month: 'short', day: 'numeric', year: 'numeric',
   });
+  // Node and Chrome can spell London's winter offset as GMT or GMT+0.
   const cutoff = new Date(deadline).toLocaleTimeString('en-GB', {
-    timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short',
-  });
+    timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'shortOffset',
+  }).replace(/GMT[+-]0{1,2}(?::00)?$/, 'GMT');
   const digits = useRef<HTMLDivElement>(null);
   useSplitMotion(true, selectedPeriod, digits);
   const complete = Object.values(timeLeft).every((value) => value === 0);

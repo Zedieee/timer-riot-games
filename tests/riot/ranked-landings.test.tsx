@@ -73,6 +73,7 @@ describe('LoL landing pages before hydration', () => {
     const html = renderToStaticMarkup(await Page());
     expect(html).toContain('When does the LoL season end in ' + region + '?');
     expect(html).toContain('dateTime="' + end + '"');
+    if (region === 'EUW') expect(html).toContain('23:59:59 GMT</time>');
     expect(html).not.toContain('Ranked server');
     expect(html).toContain('Ranked 2026 is closing');
     expect(html).toContain('Master+');

@@ -71,16 +71,19 @@ export default function SplitLanding({ season, splitNumber, now }: {
   const zone = regional.cutoff ? regional.timeZone : 'UTC';
   const date = (value: string) => formatSeasonEndLabel(value, 'en-US', zone);
   const subject = splitNumber ? `Split ${splitNumber}` : 'split';
-  const detail = splitNumber ? guidance[splitNumber] : 'Select a split to compare ranked deadlines.';
+  const ended = target && now >= Date.parse(target.endDate);
+  const detail = splitNumber && !ended ? guidance[splitNumber] : 'Select a split to compare ranked deadlines.';
   const summary = target
-    ? `${formatSplitLabel(target)} ${now >= Date.parse(target.endDate) ? 'ended' : 'ends'} on ${date(target.endDate)}. ${detail}`
+    ? `${formatSplitLabel(target)} ${ended ? 'ended' : 'ends'} on ${date(target.endDate)}. ${detail}`
     : `The ${splitNumber ? subject : 'ranked split'} deadline is unavailable. The timer shows the full season.`;
 
   return (
     <main className={styles.page}>
       <SideRailAds />
       <CompetitiveHero size="landing" title={`LoL ${subject} end countdown`} summary={summary}
-        action={{ href: '/lol-season-end', label: 'Check your server’s season end' }}>
+        action={ended && splitNumber && Date.parse(season.endDate) > now
+          ? { href: '/lol-split-end', label: 'See the current split' }
+          : { href: '/lol-season-end', label: 'Check your server’s season end' }}>
         <section className={card.card} aria-label="Ranked split countdown">
           <CountdownTimer {...regional.season} appearance="legacy" defaultSplitNumber={target?.splitNumber}
             initialNow={now} timeZone={zone} rankedCutoff={regional.cutoff}
