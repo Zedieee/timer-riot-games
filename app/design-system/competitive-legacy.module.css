@@ -35,14 +35,19 @@
   --type-data: var(--type-ui);
   --weight-heading: 400;
   --weight-data: 550;
-  --text-small: 12px;
-  --text-label: 13px;
-  --text-body: 16px;
-  --text-section-title: clamp(26px, 3.3cqw, 40px);
-  --text-home-title: clamp(57px, 8cqw, 108px);
-  --text-cutoff-title: clamp(49px, 6.8cqw, 90px);
-  --text-countdown: clamp(43px, 6cqw, 80px);
-  --text-data-value: clamp(23px, 3.1cqw, 44px);
+  --text-small: 0.75rem;
+  --text-label: 0.8125rem;
+  --text-body: 1rem;
+  --text-lead: clamp(1rem, 0.92rem + 0.35cqw, 1.25rem);
+  --text-section-title: clamp(1.625rem, 3.3cqw, 2.5rem);
+  --text-home-title: clamp(2.75rem, 0.85rem + 6.3cqw, 6.75rem);
+  --text-cutoff-title: clamp(2.75rem, 1.9rem + 4.2cqw, 5.625rem);
+  --text-countdown: clamp(2rem, 1.3rem + 4.1cqw, 5rem);
+  --text-data-value: clamp(1.4375rem, 3.1cqw, 2.75rem);
+  --leading-heading: 0.99;
+  --leading-body: 1.5;
+  --figures-competitive: lining-nums tabular-nums;
+  --countdown-glyph-width: 0.56em;
 
   /* Four-pixel spacing grid. */
   --space-1: 4px;
@@ -63,6 +68,8 @@
   --shadow-panel: 0 20px 72px #07101d50;
   --layout-max: 1440px;
   --layout-gutter: clamp(18px, 4cqw, 58px);
+  --layout-measure: 72ch;
+  --layout-summary: 39ch;
   --size-control: 44px;
 
   color-scheme: dark;

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { previewPath, type Direction, type Game, type Region, type Screen, type Theme, type Tier } from './variants';
 import designTokens from '../design-system/competitive-legacy.module.css';
+import layout from '../design-system/legacy-layout.module.css';
 import styles from './prototype.module.css';
 
 const regions = {
@@ -76,12 +77,20 @@ function Timer({ region, onRegion }: { region: Region; onRegion: (region: Region
         <span className={styles.regionCode}>{region}</span>
       </div>
       <div role="timer" aria-live="off" className={styles.digits}>
-        {units.map((unit) => (
-          <div key={unit.label}>
-            <strong>{String(unit.value).padStart(2, '0')}</strong>
-            <span>{unit.label}</span>
-          </div>
-        ))}
+        {units.map((unit) => {
+          const value = String(unit.value).padStart(2, '0');
+          return (
+            <div key={unit.label}>
+              <strong>
+                <span className="sr-only">{value}</span>
+                <span aria-hidden="true" className={styles.clockValue}>
+                  {Array.from(value, (digit, place) => <span key={place}>{digit}</span>)}
+                </span>
+              </strong>
+              <span>{unit.label}</span>
+            </div>
+          );
+        })}
       </div>
       <div className={styles.timerControls}>
         <RegionControl id="timer-server" value={region} onChange={onRegion} />
@@ -101,11 +110,12 @@ function Timer({ region, onRegion }: { region: Region; onRegion: (region: Region
 function Home({ direction, theme, region, onRegion }: {
   direction: Direction; theme: Theme; region: Region; onRegion: (value: Region) => void;
 }) {
+  const grid = direction === 'a' ? ' ' + layout.grid : '';
   return (
     <>
       <div className={styles.hero}>
         <div className={styles.heroArt} aria-hidden="true" />
-        <div className={styles.heroInner}>
+        <div className={layout.container + ' ' + styles.heroInner + grid} data-layout="hero">
           <div className={styles.heroIntro}>
             <p className={styles.gameLabel}><span />League of Legends</p>
             <h1>{direction === 'a' ? <>Ranked season<br />countdown</> : <>When does ranked<br />season end?</>}</h1>
@@ -115,7 +125,7 @@ function Home({ direction, theme, region, onRegion }: {
           <Timer region={region} onRegion={onRegion} />
         </div>
       </div>
-      <div className={styles.content}>
+      <div className={layout.container + ' ' + styles.content + grid} data-layout="home-content">
         <section className={styles.timeline} aria-labelledby="timeline-title">
           <div className={styles.sectionHeading}><h2 id="timeline-title">2026 ranked timeline</h2><span>Jan 2026 – Jan 2027</span></div>
           <div className={styles.timelineGrid}>
@@ -130,7 +140,7 @@ function Home({ direction, theme, region, onRegion }: {
         </section>
         <section className={styles.ladder} aria-labelledby="ladder-title">
           <div className={styles.sectionHeading}><h2 id="ladder-title">LP cutoffs</h2><span>{regions[region].label}</span></div>
-          <div className={styles.tierCards}>
+          <div className={styles.tierCards + grid} data-layout="tier-cards">
             {(['Challenger', 'Grandmaster'] as const).map((tier) => (
               <Link key={tier} href={cutoffPath(direction, theme, region, tier)}
                 className={styles.tierCard}>
@@ -232,7 +242,8 @@ function HistoryChart({ observations }: { observations: { lp: number; date: stri
   );
 }
 
-function Cutoff({ region, onRegion, game, onGame, tier, onTier }: {
+function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
+  direction: Direction;
   region: Region; onRegion: (value: Region) => void;
   game: Game; onGame: (value: Game) => void;
   tier: Tier; onTier: (value: Tier) => void;
@@ -246,9 +257,10 @@ function Cutoff({ region, onRegion, game, onGame, tier, onTier }: {
     date: historyDate.format(demoNow - (historyOffsets.length - index - 1) * day),
   }));
   const delta = cutoff - observations.at(-3)!.lp;
+  const grid = direction === 'a' ? ' ' + layout.grid : '';
 
   return (
-    <div className={styles.cutoffPage} data-game={game}>
+    <div className={layout.container + ' ' + styles.cutoffPage} data-game={game}>
       <header className={styles.cutoffHeader}>
         <div className={styles.cutoffIntro}>
           <p className={styles.gameLabel}><span />{game === 'LoL' ? 'League of Legends' : 'Teamfight Tactics'}</p>
@@ -256,7 +268,7 @@ function Cutoff({ region, onRegion, game, onGame, tier, onTier }: {
           <p>See where the top ranks start and the LP you need to beat the current cutoff.</p>
         </div>
       </header>
-      <div className={styles.cutoffLayout}>
+      <div className={styles.cutoffLayout + grid} data-layout="cutoff">
         <aside className={styles.filters} aria-label="Cutoff filters">
           <div className={styles.field}>
             <span id="cutoff-game-label">Game</span>
@@ -296,7 +308,7 @@ function Cutoff({ region, onRegion, game, onGame, tier, onTier }: {
           <div className={styles.cutoffNote}>
             <span>Sample capture · Dec 19 at 23:35 UTC</span>
             <details><summary>How is the cutoff estimated?</summary>
-              <p>The cutoff estimates the LP of the last occupied spot. The target to beat it is one LP higher. Riot applies its own promotion requirements.</p>
+              <p className={layout.reading}>The cutoff estimates the LP of the last occupied spot. The target to beat it is one LP higher. Riot applies its own promotion requirements.</p>
             </details>
           </div>
         </div>
@@ -345,9 +357,9 @@ export default function Prototype({ direction, screen, theme, directionName, ini
         </div>
         <span className={styles.sampleLabel}>Sample data</span>
       </header>
-      <div className={styles.viewport} data-mobile={mobile}>
+      <div className={layout.frame + ' ' + styles.viewport} data-mobile={mobile}>
         <div className={designTokens.scope + ' ' + styles.preview} data-direction={direction} data-theme={theme}>
-          <header className={styles.siteHeader}>
+          <header className={layout.container + ' ' + styles.siteHeader}>
             <Link className={styles.brand} href={routeFor(direction, 'home', theme)}>End of Season<span>.</span></Link>
             <nav aria-label="Prototype navigation">
               <Link href={routeFor(direction, 'home', theme)} aria-current={screen === 'home' ? 'page' : undefined}>Season tracker</Link>
@@ -358,9 +370,9 @@ export default function Prototype({ direction, screen, theme, directionName, ini
           <main>
             {screen === 'home'
               ? <Home direction={direction} theme={theme} region={region} onRegion={setRegion} />
-              : <Cutoff region={region} onRegion={setRegion} tier={tier} onTier={setTier} game={game} onGame={setGame} />}
+              : <Cutoff direction={direction} region={region} onRegion={setRegion} tier={tier} onTier={setTier} game={game} onGame={setGame} />}
           </main>
-          <footer className={styles.siteFooter}><span>End of Season Tracker</span><Link href="/design-review">Design review</Link></footer>
+          <footer className={layout.container + ' ' + styles.siteFooter}><span>End of Season Tracker</span><Link href="/design-review">Design review</Link></footer>
         </div>
       </div>
     </div>

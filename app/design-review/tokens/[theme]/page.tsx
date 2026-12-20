@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import designTokens from '../../../design-system/competitive-legacy.module.css';
+import layout from '../../../design-system/legacy-layout.module.css';
 import review from '../../prototype.module.css';
 import { previewPath, themes } from '../../variants';
 import styles from '../specimen.module.css';
@@ -54,9 +55,9 @@ export default async function TokenSpecimen({ params }: { params: Promise<{ them
         </div>
       </header>
 
-      <div className={review.viewport}>
+      <div className={layout.frame + ' ' + review.viewport}>
         <main className={designTokens.scope + ' ' + styles.specimen} data-theme={theme}>
-          <div className={styles.container}>
+          <div className={layout.container + ' ' + styles.container}>
             <header className={styles.heading}>
               <p>End of Season Tracker</p>
               <h1>Competitive Legacy</h1>
@@ -79,7 +80,7 @@ export default async function TokenSpecimen({ params }: { params: Promise<{ them
               </section>
             ))}
 
-            <section className={styles.section}>
+            <section id="typography" className={styles.section}>
               <h2>Typography</h2>
               <div className={styles.typeGrid}>
                 <div className={styles.panel}>
@@ -91,6 +92,30 @@ export default async function TokenSpecimen({ params }: { params: Promise<{ them
                   <code>Outfit · Controls, text and statistics</code>
                 </div>
               </div>
+              <div className={styles.typeGrid + ' ' + styles.typeNotes}>
+                <div className={styles.panel}>
+                  <p className={styles.headingSample}>Season overview</p>
+                  <code>--text-section-title</code>
+                </div>
+                <div className={styles.panel}>
+                  <p className={styles.bodySample}>Track your time left and compare the LP cutoffs for your server.</p>
+                  <code>--text-body</code>
+                </div>
+              </div>
+            </section>
+
+            <section id="layout" className={styles.section} aria-labelledby="grid-title">
+              <h2 id="grid-title">Grid and containers</h2>
+              <p className={layout.reading + ' ' + styles.layoutDescription}>
+                The grid follows the width of the preview. It uses 4 columns on mobile, 8 from 768 px and 12 from 1024 px.
+              </p>
+              <div className={layout.grid + ' ' + styles.ruler} data-layout="ruler" aria-hidden="true">
+                {Array.from({ length: 12 }, (_, column) => <span key={column} />)}
+              </div>
+              <dl className={styles.containerRoles}>
+                <div><dt>Page container</dt><dd>Up to 1440 px, with fluid side gutters.</dd></div>
+                <div><dt>Reading container</dt><dd>Up to 72 ch for longer paragraphs.</dd></div>
+              </dl>
             </section>
 
             <div className={styles.detailGrid}>

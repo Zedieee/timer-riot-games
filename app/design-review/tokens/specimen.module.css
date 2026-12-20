@@ -7,16 +7,14 @@
 }
 
 .container {
-  max-width: var(--layout-max);
-  margin: auto;
-  padding: clamp(28px, 5cqw, 70px) var(--layout-gutter) var(--space-16);
+  padding-block: clamp(28px, 5cqw, 70px) var(--space-16);
 }
 
 .heading { border-bottom: 1px solid var(--color-border); padding-bottom: var(--space-8); }
 .heading p { color: var(--color-text-muted); margin: 0; }
 .heading p:first-child { color: var(--color-lol); margin-bottom: var(--space-2); }
 .heading h1 {
-  font: var(--weight-heading) clamp(48px, 7cqw, 94px) / 0.98 var(--type-heading) !important;
+  font: var(--weight-heading) var(--text-home-title) / var(--leading-heading) var(--type-heading) !important;
   margin: 0 0 var(--space-3);
 }
 
@@ -44,8 +42,26 @@
 .detailGrid { gap: var(--space-8); }
 .panel { padding: var(--space-5); }
 .serifSample { font-family: var(--type-countdown); font-size: var(--text-section-title); line-height: 1; margin: 0 0 var(--space-3); }
-.dataSample { font: var(--weight-data) var(--text-data-value) / 1 var(--type-data); font-variant-numeric: tabular-nums; margin: 0 0 var(--space-3); }
+.dataSample { font: var(--weight-data) var(--text-data-value) / 1 var(--type-data); font-variant-numeric: var(--figures-competitive); margin: 0 0 var(--space-3); }
 .dataSample span { color: var(--color-text-muted); font-size: 0.5em; }
+.typeNotes { margin-top: var(--space-3); }
+.headingSample { font: var(--weight-heading) var(--text-section-title) / var(--leading-heading) var(--type-heading); margin: 0 0 var(--space-2); }
+.bodySample { font-size: var(--text-body); line-height: var(--leading-body); margin: 0 0 var(--space-2); }
+
+.layoutDescription { line-height: var(--leading-body); color: var(--color-text-muted); }
+.ruler {
+  grid-template-rows: var(--space-10);
+  grid-auto-rows: 0;
+  overflow: hidden;
+  margin: var(--space-4) 0;
+}
+.ruler span {
+  background: color-mix(in srgb, var(--color-lol) 18%, var(--color-surface));
+  box-shadow: inset 1px 0 var(--color-lol);
+}
+.containerRoles { display: flex; flex-wrap: wrap; gap: var(--space-4) var(--space-8); }
+.containerRoles dt { font-weight: var(--weight-data); }
+.containerRoles dd { margin: 0; color: var(--color-text-muted); font-size: var(--text-label); }
 
 .spacing { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--space-4); }
 .spacing li {
