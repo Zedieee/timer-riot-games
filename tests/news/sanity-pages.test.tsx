@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import NewsPage from '@/app/news/page';
-import ArticlePage, { generateMetadata } from '@/app/news/[slug]/page';
+import NewsPage from '@/app/(site)/news/page';
+import ArticlePage, { generateMetadata } from '@/app/(site)/news/[slug]/page';
 import { fetchSanity } from '@/lib/sanity/client';
 import { articleBySlugQuery, articlesByCategoryCountQuery, articlesByCategoryQuery, relatedArticlesQuery, type SanityArticle } from '@/lib/sanity/queries';
 import { isSanityConfigured } from '@/sanity/env';

@@ -1,7 +1,5 @@
 import type { Metadata } from "next";
 import { Instrument_Serif, Outfit } from "next/font/google";
-import { Analytics } from '@vercel/analytics/react';
-import AnnouncementBanner from "./components/AnnouncementBanner";
 import { SiteThemeSync } from './components/SiteTheme';
 import { THEME_BOOT_SCRIPT, THEME_CHROME_COLORS } from '@/lib/site-theme';
 import { SITE_NAME, SITE_URL, shareImage } from "@/lib/seo/site";
@@ -79,22 +77,14 @@ export default function RootLayout({
   return (
     <html lang="en" className={legacyTokens.scope} suppressHydrationWarning>
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta id="site-theme-color" name="theme-color" content={THEME_CHROME_COLORS.dark} suppressHydrationWarning />
         <script id="site-theme-init" dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
-        <script 
-          async 
-          src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5585795767613821"
-          crossOrigin="anonymous"
-        />
       </head>
       <body
         className={`${outfit.variable} ${display.variable} antialiased`}
       >
         <SiteThemeSync />
-        <AnnouncementBanner />
         {children}
-        <Analytics />
       </body>
     </html>
   );

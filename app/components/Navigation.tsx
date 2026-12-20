@@ -239,7 +239,7 @@ function NavigationForPath({ pathname }: { pathname: string }) {
   const [mobileSection, setMobileSection] = useState<string | null>(null);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-site-contrast/10 bg-site-canvas/90 backdrop-blur-xl">
+    <nav aria-label="Main navigation" className="sticky top-0 z-50 border-b border-site-contrast/10 bg-site-canvas/90 backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-6 py-4 sm:px-8">
         <div className="flex items-center justify-between gap-4">
           <Link href="/" className="font-display shrink-0 text-[1.7rem] italic leading-none text-site-text">
@@ -309,6 +309,7 @@ function NavigationForPath({ pathname }: { pathname: string }) {
                     <button
                       type="button"
                       onClick={() => setMobileSection(expanded ? null : group.id)}
+                      aria-expanded={expanded}
                       className={`flex w-full items-center justify-between px-3 py-2 text-sm font-medium ${
                         active ? 'text-site-accent' : 'text-site-muted'
                       }`}

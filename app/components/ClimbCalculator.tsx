@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import Navigation from '@/app/components/Navigation';
 import SideRailAds from '@/app/components/SideRailAds';
 import RankEmblem from '@/app/components/RankEmblem';
 import {
@@ -313,8 +312,7 @@ export default function ClimbCalculator({
 
 
   return (
-    <div className="min-h-screen bg-site-canvas">
-      <Navigation />
+    <div className="flex-1 bg-site-canvas">
       <SideRailAds />
 
       <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
@@ -631,9 +629,6 @@ export default function ClimbCalculator({
         </div>
       </main>
 
-      <footer className="mt-10 border-t border-site-contrast/10 py-8 text-center text-xs text-site-dim">
-        © {new Date().getFullYear()} End of Season Tracker
-      </footer>
     </div>
   );
 }

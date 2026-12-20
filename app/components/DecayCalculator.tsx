@@ -2,10 +2,8 @@
 
 import Image from 'next/image';
 import { useEffect, useMemo, useRef, useState } from 'react';
-import Navigation from '@/app/components/Navigation';
 import SideRailAds from '@/app/components/SideRailAds';
 import RankEmblem from '@/app/components/RankEmblem';
-import SupportButton from '@/app/components/SupportButton';
 import { getRankEmblemUrl, getTierTheme } from '@/lib/decay/rankAssets';
 import {
   groupSavedAccounts,
@@ -584,8 +582,7 @@ export default function DecayCalculator({
   }, [savedPlayers, gameName]);
 
   return (
-    <div className="min-h-screen bg-site-canvas">
-      <Navigation />
+    <div className="flex-1 bg-site-canvas">
       <SideRailAds />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
@@ -796,12 +793,6 @@ export default function DecayCalculator({
         </details>
       </main>
 
-      <footer className="mt-10 border-t border-site-contrast/10 py-6 text-center text-xs text-site-dim">
-        <div className="mb-3">
-          <SupportButton />
-        </div>
-        <p>© {new Date().getFullYear()} LoL Season Timer · Not affiliated with Riot Games</p>
-      </footer>
     </div>
   );
 }

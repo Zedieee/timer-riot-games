@@ -1,7 +1,10 @@
 'use client';
 
-import { useState } from 'react';
-import Navigation from '../../components/Navigation';
+import { useState, useSyncExternalStore } from 'react';
+
+const subscribeOrigin = () => () => {};
+const getOrigin = () => window.location.origin;
+const getServerOrigin = () => 'https://endofseasontracker.com';
 
 export default function EmbedConfigPage() {
   const [width, setWidth] = useState(600);
@@ -10,9 +13,7 @@ export default function EmbedConfigPage() {
   const [targetOption, setTargetOption] = useState<'season' | 'current' | 'split1' | 'split2' | 'split3'>('season');
   const [refreshKey, setRefreshKey] = useState(0);
 
-  const baseUrl = typeof window !== 'undefined' 
-    ? window.location.origin 
-    : 'https://endofseasontracker.com';
+  const baseUrl = useSyncExternalStore(subscribeOrigin, getOrigin, getServerOrigin);
   const splitQuery = targetOption === 'current'
     ? '&split=current'
     : targetOption === 'split1'
@@ -23,9 +24,9 @@ export default function EmbedConfigPage() {
     ? '&split=3'
     : '';
 
-  const embedUrl = `${baseUrl}/embed?transparent=${transparent ? '1' : '0'}${splitQuery}`;
-  const previewUrl = `${embedUrl}&_t=${refreshKey}`;
-  const embedCode = `<iframe src="${embedUrl}" width="${width}" height="${height}" frameborder="0"></iframe>`;
+  const embedPath = `/embed?transparent=${transparent ? '1' : '0'}${splitQuery}`;
+  const previewUrl = `${embedPath}&_t=${refreshKey}`;
+  const embedCode = `<iframe src="${baseUrl}${embedPath}" width="${width}" height="${height}" frameborder="0"></iframe>`;
 
   const copyToClipboard = () => {
     navigator.clipboard.writeText(embedCode);
@@ -33,8 +34,7 @@ export default function EmbedConfigPage() {
   };
 
   return (
-    <div className="min-h-screen bg-site-canvas text-site-text">
-      <Navigation />
+    <div className="flex-1 bg-site-canvas text-site-text">
 
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12 sm:py-16">
         {/* Título */}

@@ -1,10 +1,10 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import RankedTransition from '@/app/components/RankedTransition';
-import NaPage, { generateMetadata as naMetadata } from '@/app/lol-season-end-na/page';
-import LanPage from '@/app/lol-season-end-lan/page';
-import EuwPage from '@/app/lol-season-end-euw/page';
-import ResetPage, { generateMetadata as resetMetadata } from '@/app/lol-ranked-reset/page';
+import NaPage, { generateMetadata as naMetadata } from '@/app/(site)/lol-season-end-na/page';
+import LanPage from '@/app/(site)/lol-season-end-lan/page';
+import EuwPage from '@/app/(site)/lol-season-end-euw/page';
+import ResetPage, { generateMetadata as resetMetadata } from '@/app/(site)/lol-ranked-reset/page';
 import { getRanked2026Schedule, getRankedEventStatus, getRegionalSeason } from '@/lib/riot/ranked-calendar';
 
 vi.mock('@/app/api/lib/getSeasonData', () => ({

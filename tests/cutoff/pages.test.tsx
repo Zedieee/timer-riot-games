@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import LolCutoffPage, { generateMetadata as lolMetadata } from '@/app/lp-cutoff/[region]/[tier]/page';
-import TftCutoffPage, { generateMetadata as tftMetadata } from '@/app/tft-lp-cutoff/[region]/[tier]/page';
+import LolCutoffPage, { generateMetadata as lolMetadata } from '@/app/(site)/lp-cutoff/[region]/[tier]/page';
+import TftCutoffPage, { generateMetadata as tftMetadata } from '@/app/(site)/tft-lp-cutoff/[region]/[tier]/page';
 import { getCutoffSnapshots } from '@/lib/cutoff/storage';
 
 vi.mock('@/lib/cutoff/storage', () => ({ getCutoffSnapshots: vi.fn() }));

@@ -22,7 +22,7 @@ Stack y convenciones clave
 - Cron jobs & despliegue: revisa `vercel.json` y las rutas en `app/api/cron`.
 
 Dónde mirar primero
-- Página principal y rutas: `app/page.tsx`, `app/layout.tsx`, `app/api/*`.
+- Página principal y rutas: `app/(site)/page.tsx`, `app/(site)/layout.tsx`, `app/layout.tsx`, `app/api/*`.
 - Componentes reutilizables: `app/components/`.
 - Lógica de scraping y utilidades: `lib/` (p. ej. `riot-news-scraper.ts`, `scraper.ts`).
 - Configuración y scripts: `package.json`, `next.config.ts`, `eslint.config.mjs`.

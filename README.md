@@ -403,7 +403,7 @@ Edita `app/components/CountdownTimer.tsx` para personalizar:
 ### Cambiar el fondo
 
 1. Añade una imagen a `public/lol-background.jpg`
-2. O modifica las clases de Tailwind en `app/page.tsx`
+2. O modifica las clases de Tailwind en `app/(site)/page.tsx`
 
 ## 🐛 Solución de problemas
 

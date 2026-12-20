@@ -31,7 +31,7 @@ Reemplaza `ca-pub-XXXXXXXXXXXXXXXX` con tu ID real.
 2. Agrega nueva variable:
    - **Name**: `NEXT_PUBLIC_ADSENSE_CLIENT_ID`
    - **Value**: `ca-pub-XXXXXXXXXXXXXXXX`
-   - **Environment**: Production, Preview, Development
+   - **Environment**: Production. Para pruebas, usa un entorno aislado con un valor ficticio y las solicitudes al proveedor simuladas.
 3. Click **Save**
 4. **Redeploy** tu proyecto
 
@@ -49,14 +49,7 @@ Después de verificar tu sitio en AdSense:
    
 3. Repite para "Right Sidebar"
 
-4. Actualiza en `app/page.tsx`:
-```tsx
-// Línea 22
-adSlot="TU-AD-SLOT-IZQUIERDO"
-
-// Línea 33
-adSlot="TU-AD-SLOT-DERECHO"
-```
+4. Actualiza los IDs de las dos posiciones en `app/components/SideRailAds.tsx`. La carga del script toma el identificador de cliente en `app/components/PublicSiteLayout.tsx`.
 
 ---
 
@@ -73,7 +66,7 @@ adSlot="TU-AD-SLOT-DERECHO"
 ## 🎨 Diseño Implementado
 
 - ✅ Banners verticales en los laterales (estilo Fortnite)
-- ✅ Solo visibles en pantallas grandes (`xl:` breakpoint)
+- ✅ Solo visibles con al menos 1.680 px de ancho y 640 px de alto
 - ✅ Fondo semi-transparente con blur
 - ✅ Centrados verticalmente
 - ✅ No interfieren con el contenido principal
