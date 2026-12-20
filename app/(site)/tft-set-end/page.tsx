@@ -1,7 +1,6 @@
 import type { Metadata } from 'next';
-import CountdownTimer from '@/app/components/CountdownTimer';
-import SideRailAds from '@/app/components/SideRailAds';
-import TftJsonLd from '@/app/components/TftJsonLd';
+import TftLanding from '@/app/components/TftLanding';
+import styles from '@/app/components/RankedLanding.module.css';
 import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
 import { getTftSeasonData } from '@/app/api/lib/getTftSeasonData';
 import { shareImage } from '@/lib/seo/site';
@@ -47,74 +46,52 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
+const questions = [
+  {
+    question: 'Will the next set start immediately?',
+    answer:
+      'TFT sets usually swap within a couple of days after the end date while the patch rolls out globally. Expect a brief downtime and then placements for the new set.',
+  },
+  {
+    question: 'Do ranks reset for every set?',
+    answer:
+      'Yes. Each set applies a soft reset to your rank and requires new placement matches. Your previous MMR influences your starting point.',
+  },
+  {
+    question: 'Where can I see League timers?',
+    answer: "For Summoner's Rift, use the LoL season end countdown or the ranked reset timer.",
+    links: (
+      <>For Summoner&apos;s Rift, use the <Link href="/lol-season-end">LoL season end countdown</Link> or the{' '}
+        <Link href="/lol-ranked-reset">ranked reset timer</Link>.</>
+    ),
+  },
+];
+
 export default async function TftSetEndPage() {
-  const { startDate, endDate, endDateEstimated, seasonName, setName, setNumber } = await getTftSeasonData();
-  const endLabel = new Date(endDate).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'America/Los_Angeles' });
-  const lastUpdatedLabel = new Date().toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  const set = await getTftSeasonData();
 
   return (
-    <div className="flex-1 bg-site-canvas flex flex-col">
-      <TftJsonLd seasonName={setName} startDate={startDate} />
-      <FaqJsonLd
-        items={[
-          {
-            question: 'Will the next set start immediately?',
-            answer:
-              'TFT sets usually swap within a couple of days after the end date while the patch rolls out globally. Expect a brief downtime and then placements for the new set.',
-          },
-          {
-            question: 'Do ranks reset for every set?',
-            answer:
-              'Yes. Each set applies a soft reset to your rank and requires new placement matches. Your previous MMR influences your starting point.',
-          },
-          {
-            question: 'Where can I see League timers?',
-            answer:
-              "For Summoner's Rift, use the LoL season end countdown or the ranked reset timer.",
-          },
-        ]}
-      />
-
-      <SideRailAds />
-
-      <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-site-text tracking-tight mb-3">When does the current TFT set end?</h1>
-          <p className="text-site-muted max-w-3xl mx-auto text-sm md:text-base leading-relaxed">The current Teamfight Tactics set (Set {setNumber}: {setName}) {endDateEstimated ? 'is estimated to end on' : 'is scheduled to end on'} <strong className="text-site-text font-semibold">{endLabel}</strong>. Check the official patch notes for rollout timing on your server.</p>
-        </section>
-
-        <CountdownTimer startDate={startDate} endDate={endDate} seasonName={seasonName} />
-        </div>
-
-        <section className="mt-8 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">Why this matters</h2>
-          <ul className="space-y-3 text-sm text-site-muted">
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Rank rewards lock in when the set ends—secure your tier before the reset.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Balance changes and a new mechanic usually arrive with the next set launch.</li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Use the timer in your stream overlays or guides—check the <Link href="/embed/config" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">embed configurator</Link>.</li>
+    <TftLanding path="/tft-set-end" set={set} now={new Date().getTime()}>
+      <FaqJsonLd items={questions} />
+      <div className={styles.columns}>
+        <section className={styles.section}>
+          <h2>Why this matters</h2>
+          <ul className="space-y-3">
+            <li>Rank rewards lock in when the set ends. Secure your tier before the reset.</li>
+            <li>Balance changes and a new mechanic usually arrive with the next set launch.</li>
+            <li>For League of Legends countdowns in stream overlays or guides, use the{' '}
+              <Link href="/embed/config">embed configurator</Link>.</li>
           </ul>
         </section>
-
-        <section className="mt-10 bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">FAQ</h2>
-          <div className="space-y-5">
-            <div>
-              <h3 className="text-base font-semibold text-site-text mb-2">Will the next set start immediately?</h3>
-              <p className="text-site-muted text-[0.95rem] leading-relaxed">TFT sets usually swap within a couple of days after the end date while the patch rolls out globally. Expect a brief downtime and then placements for the new set.</p>
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-site-text mb-2">Do ranks reset for every set?</h3>
-              <p className="text-site-muted text-[0.95rem] leading-relaxed">Yes. Each set applies a soft reset to your rank and requires new placement matches. Your previous MMR influences your starting point.</p>
-            </div>
-            <div>
-              <h3 className="text-base font-semibold text-site-text mb-2">Where can I see League timers?</h3>
-              <p className="text-site-muted text-[0.95rem] leading-relaxed">For Summoner&apos;s Rift, use the <Link href="/lol-season-end" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">LoL season end countdown</Link> or the <Link href="/lol-ranked-reset" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">ranked reset timer</Link>.</p>
-            </div>
+        <section className={styles.section}>
+          <h2>FAQ</h2>
+          <div className={styles.faq}>
+            {questions.map(({ question, answer, links }) => (
+              <div key={question}><h3>{question}</h3><p>{links ?? answer}</p></div>
+            ))}
           </div>
         </section>
-
-        <p className="text-center text-[11px] text-site-dim mt-10">Last updated: {lastUpdatedLabel}</p>
-      </main>
-    </div>
+      </div>
+    </TftLanding>
   );
 }

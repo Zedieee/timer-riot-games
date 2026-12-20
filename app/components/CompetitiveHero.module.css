@@ -16,6 +16,15 @@
   background: linear-gradient(90deg, #101722f5 5%, #101722df 34%, #1017224d 100%),
     linear-gradient(0deg, #101722c2, transparent 65%);
 }
+.hero[data-game="tft"]::before {
+  background: linear-gradient(90deg, #0d0c22ed, #110e2bc9 32%, #100c2414 75%),
+    linear-gradient(0deg, #0d09285c, transparent 45%);
+}
+@media (max-width: 899px) {
+  .hero[data-game="tft"]::before {
+    background: linear-gradient(95deg, #0d0c22e6, #110c2c80), linear-gradient(0deg, transparent 40%, #0c082c66);
+  }
+}
 .grid {
   --layout-max: 1400px;
   display: grid;
