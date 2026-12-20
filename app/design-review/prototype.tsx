@@ -143,8 +143,9 @@ function Timer({ direction, region, onRegion }: { direction: Direction; region: 
   );
 }
 
-function Home({ direction, theme, region, initialRegion, clock, onRegion }: {
-  direction: Direction; theme: Theme; region: Region; initialRegion: Region; clock: PreviewClock; onRegion: (value: Region) => void;
+function Home({ direction, theme, region, initialRegion, clock, splitMotion, onRegion }: {
+  direction: Direction; theme: Theme; region: Region; initialRegion: Region; clock: PreviewClock; splitMotion: boolean;
+  onRegion: (value: Region) => void;
 }) {
   const grid = direction === 'a' ? ' ' + layout.grid : '';
   return (
@@ -159,7 +160,7 @@ function Home({ direction, theme, region, initialRegion, clock, onRegion }: {
             <Link className={styles.heroLink} href={cutoffPath(direction, theme, region)}>View LP cutoffs <span aria-hidden="true">→</span></Link>
           </div>
           {direction === 'a' ? (
-            <RankedPreviewCountdown region={region} initialRegion={initialRegion} clock={clock}
+            <RankedPreviewCountdown region={region} initialRegion={initialRegion} clock={clock} splitMotion={splitMotion}
               serverControl={<RegionControl direction="a" id="timer-server" value={region} onChange={onRegion} />} />
           ) : <Timer direction={direction} region={region} onRegion={onRegion} />}
         </div>
@@ -387,21 +388,22 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
   );
 }
 
-export default function Prototype({ direction, screen, theme, directionName, initialRegion, initialTier, initialGame, initialMobile, clock }: {
+export default function Prototype({ direction, screen, theme, directionName, initialRegion, initialTier, initialGame, initialMobile, clock, splitMotion }: {
   direction: Direction; screen: Screen; theme: Theme; directionName: string;
-  initialRegion: Region; initialTier: Tier; initialGame: Game; initialMobile: boolean; clock: PreviewClock;
+  initialRegion: Region; initialTier: Tier; initialGame: Game; initialMobile: boolean; clock: PreviewClock; splitMotion: boolean;
 }) {
   const [region, setRegion] = useState(initialRegion);
   const [tier, setTier] = useState(initialTier);
   const [game, setGame] = useState(initialGame);
   const [mobile, setMobile] = useState(initialMobile);
-  function routeFor(nextDirection: Direction, nextScreen: Screen, nextTheme: Theme, nextClock = clock) {
+  function routeFor(nextDirection: Direction, nextScreen: Screen, nextTheme: Theme, nextClock = clock, nextSplitMotion = splitMotion) {
     const query = new URLSearchParams();
     if (region !== 'NA') query.set('region', region);
     if (tier !== 'Challenger') query.set('tier', tier.toLowerCase());
     if (game !== 'LoL') query.set('game', 'tft');
     if (mobile) query.set('viewport', 'mobile');
     if (nextDirection === 'a' && nextScreen === 'home' && nextClock !== 'default') query.set('clock', nextClock);
+    if (nextDirection === 'a' && nextScreen === 'home' && nextSplitMotion) query.set('splitMotion', 'gsap');
     return previewPath(nextDirection, nextScreen, nextTheme) + (query.size ? '?' + query : '');
   }
   return (
@@ -431,6 +433,11 @@ export default function Prototype({ direction, screen, theme, directionName, ini
               {clock === 'default' ? 'Preview closing' : 'Reset sample clock'}
             </Link>
           )}
+          {direction === 'a' && screen === 'home' && (
+            <Link className={styles.mobileSwitch} href={routeFor('a', 'home', theme, clock, !splitMotion)}>
+              {splitMotion ? 'Disable GSAP pilot' : 'Enable GSAP pilot'}
+            </Link>
+          )}
         </div>
         <span className={styles.sampleLabel}>Sample data</span>
       </header>
@@ -453,7 +460,7 @@ export default function Prototype({ direction, screen, theme, directionName, ini
           </header>}
           <main id="prototype-content" tabIndex={-1}>
             {screen === 'home'
-              ? <Home direction={direction} theme={theme} region={region} initialRegion={initialRegion} clock={clock} onRegion={setRegion} />
+              ? <Home direction={direction} theme={theme} region={region} initialRegion={initialRegion} clock={clock} splitMotion={splitMotion} onRegion={setRegion} />
               : <Cutoff direction={direction} region={region} onRegion={setRegion} tier={tier} onTier={setTier} game={game} onGame={setGame} />}
           </main>
           <footer className={layout.container + ' ' + styles.siteFooter}><span>End of Season Tracker</span><Link href="/design-review">Design review</Link></footer>

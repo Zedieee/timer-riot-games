@@ -17,7 +17,7 @@ export function generateStaticParams() {
 
 export default async function PrototypePage({ params, searchParams }: {
   params: Promise<{ direction: string; screen: string; theme: string }>;
-  searchParams: Promise<{ region?: string; tier?: string; game?: string; viewport?: string; clock?: string }>;
+  searchParams: Promise<{ region?: string; tier?: string; game?: string; viewport?: string; clock?: string; splitMotion?: string }>;
 }) {
   const route = await params;
   const direction = directions.find((option) => option === route.direction);
@@ -28,8 +28,9 @@ export default async function PrototypePage({ params, searchParams }: {
   const query = await searchParams;
   const region = query.region === 'EUW' || query.region === 'LAN' ? query.region : 'NA';
   const clock = previewClocks.find((option) => option === query.clock) ?? 'default';
-  return <Prototype key={[direction, screen, theme, query.region, query.tier, query.game, query.viewport, clock].join('/')}
+  const splitMotion = direction === 'a' && screen === 'home' && query.splitMotion === 'gsap';
+  return <Prototype key={[direction, screen, theme, query.region, query.tier, query.game, query.viewport, clock, splitMotion].join('/')}
     direction={direction} screen={screen} theme={theme} directionName={directionsInfo[direction].name}
     initialRegion={region} clock={clock} initialTier={query.tier === 'grandmaster' ? 'Grandmaster' : 'Challenger'}
-    initialGame={query.game === 'tft' ? 'TFT' : 'LoL'} initialMobile={query.viewport === 'mobile'} />;
+    initialGame={query.game === 'tft' ? 'TFT' : 'LoL'} initialMobile={query.viewport === 'mobile'} splitMotion={splitMotion} />;
 }

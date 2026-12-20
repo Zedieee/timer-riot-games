@@ -1,12 +1,14 @@
 import styles from './countdown.module.css';
 import type { countdownState } from './countdown-state';
+import type { Ref } from 'react';
 
-export function CountdownDigits({ units, className }: {
+export function CountdownDigits({ units, className, ref }: {
   units: ReturnType<typeof countdownState>['units'];
   className?: string;
+  ref?: Ref<HTMLDivElement>;
 }) {
   return (
-    <div role="timer" aria-live="off" className={className}>
+    <div ref={ref} role="timer" aria-live="off" className={className}>
       {units.map(({ label, value }) => {
         const formatted = String(value).padStart(2, '0');
         return (

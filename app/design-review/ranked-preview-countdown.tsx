@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { CountdownDigits, CountdownProgress } from '../design-system/countdown';
 import { countdownState } from '../design-system/countdown-state';
 import { ChoiceGroup } from '../design-system/controls';
@@ -9,6 +9,7 @@ import {
   type PreviewClock, type RankedBracket, type RankedPeriod,
 } from './ranked-preview-clock';
 import type { Region } from './variants';
+import { useSplitMotion } from './use-split-motion';
 import styles from './prototype.module.css';
 
 const brackets = [{ value: 'ranked', label: 'Ranked' }, { value: 'master', label: 'Master+' }] as const;
@@ -17,15 +18,18 @@ const periods = [
   ...rankedSplits.map(({ number }) => ({ value: number, label: 'Split ' + number })),
 ];
 
-export function RankedPreviewCountdown({ region, initialRegion, clock, serverControl }: {
+export function RankedPreviewCountdown({ region, initialRegion, clock, serverControl, splitMotion }: {
   region: Region;
   initialRegion: Region;
   clock: PreviewClock;
   serverControl: ReactNode;
+  splitMotion: boolean;
 }) {
   const [period, setPeriod] = useState<RankedPeriod>(clock.startsWith('split-') ? Number(clock.at(-1)) : 'season');
   const [bracket, setBracket] = useState<RankedBracket>(clock === 'master' ? 'master' : 'ranked');
   const [now, setNow] = useState(() => getPreviewStart(clock, initialRegion));
+  const digits = useRef<HTMLDivElement>(null);
+  useSplitMotion(splitMotion, period, digits);
 
   useEffect(() => {
     const start = getPreviewStart(clock, initialRegion);
@@ -59,7 +63,7 @@ export function RankedPreviewCountdown({ region, initialRegion, clock, serverCon
         </div>
         <span className={styles.regionCode}>{region}</span>
       </div>
-      <CountdownDigits units={state.units} className={styles.digits} />
+      <CountdownDigits ref={digits} units={state.units} className={styles.digits} />
       <div className={styles.rankedProgress}>
         <CountdownProgress label={period === 'season' ? 'Season progress' : 'Split ' + period + ' progress'} value={state.progress} />
       </div>
