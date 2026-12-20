@@ -35,7 +35,7 @@
 .section { padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-border); }
 .section :is(p, li) { color: var(--color-text-muted); font-size: var(--text-body); line-height: var(--leading-body); }
 .section p { max-inline-size: var(--layout-measure); }
-.section a { color: var(--color-text); text-decoration-color: var(--color-game); }
+.section a { color: var(--color-text); text-decoration: underline var(--color-game); text-underline-offset: 0.25em; }
 .section a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .faq { display: grid; gap: var(--space-4); }
 .faq > div + div { border-block-start: 1px solid var(--color-border); padding-block-start: var(--space-4); }

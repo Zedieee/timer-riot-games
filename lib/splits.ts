@@ -5,10 +5,9 @@ export function getSplitByNumber(splits?: Split[], splitNumber?: number): Split 
   return splits.find((split) => split.splitNumber === splitNumber) || null;
 }
 
-export function getActiveOrNextSplit(splits?: Split[]): Split | null {
+export function getActiveOrNextSplit(splits?: Split[], now = new Date()): Split | null {
   if (!splits || splits.length === 0) return null;
 
-  const now = new Date();
   const active = splits.find((split) => {
     const start = new Date(split.startDate);
     const end = new Date(split.endDate);

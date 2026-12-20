@@ -1,137 +1,82 @@
-import { RANKED_2026_REWARDS } from '@/lib/riot/ranked-rewards';
 import Link from 'next/link';
-import type { FaqItem } from '@/lib/seo/faq-json-ld';
+import type { SeasonData } from '@/app/api/lib/getSeasonData';
+import { RANKED_2026_REWARDS } from '@/lib/riot/ranked-rewards';
+import type { RankedRegion } from '@/lib/riot/ranked-calendar';
 import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
-import type { RegionCode } from '@/lib/seo/season-landing';
+import { buildRegionFaqItems, describeRankedSeason } from '@/lib/seo/season-landing';
+import CompetitiveHero from './CompetitiveHero';
+import RankedSeasonCountdown from './RankedSeasonCountdown';
+import SideRailAds from './SideRailAds';
+import layout from '../design-system/legacy-layout.module.css';
+import styles from './RankedLanding.module.css';
 
-const regionLabels: Record<RegionCode, string> = {
-  na: 'North America (NA)',
-  euw: 'Europe West (EUW)',
-  lan: 'Latin America North (LAN)',
-};
+const regions = {
+  NA: { label: 'North America (NA)', locale: 'en-US', others: ['EUW', 'LAN'] },
+  LAN: { label: 'Latin America North (LAN)', locale: 'en-US', others: ['NA', 'EUW'] },
+  EUW: { label: 'Europe West (EUW)', locale: 'en-GB', others: ['NA', 'LAN'] },
+} as const;
 
-const otherRegions: Record<RegionCode, { code: RegionCode; href: string; label: string }[]> = {
-  na: [
-    { code: 'euw', href: '/lol-season-end-euw', label: 'EUW' },
-    { code: 'lan', href: '/lol-season-end-lan', label: 'LAN' },
-  ],
-  euw: [
-    { code: 'na', href: '/lol-season-end-na', label: 'NA' },
-    { code: 'lan', href: '/lol-season-end-lan', label: 'LAN' },
-  ],
-  lan: [
-    { code: 'na', href: '/lol-season-end-na', label: 'NA' },
-    { code: 'euw', href: '/lol-season-end-euw', label: 'EUW' },
-  ],
-};
-
-interface RegionSeasonEndSectionsProps {
-  region: RegionCode;
-  endLabel: string;
-  localTimeLabel: string;
-  seasonName: string;
-  faqItems: FaqItem[];
-}
-
-export default function RegionSeasonEndSections({
-  region,
-  endLabel,
-  localTimeLabel,
-  seasonName,
-  faqItems,
-}: RegionSeasonEndSectionsProps) {
-  const regionLabel = regionLabels[region];
+export default function RegionSeasonEndSections({ region, season, now }: {
+  region: RankedRegion;
+  season: SeasonData;
+  now: number;
+}) {
+  const { label, locale, others } = regions[region];
+  const description = describeRankedSeason(season, new Date(now), region, locale);
+  const faqItems = buildRegionFaqItems({ region, season: description });
 
   return (
-    <>
+    <main className={styles.page}>
       <FaqJsonLd items={faqItems} />
+      <SideRailAds />
+      <CompetitiveHero size="landing" title={`When does the LoL season end in ${region}?`}
+        summary={description.summary} action={{ href: '/lol-season-end', label: 'Compare server deadlines' }}>
+        <RankedSeasonCountdown season={season} fixedRegion={region} initialNow={now} appearance="legacy" />
+      </CompetitiveHero>
 
-      <section className="mt-8 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">Quick answers</h2>
-        <ul className="grid md:grid-cols-3 gap-4 text-sm text-site-muted">
-          <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">
-            {regionLabel} cutoff date: {endLabel}
-          </li>
-          <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">
-            Local cutoff: {localTimeLabel}
-          </li>
-          <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">
-            Ranked season: {seasonName}
-          </li>
-        </ul>
-      </section>
-
-      <div className="mt-12 grid md:grid-cols-2 gap-8">
-        <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
-            {regionLabel} cutoff
-          </h2>
-          <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">
-            The season cutoff for {regionLabel} is <strong className="text-site-text font-semibold">{localTimeLabel}</strong>.
-          </p>
-          <p className="text-site-muted text-[0.95rem] leading-relaxed">
-            Need the global overview? See the{' '}
-            <Link href="/lol-season-end" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
-              main season end countdown
-            </Link>{' '}
-            or the{' '}
-            <Link href="/lol-ranked-reset" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
-              ranked reset and queue reopening
-            </Link>
-            .
-          </p>
+      <div className={layout.container + ' ' + styles.content}>
+        <section>
+          <h2>Quick answers</h2>
+          <dl className={styles.facts}>
+            <div><dt>{label} cutoff date</dt><dd>{description.endLabel}</dd></div>
+            <div><dt>Local cutoff</dt><dd>{description.cutoffLabel}</dd></div>
+            <div><dt>Ranked season</dt><dd>{season.seasonName}</dd></div>
+          </dl>
         </section>
 
-        <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">Before the timer hits zero</h2>
-          <ul className="space-y-3 text-site-muted text-[0.95rem]">
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">
-              {RANKED_2026_REWARDS.eligibility}
-            </li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">
-              Finish split milestones before the active split ends.
-            </li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">
-              Use the{' '}
-              <Link href="/rank-rush" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
-                Rank Rush checklist
-              </Link>{' '}
-              for a last-week climb plan.
-            </li>
-          </ul>
+        <div className={styles.columns}>
+          <section className={styles.section}>
+            <h2>{label} cutoff</h2>
+            <p className="mb-3">The season cutoff for {label} is <strong>{description.cutoffLabel}</strong>.</p>
+            <p>Need the global overview? See the <Link href="/lol-season-end">main season end countdown</Link> or the{' '}
+              <Link href="/lol-ranked-reset">ranked reset and queue reopening</Link>.</p>
+          </section>
+          <section className={styles.section}>
+            <h2>Before the timer hits zero</h2>
+            <ul className="space-y-3">
+              <li>{RANKED_2026_REWARDS.eligibility}</li>
+              <li>Finish split milestones before the active split ends.</li>
+              <li>Use the <Link href="/rank-rush">Rank Rush checklist</Link> for a last-week climb plan.</li>
+            </ul>
+          </section>
+        </div>
+
+        <section className={styles.section}>
+          <h2>FAQ</h2>
+          <div className={styles.faq}>
+            {faqItems.map(({ question, answer }) => (
+              <div key={question}><h3>{question}</h3><p>{answer}</p></div>
+            ))}
+          </div>
+        </section>
+
+        <section className={styles.section}>
+          <h2>Other regions</h2>
+          <p>Switch to <Link href={`/lol-season-end-${others[0].toLowerCase()}`}>{others[0]}</Link> or{' '}
+            <Link href={`/lol-season-end-${others[1].toLowerCase()}`}>{others[1]}</Link>. For all regions, use the{' '}
+            <Link href="/lol-season-end">regional countdown selector</Link>.</p>
         </section>
       </div>
-
-      <section className="mt-12 bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-        <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">FAQ</h2>
-        <div className="space-y-5">
-          {faqItems.map((item) => (
-            <div key={item.question}>
-              <h3 className="text-base font-semibold text-site-text mb-2">{item.question}</h3>
-              <p className="text-site-muted text-[0.95rem] leading-relaxed">{item.answer}</p>
-            </div>
-          ))}
-        </div>
-      </section>
-
-      <section className="mt-8 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">Other regions</h2>
-        <p className="text-sm text-site-muted leading-relaxed">
-          {otherRegions[region].map((other, index) => (
-            <span key={other.href}>
-              {index > 0 ? ' or ' : 'Switch to '}
-              <Link href={other.href} className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
-                {other.label}
-              </Link>
-            </span>
-          ))}
-          . For all regions, use the{' '}
-          <Link href="/lol-season-end" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
-            regional countdown selector
-          </Link>
-          .
-        </p>
-      </section>
-    </>
+    </main>
   );
 }

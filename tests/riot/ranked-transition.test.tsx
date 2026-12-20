@@ -78,7 +78,8 @@ describe('regional season pages', () => {
     vi.setSystemTime(new Date('2027-01-07T06:30:00Z'));
     try {
       const na = renderToStaticMarkup(await NaPage());
-      expect(na).toContain('until season ends');
+      expect(na).toContain('Ranked closes in');
+      expect(na).toContain('dateTime="2027-01-07T07:59:59.000Z"');
       expect(na).not.toContain('Ranked 2026 has ended');
       const lan = renderToStaticMarkup(await LanPage());
       const euw = renderToStaticMarkup(await EuwPage());
