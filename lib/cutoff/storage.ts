@@ -38,7 +38,7 @@ export async function saveCutoffSnapshot(
   }
 }
 
-type CutoffHistory = {
+export type CutoffHistory = {
   snapshots: CutoffSnapshot[];
   status: 'available' | 'empty' | 'unavailable';
 };
