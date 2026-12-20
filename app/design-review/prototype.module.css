@@ -194,6 +194,8 @@
 .preview[data-direction="c"] .filters { grid-template-columns: 1fr; align-self: start; }
 .cutoffMain { display: grid; gap: 16px; min-width: 0; }
 .metrics { display: grid; grid-template-columns: 1.35fr repeat(3, 1fr); padding: var(--space-3); gap: var(--space-3); }
+.legacyStats { margin: 0; }
+.sampleSeries { max-inline-size: 240px; margin-block-end: var(--space-4); }
 .primaryMetric, .metric { min-width: 0; border-radius: 7px; padding: clamp(9px, 1.6cqw, 20px); }
 .primaryMetric { display: flex; align-items: center; gap: 8px; background: var(--color-surface-raised); }
 .primaryMetric .emblem { width: clamp(42px, 6cqw, 86px); height: auto; }

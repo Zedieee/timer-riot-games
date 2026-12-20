@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { previewPath, type Direction, type Game, type Region, type Screen, type Theme, type Tier } from './variants';
 import designTokens from '../design-system/competitive-legacy.module.css';
 import { ChoiceGroup, SelectField } from '../design-system/controls';
+import { HistoryFigure, Stat, Trend } from '../design-system/data-display';
 import { Badge } from '../design-system/feedback';
 import layout from '../design-system/legacy-layout.module.css';
 import styles from './prototype.module.css';
@@ -280,14 +281,20 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
   tier: Tier; onTier: (value: Tier) => void;
 }) {
   const [range, setRange] = useState<Range>(30);
+  const [sample, setSample] = useState('rising');
   const base = regions[region][tier === 'Challenger' ? 'challenger' : 'grandmaster'];
   const cutoff = game === 'LoL' ? base : Math.round(base * 0.53);
   const players = game === 'LoL' ? (tier === 'Challenger' ? 300 : 700) : (tier === 'Challenger' ? 250 : 500);
-  const observations = historyOffsets.map((offset, index) => ({
-    lp: cutoff + (game === 'LoL' ? offset : Math.round(offset * 0.65)),
-    date: historyDate.format(demoNow - (historyOffsets.length - index - 1) * day),
-  }));
-  const delta = cutoff - observations.at(-3)!.lp;
+  const observations = historyOffsets.map((offset, index) => {
+    const change = game === 'LoL' ? offset : Math.round(offset * 0.65);
+    return {
+      lp: cutoff + (sample === 'flat' ? 0 : sample === 'falling' ? -change : change),
+      date: historyDate.format(demoNow - (historyOffsets.length - index - 1) * day),
+    };
+  });
+  const history = sample === 'empty' ? [] : observations.slice(sample === 'single' ? -1 : -range);
+  const prior = history.at(-3);
+  const delta = prior ? cutoff - prior.lp : null;
   const grid = direction === 'a' ? ' ' + layout.grid : '';
 
   return (
@@ -309,7 +316,16 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
           </PreviewSelect>
         </aside>
         <div className={styles.cutoffMain}>
-          <section className={styles.metrics} aria-label="Latest competitive cutoff">
+          {direction === 'a' ? (
+            <section aria-label="Latest competitive cutoff">
+              <dl className={styles.metrics + ' ' + styles.legacyStats}>
+                <Stat label="Estimated cutoff" emphasis>{formatter.format(cutoff)} <small>LP</small></Stat>
+                <Stat label="Target to beat">{formatter.format(cutoff + 1)} <small>LP</small></Stat>
+                <Stat label="48-hour change">{delta === null ? <small>Unavailable</small> : <Trend change={delta} />}</Stat>
+                <Stat label={tier + ' players'}>{formatter.format(players)}</Stat>
+              </dl>
+            </section>
+          ) : <section className={styles.metrics} aria-label="Latest competitive cutoff">
             <div className={styles.primaryMetric}>
               <CutoffEmblem tier={tier} size={86} />
               <div><span>Estimated cutoff</span><strong>{formatter.format(cutoff)} <small>LP</small></strong></div>
@@ -317,14 +333,27 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
             <div className={styles.metric}><span>Target to beat</span><strong>{formatter.format(cutoff + 1)} <small>LP</small></strong></div>
             <div className={styles.metric}><span>48-hour change</span><strong className={styles.positive}>+{delta} <small>LP</small></strong></div>
             <div className={styles.metric}><span>{tier} players</span><strong>{formatter.format(players)}</strong></div>
-          </section>
+          </section>}
           <section className={styles.history} aria-labelledby="history-title">
             <div className={styles.historyHeading}>
               <div><h2 id="history-title">Cutoff history</h2><p>{regions[region].label} · {tier}</p></div>
               <PreviewChoices direction={direction} label="History range" hideLabel options={historyRanges}
                 value={range} onChange={setRange} />
             </div>
-            <HistoryChart observations={observations.slice(-range)} />
+            {direction === 'a' ? (
+              <>
+                <div className={styles.sampleSeries}>
+                  <SelectField label="Sample series" value={sample} onChange={(event) => setSample(event.target.value)}>
+                    <option value="rising">Rising</option>
+                    <option value="falling">Falling</option>
+                    <option value="flat">Flat</option>
+                    <option value="single">One reading</option>
+                    <option value="empty">No readings</option>
+                  </SelectField>
+                </div>
+                <HistoryFigure observations={history} />
+              </>
+            ) : <HistoryChart observations={history} />}
           </section>
           <div className={styles.cutoffNote}>
             {direction === 'a' ? <Badge>Sample capture · Dec 19 at 23:35 UTC</Badge>
