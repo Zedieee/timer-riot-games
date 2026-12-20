@@ -33,14 +33,14 @@ function RegionControl({ value, onChange, id }: {
   value: Region; onChange: (value: Region) => void; id: string;
 }) {
   return (
-    <label className={styles.field} htmlFor={id}>
-      <span>Server</span>
+    <div className={styles.field}>
+      <label htmlFor={id}>Server</label>
       <select id={id} value={value} onChange={(event) => onChange(event.target.value as Region)}>
         {Object.entries(regions).map(([key, region]) => (
           <option key={key} value={key}>{region.label} ({key})</option>
         ))}
       </select>
-    </label>
+    </div>
   );
 }
 
@@ -265,12 +265,12 @@ function Cutoff({ region, onRegion, game, onGame, tier, onTier }: {
             </div>
           </div>
           <RegionControl id="cutoff-server" value={region} onChange={onRegion} />
-          <label className={styles.field}>
-            <span>Rank</span>
-            <select value={tier} onChange={(event) => onTier(event.target.value as Tier)}>
+          <div className={styles.field}>
+            <label htmlFor="cutoff-rank">Rank</label>
+            <select id="cutoff-rank" value={tier} onChange={(event) => onTier(event.target.value as Tier)}>
               <option>Challenger</option><option>Grandmaster</option>
             </select>
-          </label>
+          </div>
         </aside>
         <div className={styles.cutoffMain}>
           <section className={styles.metrics} aria-label="Latest competitive cutoff">

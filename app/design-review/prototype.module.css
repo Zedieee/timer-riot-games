@@ -5,6 +5,10 @@
   font-family: var(--font-outfit), system-ui, sans-serif;
 }
 
+:global(body):has(.reviewShell, .reviewIndex) > :global([data-site-announcement]) {
+  display: none;
+}
+
 .reviewBar {
   display: flex;
   align-items: center;
@@ -146,7 +150,7 @@
 .digits span { color: var(--muted); font-size: 12px; }
 .timerControls { display: grid; grid-template-columns: 1.1fr 0.9fr; align-items: end; gap: 12px; border-top: 1px solid var(--line); padding-top: 17px; }
 .field { display: grid; gap: 6px; min-width: 0; font-size: 13px; }
-.field > span { color: var(--muted); }
+.field > :is(span, label) { color: var(--muted); }
 .field select { min-height: 44px; max-width: 100%; width: 100%; padding: 0 8px 0 11px; border: 1px solid var(--line); border-radius: 7px; background: var(--raised); color: var(--ink); font: inherit; }
 .segment { display: inline-flex; gap: 3px; border: 1px solid var(--line); border-radius: 8px; padding: 3px; background: var(--raised); align-items: stretch; }
 .segment button { color: var(--muted); min-height: 36px; padding: 4px 8px; border-radius: 5px; flex: 1; cursor: pointer; white-space: nowrap; }
