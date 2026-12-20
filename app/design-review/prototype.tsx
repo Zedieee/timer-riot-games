@@ -1,0 +1,366 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import { useEffect, useRef, useState } from 'react';
+import { previewPath, type Direction, type Game, type Region, type Screen, type Theme, type Tier } from './variants';
+import styles from './prototype.module.css';
+
+const regions = {
+  NA: { label: 'North America', zone: 'PT', offset: 8, challenger: 1354, grandmaster: 812 },
+  EUW: { label: 'Europe West', zone: 'CET', offset: -1, challenger: 1462, grandmaster: 875 },
+  LAN: { label: 'Latin America North', zone: 'CST', offset: 6, challenger: 1027, grandmaster: 643 },
+};
+type Range = 7 | 14 | 30;
+const formatter = new Intl.NumberFormat('en-US');
+const timeline = [
+  { title: 'Season 1', date: 'Jan – Apr', state: 'Complete' },
+  { title: 'Season 2', date: 'Apr – Aug', state: 'Complete' },
+  { title: 'Season 3', date: 'Aug – Jan', state: 'In progress' },
+];
+const historyOffsets = [-230, -205, -214, -179, -187, -153, -144, -161, -115, -125,
+  -99, -128, -113, -92, -86, -113, -68, -81, -58, -84, -53, -45, -57, -27, -31, -15, -27, -24, -9, 0];
+const demoNow = Date.UTC(2026, 11, 19, 23, 35, 15);
+const day = 86_400_000;
+const hour = 3_600_000;
+const historyDate = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', timeZone: 'UTC' });
+
+function cutoffPath(direction: Direction, theme: Theme, region: Region, tier: Tier = 'Challenger') {
+  return previewPath(direction, 'cutoff', theme) + '?region=' + region + '&tier=' + tier.toLowerCase();
+}
+
+function RegionControl({ value, onChange, id }: {
+  value: Region; onChange: (value: Region) => void; id: string;
+}) {
+  return (
+    <label className={styles.field} htmlFor={id}>
+      <span>Server</span>
+      <select id={id} value={value} onChange={(event) => onChange(event.target.value as Region)}>
+        {Object.entries(regions).map(([key, region]) => (
+          <option key={key} value={key}>{region.label} ({key})</option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+function CutoffEmblem({ tier, size = 64 }: { tier: Tier; size?: number }) {
+  return <Image src={'/ranked-emblems/' + tier.toLowerCase() + '.png'} alt=""
+    width={size} height={size} className={styles.emblem} />;
+}
+
+function Timer({ region, onRegion }: { region: Region; onRegion: (region: Region) => void }) {
+  const [elapsed, setElapsed] = useState(0);
+  const [master, setMaster] = useState(false);
+  useEffect(() => {
+    const start = Date.now();
+    const interval = window.setInterval(() => setElapsed(Date.now() - start), 1000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  const close = Date.UTC(2027, 0, 6, 23, 59, 59) + regions[region].offset * hour
+    - (master ? 15 * 60 * 1000 : 0);
+  const seconds = Math.ceil(Math.max(0, close - demoNow - elapsed) / 1000);
+  const units = [
+    { label: 'Days', value: Math.floor(seconds / 86400) },
+    { label: 'Hours', value: Math.floor(seconds / 3600) % 24 },
+    { label: 'Minutes', value: Math.floor(seconds / 60) % 60 },
+    { label: 'Seconds', value: seconds % 60 },
+  ];
+
+  return (
+    <section className={styles.timer} aria-labelledby="countdown-title">
+      <div className={styles.timerHeading}>
+        <div><span className={styles.signal} /> <span id="countdown-title">Ranked closes in</span></div>
+        <span className={styles.regionCode}>{region}</span>
+      </div>
+      <div role="timer" aria-live="off" className={styles.digits}>
+        {units.map((unit) => (
+          <div key={unit.label}>
+            <strong>{String(unit.value).padStart(2, '0')}</strong>
+            <span>{unit.label}</span>
+          </div>
+        ))}
+      </div>
+      <div className={styles.timerControls}>
+        <RegionControl id="timer-server" value={region} onChange={onRegion} />
+        <div className={styles.field}>
+          <span id="ranked-tier-label">Ranked bracket</span>
+          <div className={styles.segment} role="group" aria-labelledby="ranked-tier-label">
+            <button type="button" aria-pressed={!master} onClick={() => setMaster(false)}>Ranked</button>
+            <button type="button" aria-pressed={master} onClick={() => setMaster(true)}>Master+</button>
+          </div>
+        </div>
+      </div>
+      <p className={styles.timerDate}>Jan 6, 2027 · {master ? '23:44' : '23:59'} {regions[region].zone}</p>
+    </section>
+  );
+}
+
+function Home({ direction, theme, region, onRegion }: {
+  direction: Direction; theme: Theme; region: Region; onRegion: (value: Region) => void;
+}) {
+  return (
+    <>
+      <div className={styles.hero}>
+        <div className={styles.heroArt} aria-hidden="true" />
+        <div className={styles.heroInner}>
+          <div className={styles.heroIntro}>
+            <p className={styles.gameLabel}><span />League of Legends</p>
+            <h1>{direction === 'a' ? <>Ranked season<br />countdown</> : <>When does ranked<br />season end?</>}</h1>
+            <p className={styles.heroDescription}>Check when ranked closes on your server and how much time you have left to climb.</p>
+            <Link className={styles.heroLink} href={cutoffPath(direction, theme, region)}>View LP cutoffs <span aria-hidden="true">→</span></Link>
+          </div>
+          <Timer region={region} onRegion={onRegion} />
+        </div>
+      </div>
+      <div className={styles.content}>
+        <section className={styles.timeline} aria-labelledby="timeline-title">
+          <div className={styles.sectionHeading}><h2 id="timeline-title">2026 ranked timeline</h2><span>Jan 2026 – Jan 2027</span></div>
+          <div className={styles.timelineGrid}>
+            {timeline.map((step) => (
+              <div key={step.title} data-current={step.state === 'In progress'}>
+                <div className={styles.timelineTrack} aria-hidden="true" />
+                <div className={styles.timelineLabel}><strong>{step.title}</strong><span>{step.state}</span></div>
+                <span>{step.date}</span>
+              </div>
+            ))}
+          </div>
+        </section>
+        <section className={styles.ladder} aria-labelledby="ladder-title">
+          <div className={styles.sectionHeading}><h2 id="ladder-title">LP cutoffs</h2><span>{regions[region].label}</span></div>
+          <div className={styles.tierCards}>
+            {(['Challenger', 'Grandmaster'] as const).map((tier) => (
+              <Link key={tier} href={cutoffPath(direction, theme, region, tier)}
+                className={styles.tierCard}>
+                <CutoffEmblem tier={tier} />
+                <div><span>{tier}</span><strong>{formatter.format(regions[region][tier === 'Challenger' ? 'challenger' : 'grandmaster'])} <small>LP</small></strong></div>
+                <span className={styles.cardArrow} aria-hidden="true">→</span>
+              </Link>
+            ))}
+          </div>
+        </section>
+        <section className={styles.tools} aria-label="More ranked tools">
+          <Link href="/lol-decay-calculator"><strong>Decay calculator</strong><span>Check how long your ranked LP is protected.</span></Link>
+          <Link href="/tools/rank-calculator"><strong>Rank climb calculator</strong><span>Estimate the games you need for your next rank.</span></Link>
+          <Link href="/embed/config"><strong>Countdown widget</strong><span>Add the season clock to OBS or your site.</span></Link>
+        </section>
+      </div>
+    </>
+  );
+}
+
+function HistoryChart({ observations }: { observations: { lp: number; date: string }[] }) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const readings = observations.map((observation) => observation.lp);
+  const low = Math.floor((Math.min(...readings) - 7) / 25) * 25;
+  const high = Math.ceil((Math.max(...readings) + 7) / 25) * 25;
+  const ticks = [high, Math.round(high - (high - low) / 3), Math.round(low + (high - low) / 3), low];
+  useEffect(() => {
+    const element = canvas.current;
+    if (!element) return;
+    const context = element.getContext('2d');
+    if (!context) return;
+
+    function draw() {
+      if (!element || !context) return;
+      const width = element.clientWidth;
+      const height = element.clientHeight;
+      if (!width || !height) return;
+      const ratio = window.devicePixelRatio || 1;
+      element.width = width * ratio;
+      element.height = height * ratio;
+      context.scale(ratio, ratio);
+      const color = getComputedStyle(element).getPropertyValue('--plot').trim();
+      const points = observations.map((point, index) => [
+        5 + index / (observations.length - 1) * (width - 10),
+        (1 - (point.lp - low) / (high - low)) * height,
+      ]);
+      const gradient = context.createLinearGradient(0, 0, 0, height);
+      gradient.addColorStop(0, color + '47');
+      gradient.addColorStop(1, color + '00');
+      context.beginPath();
+      points.forEach(([x, y], index) => index === 0 ? context.moveTo(x, y) : context.lineTo(x, y));
+      context.lineJoin = 'round';
+      context.lineWidth = 2.5;
+      context.strokeStyle = color;
+      context.stroke();
+      const [endX, endY] = points.at(-1)!;
+      context.lineTo(endX, height);
+      context.lineTo(points[0][0], height);
+      context.closePath();
+      context.fillStyle = gradient;
+      context.fill();
+      context.beginPath();
+      context.arc(endX, endY, 4, 0, Math.PI * 2);
+      context.fillStyle = color;
+      context.fill();
+    }
+
+    const observer = new ResizeObserver(draw);
+    observer.observe(element);
+    draw();
+    return () => observer.disconnect();
+  }, [high, low, observations]);
+
+  const first = observations[0];
+  const last = observations.at(-1)!;
+  return (
+    <figure className={styles.chartFigure}>
+      <div className={styles.chartGrid}>
+        <div className={styles.yTicks} aria-hidden="true">{ticks.map((tick) => <span key={tick}>{formatter.format(tick)}</span>)}</div>
+        <div className={styles.chartSurface}>
+          <canvas ref={canvas} role="img" aria-label={'LP cutoff rose from ' + formatter.format(first.lp) + ' to ' + formatter.format(last.lp) + ' in this sample period.'} />
+        </div>
+        <div className={styles.xTicks} aria-hidden="true">
+          <span>{first.date}</span><span>{observations[Math.floor(observations.length / 2)].date}</span><span>{last.date}</span>
+        </div>
+      </div>
+      <details className={styles.readings}>
+        <summary>View data table</summary>
+        <div>
+          <table>
+            <thead><tr><th scope="col">Date</th><th scope="col">Cutoff LP</th></tr></thead>
+            <tbody>{observations.slice().reverse().map((point) => (
+              <tr key={point.date}><td>{point.date}</td><td>{formatter.format(point.lp)}</td></tr>
+            ))}</tbody>
+          </table>
+        </div>
+      </details>
+    </figure>
+  );
+}
+
+function Cutoff({ region, onRegion, game, onGame, tier, onTier }: {
+  region: Region; onRegion: (value: Region) => void;
+  game: Game; onGame: (value: Game) => void;
+  tier: Tier; onTier: (value: Tier) => void;
+}) {
+  const [range, setRange] = useState<Range>(30);
+  const base = regions[region][tier === 'Challenger' ? 'challenger' : 'grandmaster'];
+  const cutoff = game === 'LoL' ? base : Math.round(base * 0.53);
+  const players = game === 'LoL' ? (tier === 'Challenger' ? 300 : 700) : (tier === 'Challenger' ? 250 : 500);
+  const observations = historyOffsets.map((offset, index) => ({
+    lp: cutoff + (game === 'LoL' ? offset : Math.round(offset * 0.65)),
+    date: historyDate.format(demoNow - (historyOffsets.length - index - 1) * day),
+  }));
+  const delta = cutoff - observations.at(-3)!.lp;
+
+  return (
+    <div className={styles.cutoffPage} data-game={game}>
+      <header className={styles.cutoffHeader}>
+        <div className={styles.cutoffIntro}>
+          <p className={styles.gameLabel}><span />{game === 'LoL' ? 'League of Legends' : 'Teamfight Tactics'}</p>
+          <h1>LP cutoff tracker</h1>
+          <p>See where the top ranks start and the LP you need to beat the current cutoff.</p>
+        </div>
+      </header>
+      <div className={styles.cutoffLayout}>
+        <aside className={styles.filters} aria-label="Cutoff filters">
+          <div className={styles.field}>
+            <span id="cutoff-game-label">Game</span>
+            <div role="group" aria-labelledby="cutoff-game-label" className={styles.segment}>
+              {(['LoL', 'TFT'] as const).map((option) => <button type="button" key={option}
+                aria-pressed={game === option} onClick={() => onGame(option)}>{option}</button>)}
+            </div>
+          </div>
+          <RegionControl id="cutoff-server" value={region} onChange={onRegion} />
+          <label className={styles.field}>
+            <span>Rank</span>
+            <select value={tier} onChange={(event) => onTier(event.target.value as Tier)}>
+              <option>Challenger</option><option>Grandmaster</option>
+            </select>
+          </label>
+        </aside>
+        <div className={styles.cutoffMain}>
+          <section className={styles.metrics} aria-label="Latest competitive cutoff">
+            <div className={styles.primaryMetric}>
+              <CutoffEmblem tier={tier} size={86} />
+              <div><span>Estimated cutoff</span><strong>{formatter.format(cutoff)} <small>LP</small></strong></div>
+            </div>
+            <div className={styles.metric}><span>Target to beat</span><strong>{formatter.format(cutoff + 1)} <small>LP</small></strong></div>
+            <div className={styles.metric}><span>48-hour change</span><strong className={styles.positive}>+{delta} <small>LP</small></strong></div>
+            <div className={styles.metric}><span>{tier} players</span><strong>{formatter.format(players)}</strong></div>
+          </section>
+          <section className={styles.history} aria-labelledby="history-title">
+            <div className={styles.historyHeading}>
+              <div><h2 id="history-title">Cutoff history</h2><p>{regions[region].label} · {tier}</p></div>
+              <div role="group" aria-label="History range" className={styles.segment}>
+                {([7, 14, 30] as const).map((days) => <button type="button" key={days}
+                  aria-pressed={range === days} onClick={() => setRange(days)}>{days}d</button>)}
+              </div>
+            </div>
+            <HistoryChart observations={observations.slice(-range)} />
+          </section>
+          <div className={styles.cutoffNote}>
+            <span>Sample capture · Dec 19 at 23:35 UTC</span>
+            <details><summary>How is the cutoff estimated?</summary>
+              <p>The cutoff estimates the LP of the last occupied spot. The target to beat it is one LP higher. Riot applies its own promotion requirements.</p>
+            </details>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+export default function Prototype({ direction, screen, theme, directionName, initialRegion, initialTier, initialGame, initialMobile }: {
+  direction: Direction; screen: Screen; theme: Theme; directionName: string;
+  initialRegion: Region; initialTier: Tier; initialGame: Game; initialMobile: boolean;
+}) {
+  const [region, setRegion] = useState(initialRegion);
+  const [tier, setTier] = useState(initialTier);
+  const [game, setGame] = useState(initialGame);
+  const [mobile, setMobile] = useState(initialMobile);
+  function routeFor(nextDirection: Direction, nextScreen: Screen, nextTheme: Theme) {
+    const query = new URLSearchParams();
+    if (region !== 'NA') query.set('region', region);
+    if (tier !== 'Challenger') query.set('tier', tier.toLowerCase());
+    if (game !== 'LoL') query.set('game', 'tft');
+    if (mobile) query.set('viewport', 'mobile');
+    return previewPath(nextDirection, nextScreen, nextTheme) + (query.size ? '?' + query : '');
+  }
+  return (
+    <div className={styles.reviewShell}>
+      <header className={styles.reviewBar}>
+        <div className={styles.reviewLabel}><Link href="/design-review">‹ All previews</Link><strong>{directionName}</strong></div>
+        <div className={styles.reviewControls}>
+          <nav aria-label="Design direction" className={styles.reviewSegment}>
+            {(['a', 'c'] as const).map((choice) => <Link key={choice} href={routeFor(choice, screen, theme)}
+              aria-current={direction === choice ? 'page' : undefined}>{choice.toUpperCase()}</Link>)}
+          </nav>
+          <nav aria-label="Screen" className={styles.reviewSegment}>
+            {(['home', 'cutoff'] as const).map((choice) => <Link key={choice} href={routeFor(direction, choice, theme)}
+              aria-current={screen === choice ? 'page' : undefined}>{choice === 'home' ? 'Home' : 'LP cutoff'}</Link>)}
+          </nav>
+          <nav aria-label="Theme" className={styles.reviewSegment}>
+            {(['light', 'dark'] as const).map((choice) => <Link key={choice} href={routeFor(direction, screen, choice)}
+              aria-current={theme === choice ? 'page' : undefined}>{choice === 'light' ? 'Light' : 'Dark'}</Link>)}
+          </nav>
+          <button type="button" aria-pressed={mobile} className={styles.mobileSwitch} onClick={() => setMobile(!mobile)}>
+            {mobile ? 'Full width' : 'Mobile view'}
+          </button>
+        </div>
+        <span className={styles.sampleLabel}>Sample data</span>
+      </header>
+      <div className={styles.viewport} data-mobile={mobile}>
+        <div className={styles.preview} data-direction={direction} data-theme={theme}>
+          <header className={styles.siteHeader}>
+            <Link className={styles.brand} href={routeFor(direction, 'home', theme)}>End of Season<span>.</span></Link>
+            <nav aria-label="Prototype navigation">
+              <Link href={routeFor(direction, 'home', theme)} aria-current={screen === 'home' ? 'page' : undefined}>Season tracker</Link>
+              <Link href={routeFor(direction, 'cutoff', theme)} aria-current={screen === 'cutoff' ? 'page' : undefined}>LP cutoff</Link>
+              <Link href="/tools" className={styles.headerTools}>Tools</Link>
+            </nav>
+          </header>
+          <main>
+            {screen === 'home'
+              ? <Home direction={direction} theme={theme} region={region} onRegion={setRegion} />
+              : <Cutoff region={region} onRegion={setRegion} tier={tier} onTier={setTier} game={game} onGame={setGame} />}
+          </main>
+          <footer className={styles.siteFooter}><span>End of Season Tracker</span><Link href="/design-review">Design review</Link></footer>
+        </div>
+      </div>
+    </div>
+  );
+}
