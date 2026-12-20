@@ -73,6 +73,12 @@
   --layout-summary: 39ch;
   --size-control: 44px;
 
+  --motion-feedback: 120ms;
+  --motion-dialog: 160ms;
+  --motion-drawer: 200ms;
+  --motion-spinner: 800ms;
+  --motion-ease-out: cubic-bezier(0.2, 0.75, 0.25, 1);
+
   color-scheme: dark;
 }
 

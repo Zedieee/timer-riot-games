@@ -50,3 +50,20 @@
   font-weight: normal;
   line-height: var(--leading-body);
 }
+
+@keyframes reveal {
+  from { opacity: 0.88; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: reveal var(--motion-dialog) var(--motion-ease-out);
+  }
+  .dialog[data-placement="drawer"][open] {
+    animation-duration: var(--motion-drawer);
+  }
+  .tooltip:not([hidden]) {
+    animation: reveal var(--motion-feedback) var(--motion-ease-out);
+  }
+}
