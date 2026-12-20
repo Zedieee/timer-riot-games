@@ -16,6 +16,8 @@ export default function DesignReview() {
         <h1>Design review</h1>
         <p>Compare the home and LP cutoff with the same sample data. Each preview adapts to your screen.</p>
         <Link className={styles.tokenLink} href="/design-review/tokens/dark">Review Competitive Legacy tokens</Link>
+        {' '}
+        <Link className={styles.tokenLink} href="/design-review/controls/dark">Review form controls</Link>
         <div className={styles.reviewChoices}>
           {directions.map((direction) => (
             <section key={direction}>

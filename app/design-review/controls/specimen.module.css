@@ -1,0 +1,60 @@
+.specimen {
+  color: var(--color-text);
+  background: var(--color-canvas);
+  min-height: calc(100dvh - 60px);
+  font-family: var(--type-ui);
+  line-height: var(--leading-body);
+}
+
+.container { padding-block: clamp(28px, 5cqw, 70px) var(--space-16); }
+.heading { padding-bottom: var(--space-6); border-bottom: 1px solid var(--color-border); }
+.heading p, .panel > p, .result p { margin: 0; color: var(--color-text-muted); }
+.heading p:first-child { color: var(--color-lol); }
+.heading h1 {
+  font: var(--weight-heading) var(--text-home-title) / var(--leading-heading) var(--type-heading) !important;
+  margin: var(--space-2) 0 var(--space-3);
+}
+.dashboard { margin-top: var(--space-6); row-gap: var(--space-4); align-items: start; }
+.panel, .result {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: clamp(16px, 2.5cqw, 32px);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.panel h2, .result h2 {
+  font: var(--weight-heading) var(--text-section-title) / var(--leading-heading) var(--type-heading) !important;
+  margin: 0 0 var(--space-2);
+}
+.form, .fields { display: grid; gap: var(--space-4); }
+.form { margin-top: var(--space-5); }
+.fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+.lpFields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.formError {
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border-inline-start: 3px solid var(--color-error);
+  background: color-mix(in srgb, var(--color-error) 8%, var(--color-surface));
+  color: var(--color-error);
+}
+.result .resultValue {
+  color: var(--color-success);
+  font: var(--weight-data) var(--text-data-value) / 1.1 var(--type-data);
+  font-variant-numeric: var(--figures-competitive);
+  margin: var(--space-3) 0 var(--space-1);
+}
+.resultValue small { font-size: var(--text-label); }
+
+@container (min-width: 768px) {
+  .panel { grid-column: span 5; }
+  .result { grid-column: span 3; }
+}
+@container (min-width: 1024px) {
+  .panel { grid-column: span 7; }
+  .result { grid-column: span 5; }
+}
+@container (max-width: 480px) {
+  .lpFields { grid-template-columns: 1fr; }
+}

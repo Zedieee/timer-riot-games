@@ -206,6 +206,7 @@
 .metric .positive { color: var(--color-success); }
 .history { padding: clamp(15px, 2.4cqw, 30px); }
 .historyHeading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 20px; }
+.preview[data-direction="a"] .historyHeading { flex-wrap: wrap; }
 .historyHeading p { margin: 5px 0 0; color: var(--color-text-muted); font-size: 13px; }
 .chartFigure { margin: 0; }
 .chartGrid { display: grid; grid-template-columns: minmax(39px, auto) minmax(0, 1fr); gap: 6px 10px; }
@@ -289,7 +290,7 @@
   .cutoffHeader { padding-block: 27px; }
   .cutoffIntro > p:last-child { margin-top: 9px; }
   .filters, .preview[data-direction="c"] .filters { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 9px; row-gap: 8px; padding: 10px; }
-  .filters .field:first-child { grid-column: 1 / -1; }
+  .filters > :first-child { grid-column: 1 / -1; }
   .metrics { grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
   .primaryMetric .emblem { width: 40px; }
   .primaryMetric strong, .metric strong { font-size: clamp(25px, 7cqw, 38px); }

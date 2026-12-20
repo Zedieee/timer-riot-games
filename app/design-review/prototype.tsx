@@ -2,9 +2,10 @@
 
 import Image from 'next/image';
 import Link from 'next/link';
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { previewPath, type Direction, type Game, type Region, type Screen, type Theme, type Tier } from './variants';
 import designTokens from '../design-system/competitive-legacy.module.css';
+import { ChoiceGroup, SelectField } from '../design-system/controls';
 import layout from '../design-system/legacy-layout.module.css';
 import styles from './prototype.module.css';
 
@@ -14,6 +15,9 @@ const regions = {
   LAN: { label: 'Latin America North', zone: 'CST', offset: 6, challenger: 1027, grandmaster: 643 },
 };
 type Range = 7 | 14 | 30;
+const brackets = [{ value: 'ranked', label: 'Ranked' }, { value: 'master', label: 'Master+' }] as const;
+const games = [{ value: 'LoL', label: 'LoL' }, { value: 'TFT', label: 'TFT' }] as const;
+const historyRanges = ([7, 14, 30] as const).map((days) => ({ value: days, label: days + 'd' }));
 const formatter = new Intl.NumberFormat('en-US');
 const timeline = [
   { title: 'Season 1', date: 'Jan – Apr', state: 'Complete' },
@@ -31,17 +35,47 @@ function cutoffPath(direction: Direction, theme: Theme, region: Region, tier: Ti
   return previewPath(direction, 'cutoff', theme) + '?region=' + region + '&tier=' + tier.toLowerCase();
 }
 
-function RegionControl({ value, onChange, id }: {
-  value: Region; onChange: (value: Region) => void; id: string;
+function PreviewSelect({ direction, label, id, ...props }: ComponentProps<'select'> & {
+  direction: Direction; label: string; id: string;
 }) {
+  if (direction === 'a') return <SelectField {...props} label={label} id={id} />;
   return (
     <div className={styles.field}>
-      <label htmlFor={id}>Server</label>
-      <select id={id} value={value} onChange={(event) => onChange(event.target.value as Region)}>
-        {Object.entries(regions).map(([key, region]) => (
-          <option key={key} value={key}>{region.label} ({key})</option>
+      <label htmlFor={id}>{label}</label>
+      <select {...props} id={id} />
+    </div>
+  );
+}
+
+function RegionControl({ direction, value, onChange, id }: {
+  direction: Direction; value: Region; onChange: (value: Region) => void; id: string;
+}) {
+  return (
+    <PreviewSelect direction={direction} label="Server" id={id} value={value}
+      onChange={(event) => onChange(event.target.value as Region)}>
+      {Object.entries(regions).map(([key, region]) => (
+        <option key={key} value={key}>{region.label} ({key})</option>
+      ))}
+    </PreviewSelect>
+  );
+}
+
+function PreviewChoices<T extends string | number>({ direction, label, options, value, onChange, hideLabel }: {
+  direction: Direction; label: string; options: ReadonlyArray<{ value: T; label: string }>;
+  value: T; onChange: (value: T) => void; hideLabel?: boolean;
+}) {
+  if (direction === 'a') {
+    return <ChoiceGroup label={label} options={options} value={value} onChange={onChange} hideLabel={hideLabel} />;
+  }
+  return (
+    <div className={hideLabel ? undefined : styles.field}>
+      {!hideLabel && <span>{label}</span>}
+      <div role="group" aria-label={label} className={styles.segment}>
+        {options.map((option) => (
+          <button key={option.value} type="button" aria-pressed={value === option.value}
+            onClick={() => onChange(option.value)}>{option.label}</button>
         ))}
-      </select>
+      </div>
     </div>
   );
 }
@@ -51,9 +85,10 @@ function CutoffEmblem({ tier, size = 64 }: { tier: Tier; size?: number }) {
     width={size} height={size} className={styles.emblem} />;
 }
 
-function Timer({ region, onRegion }: { region: Region; onRegion: (region: Region) => void }) {
+function Timer({ direction, region, onRegion }: { direction: Direction; region: Region; onRegion: (region: Region) => void }) {
   const [elapsed, setElapsed] = useState(0);
-  const [master, setMaster] = useState(false);
+  const [bracket, setBracket] = useState<'ranked' | 'master'>('ranked');
+  const master = bracket === 'master';
   useEffect(() => {
     const start = Date.now();
     const interval = window.setInterval(() => setElapsed(Date.now() - start), 1000);
@@ -93,14 +128,9 @@ function Timer({ region, onRegion }: { region: Region; onRegion: (region: Region
         })}
       </div>
       <div className={styles.timerControls}>
-        <RegionControl id="timer-server" value={region} onChange={onRegion} />
-        <div className={styles.field}>
-          <span id="ranked-tier-label">Ranked bracket</span>
-          <div className={styles.segment} role="group" aria-labelledby="ranked-tier-label">
-            <button type="button" aria-pressed={!master} onClick={() => setMaster(false)}>Ranked</button>
-            <button type="button" aria-pressed={master} onClick={() => setMaster(true)}>Master+</button>
-          </div>
-        </div>
+        <RegionControl direction={direction} id="timer-server" value={region} onChange={onRegion} />
+        <PreviewChoices direction={direction} label="Ranked bracket" options={brackets}
+          value={bracket} onChange={setBracket} />
       </div>
       <p className={styles.timerDate}>Jan 6, 2027 · {master ? '23:44' : '23:59'} {regions[region].zone}</p>
     </section>
@@ -122,7 +152,7 @@ function Home({ direction, theme, region, onRegion }: {
             <p className={styles.heroDescription}>Check when ranked closes on your server and how much time you have left to climb.</p>
             <Link className={styles.heroLink} href={cutoffPath(direction, theme, region)}>View LP cutoffs <span aria-hidden="true">→</span></Link>
           </div>
-          <Timer region={region} onRegion={onRegion} />
+          <Timer direction={direction} region={region} onRegion={onRegion} />
         </div>
       </div>
       <div className={layout.container + ' ' + styles.content + grid} data-layout="home-content">
@@ -270,20 +300,12 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
       </header>
       <div className={styles.cutoffLayout + grid} data-layout="cutoff">
         <aside className={styles.filters} aria-label="Cutoff filters">
-          <div className={styles.field}>
-            <span id="cutoff-game-label">Game</span>
-            <div role="group" aria-labelledby="cutoff-game-label" className={styles.segment}>
-              {(['LoL', 'TFT'] as const).map((option) => <button type="button" key={option}
-                aria-pressed={game === option} onClick={() => onGame(option)}>{option}</button>)}
-            </div>
-          </div>
-          <RegionControl id="cutoff-server" value={region} onChange={onRegion} />
-          <div className={styles.field}>
-            <label htmlFor="cutoff-rank">Rank</label>
-            <select id="cutoff-rank" value={tier} onChange={(event) => onTier(event.target.value as Tier)}>
-              <option>Challenger</option><option>Grandmaster</option>
-            </select>
-          </div>
+          <PreviewChoices direction={direction} label="Game" options={games} value={game} onChange={onGame} />
+          <RegionControl direction={direction} id="cutoff-server" value={region} onChange={onRegion} />
+          <PreviewSelect direction={direction} label="Rank" id="cutoff-rank" value={tier}
+            onChange={(event) => onTier(event.target.value as Tier)}>
+            <option>Challenger</option><option>Grandmaster</option>
+          </PreviewSelect>
         </aside>
         <div className={styles.cutoffMain}>
           <section className={styles.metrics} aria-label="Latest competitive cutoff">
@@ -298,10 +320,8 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
           <section className={styles.history} aria-labelledby="history-title">
             <div className={styles.historyHeading}>
               <div><h2 id="history-title">Cutoff history</h2><p>{regions[region].label} · {tier}</p></div>
-              <div role="group" aria-label="History range" className={styles.segment}>
-                {([7, 14, 30] as const).map((days) => <button type="button" key={days}
-                  aria-pressed={range === days} onClick={() => setRange(days)}>{days}d</button>)}
-              </div>
+              <PreviewChoices direction={direction} label="History range" hideLabel options={historyRanges}
+                value={range} onChange={setRange} />
             </div>
             <HistoryChart observations={observations.slice(-range)} />
           </section>
@@ -354,6 +374,7 @@ export default function Prototype({ direction, screen, theme, directionName, ini
             {mobile ? 'Full width' : 'Mobile view'}
           </button>
           {direction === 'a' && <Link className={styles.mobileSwitch} href={'/design-review/tokens/' + theme}>Tokens</Link>}
+          {direction === 'a' && <Link className={styles.mobileSwitch} href={'/design-review/controls/' + theme}>Controls</Link>}
         </div>
         <span className={styles.sampleLabel}>Sample data</span>
       </header>
