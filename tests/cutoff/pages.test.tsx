@@ -57,6 +57,14 @@ describe('cutoff pages', () => {
     }
   );
 
+  it('reports the actual interval if the comparison is older than 48 hours', async () => {
+    const earlier = { ...current, capturedAt: '2026-06-26T21:17:00Z' };
+    vi.mocked(getCutoffSnapshots).mockResolvedValueOnce({ snapshots: [earlier, current], status: 'available' });
+    const html = renderToStaticMarkup(await TftCutoffPage({ params }));
+    expect(html).toContain('Change in 50h 43m');
+    expect(html).not.toContain('48-hour change');
+  });
+
   it('keeps all 1,440 half-hour readings accessible without rendering 1,440 rows at once', async () => {
     const snapshots = Array.from({ length: 1440 }, (_, i) => ({
       ...current, capturedAt: new Date(Date.parse(current.capturedAt) + i * 1800000).toISOString(),

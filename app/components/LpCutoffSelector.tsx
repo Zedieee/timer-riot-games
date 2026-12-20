@@ -27,11 +27,11 @@ export default function LpCutoffSelector({ region, tier, basePath = '/lp-cutoff'
   return (
     <section aria-label="Cutoff filters" className={styles.filters}>
       <ChoiceGroup label="Game" value={basePath} options={games} onChange={path => go(path, region, tier)} />
-      <SelectField label="Server" value={region} onChange={e => go(basePath, e.target.value as RiotRegion, tier)}>
-        {CUTOFF_REGIONS.map(value => <option key={value} value={value}>{value} · {REGION_LABELS[value]}</option>)}
-      </SelectField>
       <SelectField label="Rank" value={tier} onChange={e => go(basePath, region, e.target.value as ApexTier)}>
         {CUTOFF_TIERS.map(value => <option key={value} value={value}>{TIER_LABELS[value]}</option>)}
+      </SelectField>
+      <SelectField label="Server" value={region} onChange={e => go(basePath, e.target.value as RiotRegion, tier)}>
+        {CUTOFF_REGIONS.map(value => <option key={value} value={value}>{value} · {REGION_LABELS[value]}</option>)}
       </SelectField>
       <span role="status" className={pending ? styles.loading : 'sr-only'}>{pending ? 'Loading cutoff…' : ''}</span>
     </section>

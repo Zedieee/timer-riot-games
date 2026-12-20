@@ -29,6 +29,13 @@ function updatedAgo(iso: string, now: number) {
   return `${count} ${unit}${count === 1 ? '' : 's'} ago`;
 }
 
+function changeLabel(latest: string, comparison: string | undefined, minimumHours: number) {
+  if (!comparison) return minimumHours + '-hour change';
+  const minutes = Math.round((Date.parse(latest) - Date.parse(comparison)) / 60000);
+  const hours = Math.floor(minutes / 60);
+  return minutes % 60 ? `Change in ${hours}h ${minutes % 60}m` : `${hours}-hour change`;
+}
+
 export default function CutoffTracker({ game, region, tier, history, buildFaq }: {
   game: 'lol' | 'tft';
   region: RiotRegion;
@@ -60,7 +67,7 @@ export default function CutoffTracker({ game, region, tier, history, buildFaq }:
           <div>
             <p className={styles.game}>{tft ? 'Teamfight Tactics' : 'League of Legends'} · LP Cutoff Tracker</p>
             <h1>{title}</h1>
-            <p>Live {tft && 'Teamfight Tactics '}cutoff for {REGION_LABELS[region]}. Pick your server and rank to see the estimated cutoff and the LP target to beat it.</p>
+            <p>Estimated cutoff and LP target for {REGION_LABELS[region]}. Updated every 30 minutes.</p>
           </div>
           <Image className={styles.emblem} src={`/ranked-emblems/${tier}.png`} width={180} height={180}
             sizes="(max-width: 640px) 80px, 180px" alt="" />
@@ -79,7 +86,7 @@ export default function CutoffTracker({ game, region, tier, history, buildFaq }:
                   {target === null ? <small>Target unavailable until the next cutoff update.</small>
                     : <>{target} <small>LP</small></>}
                 </Stat>
-                <Stat label={comparisonHours + '-hour change'}>
+                <Stat label={changeLabel(latest.capturedAt, comparison?.capturedAt, comparisonHours)}>
                   {deltaLp === null ? <small>Unavailable</small> : <Trend change={deltaLp} />}
                 </Stat>
                 <Stat label={prefix + tierLabel + ' players'}>{latest.playerCount.toLocaleString('en-US')}</Stat>
