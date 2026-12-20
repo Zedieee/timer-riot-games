@@ -40,17 +40,17 @@
 .digits > div > span { font-size: var(--text-small); color: var(--color-text-muted); }
 .progress { margin-block: var(--space-4); }
 .filters {
-  display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  display: flex;
+  flex-wrap: wrap;
   gap: var(--space-3);
   margin-block-end: var(--space-3);
   padding-block-start: var(--space-4);
   border-top: 1px solid var(--color-border);
 }
-.filters > :only-child { grid-column: 1 / -1; }
+.filters > * { flex: 9 1 12rem; min-inline-size: 0; }
+.filters > :first-child { flex: 11 1 15rem; }
 .date { margin-block-start: var(--space-3); color: var(--color-text-muted); font-size: var(--text-small); }
 
 @container (max-width: 375px) {
-  .filters { grid-template-columns: 1fr; }
   .digits { gap: var(--space-2); }
 }
