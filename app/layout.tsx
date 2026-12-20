@@ -75,14 +75,12 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={legacyTokens.scope} suppressHydrationWarning>
+    <html lang="en" className={`${legacyTokens.scope} ${outfit.variable} ${display.variable}`} suppressHydrationWarning>
       <head>
         <meta id="site-theme-color" name="theme-color" content={THEME_CHROME_COLORS.dark} suppressHydrationWarning />
         <script id="site-theme-init" dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
       </head>
-      <body
-        className={`${outfit.variable} ${display.variable} antialiased`}
-      >
+      <body className="antialiased">
         <SiteThemeSync />
         {children}
       </body>
