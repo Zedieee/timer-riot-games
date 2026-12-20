@@ -25,7 +25,13 @@ export function Dialog({ label, title, children, className, placement = 'center'
       <Button ref={trigger} appearance="secondary" aria-haspopup="dialog" aria-controls={dialogId}
         onClick={() => dialog.current?.showModal()}>{label}</Button>
       <dialog ref={dialog} id={dialogId} aria-labelledby={titleId} className={styles.dialog}
-        data-placement={placement} onClose={() => trigger.current?.focus()}>
+        data-placement={placement} onClose={(event) => {
+          const active = document.activeElement;
+          // Let native restoration stand and avoid pulling focus from the next control.
+          if (!active || active === document.body || event.currentTarget.contains(active)) {
+            trigger.current?.focus();
+          }
+        }}>
         <div className={styles.dialogHeading}>
           <h2 id={titleId}>{title}</h2>
           <Button appearance="secondary" onClick={close}>Close</Button>
