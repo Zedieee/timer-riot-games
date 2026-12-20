@@ -12,5 +12,12 @@
   grid-column: 1 / -1;
   inline-size: 100%;
   block-size: 6px;
-  accent-color: var(--color-game);
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
 }
+.progress progress::-webkit-progress-bar { background: var(--color-border); }
+.progress progress::-webkit-progress-value { background: var(--color-game); }
+.progress progress::-moz-progress-bar { background: var(--color-game); }
