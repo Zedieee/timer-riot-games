@@ -26,7 +26,7 @@ export default async function LolSplitThreeEndPage() {
   const endLabel = formatSeasonEndLabel(split?.endDate ?? endDate, 'en-US', timeZone ?? 'UTC');
 
   return (
-    <div className="min-h-screen bg-[#090B10] flex flex-col">
+    <div className="min-h-screen bg-site-canvas flex flex-col">
       <Navigation />
 
       <div className="hidden xl:block">
@@ -42,8 +42,8 @@ export default async function LolSplitThreeEndPage() {
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">LoL Split 3 end countdown</h1>
-          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">The cutoff for {label} is <strong className="text-[#EDE8DC] font-semibold">{endLabel}</strong>. This split marks the final cutoff of the ranked year.</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-site-text tracking-tight mb-3">LoL Split 3 end countdown</h1>
+          <p className="text-site-muted max-w-xl text-sm md:text-base leading-relaxed">The cutoff for {label} is <strong className="text-site-text font-semibold">{endLabel}</strong>. This split marks the final cutoff of the ranked year.</p>
         </section>
 
         <CountdownTimer
@@ -56,9 +56,9 @@ export default async function LolSplitThreeEndPage() {
         />
         </div>
 
-        <section className="mt-8 bg-[#12151C] border border-white/10 rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Finish strong</h2>
-          <p className="text-sm text-[#9C978E] leading-relaxed">Check the <Link href="/rank-rush" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">Rank Rush</Link> guide for fast climb tips before the cutoff, or view the <Link href="/lol-season-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">full season end timer</Link>.</p>
+        <section className="mt-8 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
+          <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">Finish strong</h2>
+          <p className="text-sm text-site-muted leading-relaxed">Check the <Link href="/rank-rush" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">Rank Rush</Link> guide for fast climb tips before the cutoff, or view the <Link href="/lol-season-end" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">full season end timer</Link>.</p>
         </section>
 
       </main>

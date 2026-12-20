@@ -33,7 +33,7 @@ export default async function LolSeasonEndLanPage() {
   const faqItems = buildRegionFaqItems({ region: 'LAN', season: description });
 
   return (
-    <div className="min-h-screen bg-[#090B10] flex flex-col">
+    <div className="min-h-screen bg-site-canvas flex flex-col">
       <Navigation />
 
       <div className="hidden xl:block">
@@ -49,10 +49,10 @@ export default async function LolSeasonEndLanPage() {
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">
+          <h1 className="text-3xl md:text-4xl font-extrabold text-site-text tracking-tight mb-3">
             When does the LoL season end in LAN?
           </h1>
-          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">
+          <p className="text-site-muted max-w-xl text-sm md:text-base leading-relaxed">
             {description.summary}
           </p>
         </section>

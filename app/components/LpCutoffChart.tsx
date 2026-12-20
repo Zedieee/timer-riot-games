@@ -19,7 +19,7 @@ function formatDayLabel(iso: string): string {
 export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
   if (series.length < 2) {
     return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-white/10 bg-[#12151C] text-sm text-[#9C978E]">
+      <div className="flex h-64 items-center justify-center rounded-xl border border-site-contrast/10 bg-site-surface text-sm text-site-muted">
         Collecting data — the chart appears once we have a couple of daily readings.
       </div>
     );
@@ -70,12 +70,12 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
   const labelPoints = [...new Set([first, mid, last])];
 
   return (
-    <figure className="rounded-xl border border-white/10 bg-[#12151C] p-4 sm:p-6">
-      <figcaption className="mb-4 text-center text-base font-bold uppercase tracking-tight text-[#EDE8DC]">
+    <figure className="rounded-xl border border-site-contrast/10 bg-site-surface p-4 sm:p-6">
+      <figcaption className="mb-4 text-center text-base font-bold uppercase tracking-tight text-site-text">
         {title}
       </figcaption>
       {series.some((point) => point.targetLp === null) && (
-        <p className="mb-2 text-center text-xs text-[#9C978E]">
+        <p className="mb-2 text-center text-xs text-site-muted">
           Dashed lines show historical readings recorded under earlier calculations.
         </p>
       )}
@@ -87,8 +87,8 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
       >
         <defs>
           <linearGradient id="lpArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#E0C17A" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#E0C17A" stopOpacity="0" />
+            <stop offset="0%" stopColor="var(--site-accent)" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="var(--site-accent)" stopOpacity="0" />
           </linearGradient>
         </defs>
 
@@ -99,14 +99,14 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
               x2={PAD_L + innerW}
               y1={y(value)}
               y2={y(value)}
-              stroke="rgba(200,170,110,0.10)"
+              stroke="var(--site-chart-grid)"
               strokeWidth={1}
             />
             <text
               x={PAD_L - 10}
               y={y(value) + 4}
               textAnchor="end"
-              className="fill-[#6E6A63]"
+              className="fill-site-dim"
               fontSize={12}
             >
               {value}
@@ -120,7 +120,7 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
             x={x(times[index])}
             y={H - 12}
             textAnchor="middle"
-            className="fill-[#6E6A63]"
+            className="fill-site-dim"
             fontSize={12}
           >
             {formatDayLabel(series[index].capturedAt)}
@@ -136,12 +136,12 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
           const area = `${position(first)},${PAD_T + innerH} ${line} ${position(last)},${PAD_T + innerH}`;
           if (segment.length === 1) {
             return <circle key={first.capturedAt} cx={position(first)} cy={y(first.cutoffLp)} r={3}
-              fill={historical ? '#9C978E' : '#E6C84F'} />;
+              fill={historical ? 'var(--site-muted)' : 'var(--site-chart)'} />;
           }
           return (
             <g key={first.capturedAt}>
               {!historical && <polygon points={area} fill="url(#lpArea)" />}
-              <polyline points={line} fill="none" stroke={historical ? '#9C978E' : '#E6C84F'}
+              <polyline points={line} fill="none" stroke={historical ? 'var(--site-muted)' : 'var(--site-chart)'}
                 strokeDasharray={historical ? '5 4' : undefined} strokeWidth={2.5}
                 strokeLinejoin="round" strokeLinecap="round" />
             </g>
@@ -163,20 +163,20 @@ export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
                 width={boxW}
                 height={20}
                 rx={5}
-                fill="#090B10"
-                stroke="rgba(200,170,110,0.4)"
+                fill="var(--site-canvas)"
+                stroke="var(--site-chart-label-border)"
               />
               <text
                 x={boxX + boxW / 2}
                 y={boxY + 14}
                 textAnchor="middle"
-                className="fill-[#EDE8DC]"
+                className="fill-site-text"
                 fontSize={12}
                 fontWeight={700}
               >
                 {label}
               </text>
-              <circle cx={px} cy={py} r={3.5} fill={point.targetLp === null ? '#9C978E' : '#E6C84F'} />
+              <circle cx={px} cy={py} r={3.5} fill={point.targetLp === null ? 'var(--site-muted)' : 'var(--site-chart)'} />
             </g>
           );
         })}

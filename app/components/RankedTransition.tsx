@@ -42,15 +42,15 @@ export default function RankedTransition({
       : 'Ranked 2026 end is scheduled.';
 
   return (
-    <section className="rounded-xl border border-white/10 bg-[#12151C] p-6">
+    <section className="rounded-xl border border-site-contrast/10 bg-site-surface p-6">
       <label htmlFor={id}>Ranked server</label>{' '}
-      <select id={id} value={region} className="rounded bg-[#090B10] px-2 py-1"
+      <select id={id} value={region} className="rounded bg-site-canvas px-2 py-1"
         onChange={(event) => setRegion(event.target.value as RankedRegion)}>
         {RANKED_REGIONS.map((option) => <option key={option}>{option}</option>)}
       </select>
       <dl className="mt-4 space-y-4 text-sm">
         <div>
-          <dt className="font-semibold text-[#EDE8DC]">Ranked 2026 season end</dt>
+          <dt className="font-semibold text-site-text">Ranked 2026 season end</dt>
           <dd>
             <time dateTime={schedule.rankedEndsAt.toISOString()}>
               {formatSeasonEndTime(schedule.rankedEndsAt.toISOString(), schedule.timeZone)}
@@ -59,12 +59,12 @@ export default function RankedTransition({
           </dd>
         </div>
         <div>
-          <dt className="font-semibold text-[#EDE8DC]">2027 rank reset</dt>
+          <dt className="font-semibold text-site-text">2027 rank reset</dt>
           <dd>{reset.phase === 'pending' ? 'Waiting for Riot to confirm the reset time.'
             : <time dateTime={schedule.rankResetAt!}>{formatSeasonEndTime(schedule.rankResetAt!, schedule.timeZone)}</time>}</dd>
         </div>
         <div>
-          <dt className="font-semibold text-[#EDE8DC]">2027 ranked queues reopen</dt>
+          <dt className="font-semibold text-site-text">2027 ranked queues reopen</dt>
           <dd>
             {reopening.phase === 'pending' ? 'Waiting for Riot to confirm the reopening time.'
               : <time dateTime={schedule.queuesReopenAt!}>{formatSeasonEndTime(schedule.queuesReopenAt!, schedule.timeZone)}</time>}

@@ -33,13 +33,13 @@ export default function RankEmblem({
 
   if (!tier) {
     return (
-      <div className="flex items-center gap-4 rounded-2xl border border-white/10 bg-[#090B10]/70 p-4">
-        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-white/10 bg-[#12151C] text-sm text-[#6E6A63]">
+      <div className="flex items-center gap-4 rounded-2xl border border-site-contrast/10 bg-site-canvas/70 p-4">
+        <div className="flex h-16 w-16 items-center justify-center rounded-2xl border border-site-contrast/10 bg-site-surface text-sm text-site-dim">
           ?
         </div>
         <div>
-          <p className="text-lg font-semibold text-[#EDE8DC]">No solo queue rank</p>
-          <p className="text-sm text-[#9C978E]">No ranked solo data for this season</p>
+          <p className="text-lg font-semibold text-site-text">No solo queue rank</p>
+          <p className="text-sm text-site-muted">No ranked solo data for this season</p>
         </div>
       </div>
     );
@@ -47,7 +47,7 @@ export default function RankEmblem({
 
   return (
     <div
-      className={`relative overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-r ${theme.gradient} to-[#090B10]/80 ${
+      className={`relative overflow-hidden rounded-2xl border border-site-contrast/10 bg-gradient-to-r ${theme.gradient} to-site-canvas/80 ${
         compact ? 'p-4' : 'p-5'
       }`}
     >
@@ -77,38 +77,38 @@ export default function RankEmblem({
         </div>
 
         <div className="min-w-0 flex-1">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6A63]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-dim">
             Solo queue rank
           </p>
           <h3
             className="mt-1 text-2xl font-bold tracking-tight sm:text-[1.75rem]"
-            style={{ color: theme.accent }}
+            style={{ color: `color-mix(in srgb, var(--site-text) var(--site-rank-mix), ${theme.accent})` }}
           >
             {rankLabel}
           </h3>
 
           <div className="mt-3 flex items-end justify-between gap-3">
             <div>
-              <p className="text-3xl font-bold leading-none text-[#EDE8DC]">{leaguePoints}</p>
-              <p className="mt-1 text-xs uppercase tracking-wide text-[#9C978E]">League Points</p>
+              <p className="text-3xl font-bold leading-none text-site-text">{leaguePoints}</p>
+              <p className="mt-1 text-xs uppercase tracking-wide text-site-muted">League Points</p>
             </div>
 
             {typeof wins === 'number' && typeof losses === 'number' ? (
-              <div className="rounded-full border border-white/10 bg-[#090B10]/60 px-3 py-1.5 text-xs text-[#9C978E]">
-                <span className="font-semibold text-emerald-400">{wins}W</span>
-                <span className="mx-1 text-[#6E6A63]">·</span>
-                <span className="font-semibold text-red-400">{losses}L</span>
+              <div className="rounded-full border border-site-contrast/10 bg-site-canvas/60 px-3 py-1.5 text-xs text-site-muted">
+                <span className="font-semibold text-site-positive">{wins}W</span>
+                <span className="mx-1 text-site-dim">·</span>
+                <span className="font-semibold text-site-error">{losses}L</span>
               </div>
             ) : null}
           </div>
 
           {!apex ? (
             <div className="mt-3">
-              <div className="mb-1.5 flex justify-between text-[10px] uppercase tracking-wide text-[#6E6A63]">
+              <div className="mb-1.5 flex justify-between text-[10px] uppercase tracking-wide text-site-dim">
                 <span>Division LP</span>
                 <span>{lpPercent}/100</span>
               </div>
-              <div className="h-2 overflow-hidden rounded-full bg-[#090B10]">
+              <div className="h-2 overflow-hidden rounded-full bg-site-canvas">
                 <div
                   className="h-full rounded-full transition-all duration-500"
                   style={{
@@ -120,7 +120,7 @@ export default function RankEmblem({
               </div>
             </div>
           ) : (
-            <p className="mt-3 text-xs text-[#9C978E]">
+            <p className="mt-3 text-xs text-site-muted">
               Apex tier · relative ladder position
             </p>
           )}

@@ -23,7 +23,7 @@ export default async function RankRushPage() {
   const description = describeRankedSeason(season, now);
 
   return (
-    <div className="min-h-screen bg-[#090B10] flex flex-col">
+    <div className="min-h-screen bg-site-canvas flex flex-col">
       <Navigation />
 
       <div className="hidden xl:block">
@@ -39,35 +39,35 @@ export default async function RankRushPage() {
 
       <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
         <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-[#EDE8DC] tracking-tight mb-3">Rank Rush: time left to climb</h1>
-          <p className="text-[#9C978E] max-w-xl text-sm md:text-base leading-relaxed">{description.summary} Use the checklist to plan your final climb.</p>
+          <h1 className="text-3xl md:text-4xl font-extrabold text-site-text tracking-tight mb-3">Rank Rush: time left to climb</h1>
+          <p className="text-site-muted max-w-xl text-sm md:text-base leading-relaxed">{description.summary} Use the checklist to plan your final climb.</p>
         </section>
 
         <RankedSeasonCountdown season={season} initialNow={now.getTime()} />
         </div>
 
         <div className="mt-12 grid md:grid-cols-3 gap-6">
-          <section className="bg-[#12151C] border border-white/10 rounded-xl p-6">
-            <h2 className="text-lg font-semibold text-[#EDE8DC] mb-3 tracking-tight">Quick win goals</h2>
-            <ul className="space-y-3 text-sm text-[#9C978E]">
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">{RANKED_2026_REWARDS.eligibility}</li>
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Play comfort picks only; avoid new champs and off-roles this week.</li>
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Stop queues after two straight losses to dodge tilt spirals.</li>
+          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-6">
+            <h2 className="text-lg font-semibold text-site-text mb-3 tracking-tight">Quick win goals</h2>
+            <ul className="space-y-3 text-sm text-site-muted">
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">{RANKED_2026_REWARDS.eligibility}</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Play comfort picks only; avoid new champs and off-roles this week.</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Stop queues after two straight losses to dodge tilt spirals.</li>
             </ul>
           </section>
 
-          <section className="bg-[#12151C] border border-white/10 rounded-xl p-6">
-            <h2 className="text-lg font-semibold text-[#EDE8DC] mb-3 tracking-tight">LP math snapshot</h2>
-            <p className="text-sm text-[#9C978E] leading-relaxed">Most accounts gain ~20 LP per win and lose ~18 LP per loss. Gaining one division (~100 LP) with a 52% win rate usually needs about 12-14 games. Plan your sessions with a clear target.</p>
-            <p className="text-sm text-[#9C978E] leading-relaxed mt-3">Need region-specific timing? Check <Link href="/lol-season-end-na" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">NA</Link>, <Link href="/lol-season-end-euw" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">EUW</Link>, or <Link href="/lol-season-end-lan" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">LAN</Link> countdowns.</p>
+          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-6">
+            <h2 className="text-lg font-semibold text-site-text mb-3 tracking-tight">LP math snapshot</h2>
+            <p className="text-sm text-site-muted leading-relaxed">Most accounts gain ~20 LP per win and lose ~18 LP per loss. Gaining one division (~100 LP) with a 52% win rate usually needs about 12-14 games. Plan your sessions with a clear target.</p>
+            <p className="text-sm text-site-muted leading-relaxed mt-3">Need region-specific timing? Check <Link href="/lol-season-end-na" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">NA</Link>, <Link href="/lol-season-end-euw" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">EUW</Link>, or <Link href="/lol-season-end-lan" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">LAN</Link> countdowns.</p>
           </section>
 
-          <section className="bg-[#12151C] border border-white/10 rounded-xl p-6">
-            <h2 className="text-lg font-semibold text-[#EDE8DC] mb-3 tracking-tight">Share-worthy info</h2>
-            <ul className="space-y-3 text-sm text-[#9C978E]">
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Add this timer to Discord or stream overlays (embed link on Tools).</li>
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Post your progress with a screenshot of the countdown to rally teammates.</li>
-              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">Drop final-week patch notes or tier lists in chat so everyone aligns.</li>
+          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-6">
+            <h2 className="text-lg font-semibold text-site-text mb-3 tracking-tight">Share-worthy info</h2>
+            <ul className="space-y-3 text-sm text-site-muted">
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Add this timer to Discord or stream overlays (embed link on Tools).</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Post your progress with a screenshot of the countdown to rally teammates.</li>
+              <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Drop final-week patch notes or tier lists in chat so everyone aligns.</li>
             </ul>
           </section>
         </div>

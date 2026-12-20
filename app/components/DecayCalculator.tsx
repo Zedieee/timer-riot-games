@@ -105,21 +105,21 @@ function getStatusMeta(
 
 const toneStyles = {
   safe: {
-    panel: 'border-white/10 bg-gradient-to-r from-[#E0C17A]/8 via-[#12151C]/90 to-[#090B10]/90',
-    icon: 'border-white/10 bg-[#E0C17A]/10 text-[#E0C17A]',
-    title: 'text-[#EDE8DC]',
-    bar: 'from-[#E0C17A]/70 to-[#E0C17A]',
+    panel: 'border-site-contrast/10 bg-gradient-to-r from-site-accent/8 via-site-surface/90 to-site-canvas/90',
+    icon: 'border-site-contrast/10 bg-site-accent/10 text-site-accent',
+    title: 'text-site-text',
+    bar: 'from-site-accent/70 to-site-accent',
   },
   warning: {
-    panel: 'border-white/10 bg-gradient-to-r from-[#E0C17A]/10 via-[#12151C]/90 to-[#090B10]/90',
-    icon: 'border-[#E0C17A]/25 bg-[#E0C17A]/12 text-[#E0C17A]',
-    title: 'text-[#EDE8DC]',
-    bar: 'from-[#E0C17A]/70 to-[#EDE8DC]',
+    panel: 'border-site-contrast/10 bg-gradient-to-r from-site-accent/10 via-site-surface/90 to-site-canvas/90',
+    icon: 'border-site-accent/25 bg-site-accent/12 text-site-accent',
+    title: 'text-site-text',
+    bar: 'from-site-accent/70 to-site-text',
   },
   danger: {
-    panel: 'border-red-500/20 bg-gradient-to-r from-red-500/8 via-[#12151C]/90 to-[#090B10]/90',
-    icon: 'border-red-500/25 bg-red-500/10 text-red-300',
-    title: 'text-red-100',
+    panel: 'border-site-error/20 bg-gradient-to-r from-red-500/8 via-site-surface/90 to-site-canvas/90',
+    icon: 'border-site-error/25 bg-site-error/10 text-site-error-text',
+    title: 'text-site-error-text',
     bar: 'from-red-500/80 to-red-400',
   },
 };
@@ -150,16 +150,16 @@ function DecayStatusCard({
           <p className={`text-base font-semibold tracking-tight sm:text-lg ${styles.title}`}>
             {meta.title}
           </p>
-          <p className="mt-1 text-sm text-[#9C978E]">{meta.subtitle}</p>
-          <p className="mt-2 text-xs leading-relaxed text-[#6E6A63]">{meta.detail}</p>
+          <p className="mt-1 text-sm text-site-muted">{meta.subtitle}</p>
+          <p className="mt-2 text-xs leading-relaxed text-site-dim">{meta.detail}</p>
 
           {progress !== null ? (
             <div className="mt-4">
-              <div className="mb-1.5 flex justify-between text-[10px] uppercase tracking-[0.16em] text-[#6E6A63]">
+              <div className="mb-1.5 flex justify-between text-[10px] uppercase tracking-[0.16em] text-site-dim">
                 <span>Bank protection</span>
                 <span>{progress}%</span>
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-[#090B10]/80">
+              <div className="h-1.5 overflow-hidden rounded-full bg-site-canvas/80">
                 <div
                   className={`h-full rounded-full bg-gradient-to-r transition-all duration-500 ${styles.bar}`}
                   style={{ width: `${progress}%` }}
@@ -186,11 +186,11 @@ function ResultsPanel({
 }) {
   if (!data) {
     return (
-      <div className="flex h-full min-h-[420px] flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-white/10 bg-[#12151C]/50 px-6 text-center">
-        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-white/10 bg-[#090B10]/80 text-2xl">
+      <div className="flex h-full min-h-[420px] flex-col items-center justify-center rounded-[1.5rem] border border-dashed border-site-contrast/10 bg-site-surface/50 px-6 text-center">
+        <div className="mb-4 flex h-16 w-16 items-center justify-center rounded-full border border-site-contrast/10 bg-site-canvas/80 text-2xl">
           ⏳
         </div>
-        <p className="max-w-xs text-base text-[#9C978E]">
+        <p className="max-w-xs text-base text-site-muted">
           Results appear here when you search or pick a saved account.
         </p>
       </div>
@@ -227,17 +227,17 @@ function ResultsPanel({
   ];
 
   return (
-    <div className={`flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-white/10 bg-gradient-to-br ${meta.tone === 'safe' ? 'from-[#E0C17A]/8' : meta.tone === 'danger' ? 'from-red-500/8' : 'from-[#E0C17A]/12'} to-[#12151C]/95`}>
-      <div className="flex items-start justify-between gap-4 border-b border-white/10 px-5 py-4">
+    <div className={`flex h-full flex-col overflow-hidden rounded-[1.5rem] border border-site-contrast/10 bg-gradient-to-br ${meta.tone === 'safe' ? 'from-site-accent/8' : meta.tone === 'danger' ? 'from-red-500/8' : 'from-site-accent/12'} to-site-surface/95`}>
+      <div className="flex items-start justify-between gap-4 border-b border-site-contrast/10 px-5 py-4">
         <div className="min-w-0">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6E6A63]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-dim">
             Result
           </p>
-          <h2 className="mt-1 truncate text-xl font-bold text-[#EDE8DC]">
+          <h2 className="mt-1 truncate text-xl font-bold text-site-text">
             {data.gameName}
-            <span className="text-[#E0C17A]">#{data.tagLine}</span>
+            <span className="text-site-accent">#{data.tagLine}</span>
           </h2>
-          <p className="mt-1 text-xs text-[#9C978E]">
+          <p className="mt-1 text-xs text-site-muted">
             {data.regionServer} · synced {formatDate(data.fetchedAt)}
           </p>
         </div>
@@ -246,7 +246,7 @@ function ResultsPanel({
           type="button"
           onClick={onRefresh}
           disabled={refreshing}
-          className="shrink-0 rounded-full border border-white/10 bg-[#090B10]/70 px-4 py-2 text-xs font-semibold text-[#E0C17A] transition hover:border-[#E0C17A]/40 hover:bg-[#E0C17A]/8 disabled:opacity-60"
+          className="shrink-0 rounded-full border border-site-contrast/10 bg-site-canvas/70 px-4 py-2 text-xs font-semibold text-site-accent transition hover:border-site-accent/40 hover:bg-site-accent/8 disabled:opacity-60"
         >
           {refreshing ? 'Syncing...' : 'Refresh'}
         </button>
@@ -267,16 +267,16 @@ function ResultsPanel({
           {stats.map((stat) => (
             <div
               key={stat.label}
-              className="rounded-xl border border-white/10 bg-[#090B10]/60 px-3.5 py-3"
+              className="rounded-xl border border-site-contrast/10 bg-site-canvas/60 px-3.5 py-3"
             >
-              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-[#6E6A63]">
+              <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-site-dim">
                 {stat.label}
               </p>
-              <p className="mt-1 truncate text-sm font-semibold text-[#EDE8DC]">
+              <p className="mt-1 truncate text-sm font-semibold text-site-text">
                 {stat.value}
               </p>
               {stat.hint ? (
-                <p className="mt-0.5 truncate text-xs text-[#9C978E]">{stat.hint}</p>
+                <p className="mt-0.5 truncate text-xs text-site-muted">{stat.hint}</p>
               ) : null}
             </div>
           ))}
@@ -316,7 +316,7 @@ function CachedAccountPicker({
   if (!visible || filtered.length === 0) return null;
 
   return (
-    <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-white/10 bg-[#090B10]/98 shadow-2xl shadow-black/40 backdrop-blur-xl">
+    <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-site-contrast/10 bg-site-canvas/98 shadow-2xl shadow-black/40 backdrop-blur-xl">
       <ul className="max-h-48 overflow-y-auto py-1">
         {filtered.map((player) => {
           const tier = getSavedTier(player.representative.cachedData);
@@ -327,7 +327,7 @@ function CachedAccountPicker({
                 type="button"
                 onMouseDown={(event) => event.preventDefault()}
                 onClick={() => onSelect(player)}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-[#E0C17A]/8"
+                className="flex w-full items-center gap-3 px-3 py-2.5 text-left transition hover:bg-site-accent/8"
               >
                 <Image
                   src={getRankEmblemUrl(tier)}
@@ -338,11 +338,11 @@ function CachedAccountPicker({
                   className="h-8 w-8 shrink-0 object-contain"
                 />
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-[#EDE8DC]">
+                  <p className="truncate text-sm font-medium text-site-text">
                     {player.gameName}
-                    <span className="text-[#E0C17A]">#{player.tagLine}</span>
+                    <span className="text-site-accent">#{player.tagLine}</span>
                   </p>
-                  <p className="text-xs" style={{ color: theme.accent }}>
+                  <p className="text-xs" style={{ color: `color-mix(in srgb, var(--site-text) var(--site-rank-mix), ${theme.accent})` }}>
                     {player.region} · {formatTier(tier)}
                   </p>
                 </div>
@@ -584,21 +584,21 @@ export default function DecayCalculator({
   }, [savedPlayers, gameName]);
 
   return (
-    <div className="min-h-screen bg-[#090B10]">
+    <div className="min-h-screen bg-site-canvas">
       <Navigation />
       <SideRailAds />
 
       <main className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
         <div className="mb-5 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="mb-2 text-sm text-[#6E6A63]">
+            <p className="mb-2 text-sm text-site-dim">
               {badge}
             </p>
-            <h1 className="text-3xl font-bold tracking-tight text-[#EDE8DC] sm:text-4xl">
+            <h1 className="text-3xl font-bold tracking-tight text-site-text sm:text-4xl">
               {title}
             </h1>
           </div>
-          <p className="max-w-md text-sm text-[#9C978E] sm:text-right">{subtitle}</p>
+          <p className="max-w-md text-sm text-site-muted sm:text-right">{subtitle}</p>
         </div>
 
         {allowedQueueModes.length > 1 ? (
@@ -613,8 +613,8 @@ export default function DecayCalculator({
                   onClick={() => setQueueMode(mode)}
                   className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
                     active
-                      ? 'border-[#E0C17A]/50 bg-[#E0C17A]/12 text-[#EDE8DC]'
-                      : 'border-white/10 bg-[#12151C]/80 text-[#9C978E] hover:border-[#E0C17A]/40'
+                      ? 'border-site-accent/50 bg-site-accent/12 text-site-text'
+                      : 'border-site-contrast/10 bg-site-surface/80 text-site-muted hover:border-site-accent/40'
                   }`}
                 >
                   {cfg.label}
@@ -625,10 +625,10 @@ export default function DecayCalculator({
         ) : null}
 
         <div className="grid items-start gap-5 lg:grid-cols-[minmax(300px,380px)_1fr] lg:gap-6">
-          <section className="rounded-[1.5rem] border border-white/10 bg-[#12151C]/90 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.28)] backdrop-blur-sm">
+          <section className="rounded-[1.5rem] border border-site-contrast/10 bg-site-surface/90 p-5 shadow-[0_20px_60px_rgba(0,0,0,0.28)] backdrop-blur-sm">
             <form ref={formRef} onSubmit={handleSearch} className="space-y-4">
               <div className="relative">
-                <label className="mb-1.5 block text-xs font-medium text-[#9C978E]">
+                <label className="mb-1.5 block text-xs font-medium text-site-muted">
                   Name
                 </label>
                 <input
@@ -638,7 +638,7 @@ export default function DecayCalculator({
                   placeholder="Faker"
                   autoComplete="off"
                   required
-                  className="w-full rounded-xl border border-white/10 bg-[#090B10]/90 px-3.5 py-3 text-sm text-[#EDE8DC] outline-none transition placeholder:text-[#6E6A63] focus:border-[#E0C17A]/60 focus:ring-2 focus:ring-[#E0C17A]/15"
+                  className="w-full rounded-xl border border-site-contrast/10 bg-site-canvas/90 px-3.5 py-3 text-sm text-site-text outline-none transition placeholder:text-site-dim focus:border-site-accent/60 focus:ring-2 focus:ring-site-accent/15"
                 />
                 <CachedAccountPicker
                   players={savedPlayers}
@@ -652,7 +652,7 @@ export default function DecayCalculator({
 
               <div className="grid grid-cols-2 gap-3">
                 <div className="relative">
-                  <label className="mb-1.5 block text-xs font-medium text-[#9C978E]">
+                  <label className="mb-1.5 block text-xs font-medium text-site-muted">
                     Tag
                   </label>
                   <input
@@ -662,10 +662,10 @@ export default function DecayCalculator({
                     placeholder="KR1"
                     autoComplete="off"
                     required
-                    className="w-full rounded-xl border border-white/10 bg-[#090B10]/90 px-3.5 py-3 text-sm text-[#EDE8DC] outline-none transition placeholder:text-[#6E6A63] focus:border-[#E0C17A]/60 focus:ring-2 focus:ring-[#E0C17A]/15"
+                    className="w-full rounded-xl border border-site-contrast/10 bg-site-canvas/90 px-3.5 py-3 text-sm text-site-text outline-none transition placeholder:text-site-dim focus:border-site-accent/60 focus:ring-2 focus:ring-site-accent/15"
                   />
                   {tagFocused && tagSuggestions.length > 0 ? (
-                    <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-white/10 bg-[#090B10]/98 shadow-2xl backdrop-blur-xl">
+                    <div className="absolute left-0 right-0 top-[calc(100%+0.35rem)] z-20 overflow-hidden rounded-xl border border-site-contrast/10 bg-site-canvas/98 shadow-2xl backdrop-blur-xl">
                       <ul className="py-1">
                         {tagSuggestions.map((player) => (
                           <li key={player.puuid}>
@@ -675,10 +675,10 @@ export default function DecayCalculator({
                               onClick={() => {
                                 void syncSavedPlayer(player);
                               }}
-                              className="flex w-full items-center justify-between px-3 py-2 text-left text-sm transition hover:bg-[#E0C17A]/8"
+                              className="flex w-full items-center justify-between px-3 py-2 text-left text-sm transition hover:bg-site-accent/8"
                             >
-                              <span className="text-[#EDE8DC]">#{player.tagLine}</span>
-                              <span className="text-xs text-[#9C978E]">{player.region}</span>
+                              <span className="text-site-text">#{player.tagLine}</span>
+                              <span className="text-xs text-site-muted">{player.region}</span>
                             </button>
                           </li>
                         ))}
@@ -688,13 +688,13 @@ export default function DecayCalculator({
                 </div>
 
                 <div>
-                  <label className="mb-1.5 block text-xs font-medium text-[#9C978E]">
+                  <label className="mb-1.5 block text-xs font-medium text-site-muted">
                     Region
                   </label>
                   <select
                     value={region}
                     onChange={(e) => setRegion(e.target.value as RiotRegion)}
-                    className="w-full rounded-xl border border-white/10 bg-[#090B10]/90 px-3.5 py-3 text-sm text-[#EDE8DC] outline-none transition focus:border-[#E0C17A]/60 focus:ring-2 focus:ring-[#E0C17A]/15"
+                    className="w-full rounded-xl border border-site-contrast/10 bg-site-canvas/90 px-3.5 py-3 text-sm text-site-text outline-none transition focus:border-site-accent/60 focus:ring-2 focus:ring-site-accent/15"
                   >
                     {VALID_REGIONS.map((value) => (
                       <option key={value} value={value}>
@@ -708,13 +708,13 @@ export default function DecayCalculator({
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full rounded-full bg-[#E0C17A] px-4 py-3 text-sm font-semibold text-[#090B10] transition hover:bg-[#EDE8DC] disabled:cursor-not-allowed disabled:opacity-60"
+                className="w-full rounded-full bg-site-accent px-4 py-3 text-sm font-semibold text-site-on-accent transition hover:bg-site-text disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? 'Loading...' : 'Look up'}
               </button>
 
               {error ? (
-                <div className="rounded-xl border border-red-500/20 bg-red-500/8 px-3 py-2.5 text-sm text-red-300">
+                <div className="rounded-xl border border-site-error/20 bg-site-error/8 px-3 py-2.5 text-sm text-site-error-text">
                   {error}
                 </div>
               ) : null}
@@ -739,8 +739,8 @@ export default function DecayCalculator({
                       onClick={() => applyCachedAccount(account)}
                       className={`inline-flex items-center gap-2 rounded-full border px-2.5 py-1.5 text-xs transition ${
                         isActive
-                          ? 'border-[#E0C17A]/50 bg-[#E0C17A]/12 text-[#EDE8DC]'
-                          : 'border-white/10 bg-[#090B10]/70 text-[#9C978E] hover:border-[#E0C17A]/40 hover:text-[#EDE8DC]'
+                          ? 'border-site-accent/50 bg-site-accent/12 text-site-text'
+                          : 'border-site-contrast/10 bg-site-canvas/70 text-site-muted hover:border-site-accent/40 hover:text-site-text'
                       }`}
                     >
                       <Image
@@ -752,7 +752,7 @@ export default function DecayCalculator({
                         className="h-6 w-6 object-contain"
                       />
                       {account.gameName}
-                      <span className="text-[#E0C17A]">#{account.tagLine}</span>
+                      <span className="text-site-accent">#{account.tagLine}</span>
                     </button>
                   );
                 })}
@@ -769,11 +769,11 @@ export default function DecayCalculator({
           />
         </div>
 
-        <details className="mt-6 rounded-xl border border-white/10 bg-[#12151C]/40 px-4 py-3">
-          <summary className="cursor-pointer text-sm font-medium text-[#9C978E] hover:text-[#EDE8DC]">
+        <details className="mt-6 rounded-xl border border-site-contrast/10 bg-site-surface/40 px-4 py-3">
+          <summary className="cursor-pointer text-sm font-medium text-site-muted hover:text-site-text">
             How decay is calculated
           </summary>
-          <div className="mt-3 grid gap-2 pb-1 text-sm text-[#9C978E] sm:grid-cols-2">
+          <div className="mt-3 grid gap-2 pb-1 text-sm text-site-muted sm:grid-cols-2">
             {queueConfig.ruleset === 'tft' ? (
               <>
                 <p>Master: bank up to 14 games, −50 LP per idle day.</p>
@@ -796,7 +796,7 @@ export default function DecayCalculator({
         </details>
       </main>
 
-      <footer className="mt-10 border-t border-white/10 py-6 text-center text-xs text-[#6E6A63]">
+      <footer className="mt-10 border-t border-site-contrast/10 py-6 text-center text-xs text-site-dim">
         <div className="mb-3">
           <SupportButton />
         </div>

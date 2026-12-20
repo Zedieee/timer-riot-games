@@ -46,54 +46,54 @@ export default function RegionSeasonEndSections({
     <>
       <FaqJsonLd items={faqItems} />
 
-      <section className="mt-8 bg-[#12151C] border border-white/10 rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Quick answers</h2>
-        <ul className="grid md:grid-cols-3 gap-4 text-sm text-[#9C978E]">
-          <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">
+      <section className="mt-8 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
+        <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">Quick answers</h2>
+        <ul className="grid md:grid-cols-3 gap-4 text-sm text-site-muted">
+          <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">
             {regionLabel} cutoff date: {endLabel}
           </li>
-          <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">
+          <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">
             Local cutoff: {localTimeLabel}
           </li>
-          <li className="bg-[#090B10] border border-white/10 rounded-lg p-4">
+          <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">
             Ranked season: {seasonName}
           </li>
         </ul>
       </section>
 
       <div className="mt-12 grid md:grid-cols-2 gap-8">
-        <section className="bg-[#12151C] border border-white/10 rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">
+        <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
+          <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
             {regionLabel} cutoff
           </h2>
-          <p className="text-[#9C978E] text-[0.95rem] leading-relaxed mb-3">
-            The season cutoff for {regionLabel} is <strong className="text-[#EDE8DC] font-semibold">{localTimeLabel}</strong>.
+          <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">
+            The season cutoff for {regionLabel} is <strong className="text-site-text font-semibold">{localTimeLabel}</strong>.
           </p>
-          <p className="text-[#9C978E] text-[0.95rem] leading-relaxed">
+          <p className="text-site-muted text-[0.95rem] leading-relaxed">
             Need the global overview? See the{' '}
-            <Link href="/lol-season-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+            <Link href="/lol-season-end" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
               main season end countdown
             </Link>{' '}
             or the{' '}
-            <Link href="/lol-ranked-reset" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+            <Link href="/lol-ranked-reset" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
               ranked reset and queue reopening
             </Link>
             .
           </p>
         </section>
 
-        <section className="bg-[#12151C] border border-white/10 rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">Before the timer hits zero</h2>
-          <ul className="space-y-3 text-[#9C978E] text-[0.95rem]">
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">
+        <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
+          <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">Before the timer hits zero</h2>
+          <ul className="space-y-3 text-site-muted text-[0.95rem]">
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">
               {RANKED_2026_REWARDS.eligibility}
             </li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">
               Finish split milestones before the active split ends.
             </li>
-            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-[#6E6A63] before:rounded-full">
+            <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">
               Use the{' '}
-              <Link href="/rank-rush" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+              <Link href="/rank-rush" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
                 Rank Rush checklist
               </Link>{' '}
               for a last-week climb plan.
@@ -102,31 +102,31 @@ export default function RegionSeasonEndSections({
         </section>
       </div>
 
-      <section className="mt-12 bg-[#12151C] border border-white/10 rounded-xl p-8">
-        <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">FAQ</h2>
+      <section className="mt-12 bg-site-surface border border-site-contrast/10 rounded-xl p-8">
+        <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">FAQ</h2>
         <div className="space-y-5">
           {faqItems.map((item) => (
             <div key={item.question}>
-              <h3 className="text-base font-semibold text-[#EDE8DC] mb-2">{item.question}</h3>
-              <p className="text-[#9C978E] text-[0.95rem] leading-relaxed">{item.answer}</p>
+              <h3 className="text-base font-semibold text-site-text mb-2">{item.question}</h3>
+              <p className="text-site-muted text-[0.95rem] leading-relaxed">{item.answer}</p>
             </div>
           ))}
         </div>
       </section>
 
-      <section className="mt-8 bg-[#12151C] border border-white/10 rounded-xl p-6">
-        <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">Other regions</h2>
-        <p className="text-sm text-[#9C978E] leading-relaxed">
+      <section className="mt-8 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
+        <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">Other regions</h2>
+        <p className="text-sm text-site-muted leading-relaxed">
           {otherRegions[region].map((other, index) => (
             <span key={other.href}>
               {index > 0 ? ' or ' : 'Switch to '}
-              <Link href={other.href} className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+              <Link href={other.href} className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
                 {other.label}
               </Link>
             </span>
           ))}
           . For all regions, use the{' '}
-          <Link href="/lol-season-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+          <Link href="/lol-season-end" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
             regional countdown selector
           </Link>
           .

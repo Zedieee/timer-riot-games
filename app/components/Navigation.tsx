@@ -3,6 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
+import { SiteThemeSelect } from './SiteTheme';
 import StripeDonateToggle from './StripeDonateToggle';
 import PageViews from './PageViews';
 
@@ -112,7 +113,7 @@ function DropdownPanel({
       <div className="grid gap-4 sm:grid-cols-2 p-1">
         {group.sections.map((section) => (
           <div key={section.title}>
-            <p className="px-3 pb-2 text-xs font-medium text-[#6E6A63]">
+            <p className="px-3 pb-2 text-xs font-medium text-site-dim">
               {section.title}
             </p>
             <ul className="space-y-0.5">
@@ -121,11 +122,11 @@ function DropdownPanel({
                   <Link
                     href={link.href}
                     onClick={onNavigate}
-                    className="block rounded-lg px-3 py-2 transition-colors hover:bg-white/5"
+                    className="block rounded-lg px-3 py-2 transition-colors hover:bg-site-contrast/5"
                   >
-                    <span className="block text-sm font-medium text-[#EDE8DC]">{link.label}</span>
+                    <span className="block text-sm font-medium text-site-text">{link.label}</span>
                     {link.description ? (
-                      <span className="mt-0.5 block text-xs text-[#9C978E]">{link.description}</span>
+                      <span className="mt-0.5 block text-xs text-site-muted">{link.description}</span>
                     ) : null}
                   </Link>
                 </li>
@@ -144,11 +145,11 @@ function DropdownPanel({
           <Link
             href={link.href}
             onClick={onNavigate}
-            className="block rounded-lg px-3 py-2 transition-colors hover:bg-white/5"
+            className="block rounded-lg px-3 py-2 transition-colors hover:bg-site-contrast/5"
           >
-            <span className="block text-sm font-medium text-[#EDE8DC]">{link.label}</span>
+            <span className="block text-sm font-medium text-site-text">{link.label}</span>
             {link.description ? (
-              <span className="mt-0.5 block text-xs text-[#9C978E]">{link.description}</span>
+              <span className="mt-0.5 block text-xs text-site-muted">{link.description}</span>
             ) : null}
           </Link>
         </li>
@@ -182,8 +183,8 @@ function DesktopNavItem({ group }: { group: NavGroup }) {
         href={group.href}
         className={`text-sm font-medium transition-colors ${
           active
-            ? 'text-[#EDE8DC] underline decoration-[#E0C17A] decoration-2 underline-offset-[10px]'
-            : 'text-[#9C978E] hover:text-[#EDE8DC]'
+            ? 'text-site-text underline decoration-site-accent decoration-2 underline-offset-[10px]'
+            : 'text-site-muted hover:text-site-text'
         }`}
       >
         {group.label}
@@ -200,8 +201,8 @@ function DesktopNavItem({ group }: { group: NavGroup }) {
         aria-haspopup="true"
         className={`inline-flex items-center gap-1.5 text-sm font-medium transition-colors ${
           active
-            ? 'text-[#EDE8DC] underline decoration-[#E0C17A] decoration-2 underline-offset-[10px]'
-            : 'text-[#9C978E] hover:text-[#EDE8DC]'
+            ? 'text-site-text underline decoration-site-accent decoration-2 underline-offset-[10px]'
+            : 'text-site-muted hover:text-site-text'
         }`}
       >
         {group.label}
@@ -220,7 +221,7 @@ function DesktopNavItem({ group }: { group: NavGroup }) {
       </button>
 
       {open ? (
-        <div className="absolute left-0 top-[calc(100%+0.75rem)] z-50 min-w-[18rem] rounded-2xl border border-white/10 bg-[#12151C] p-2 shadow-2xl shadow-black/50 sm:min-w-[28rem]">
+        <div className="absolute left-0 top-[calc(100%+0.75rem)] z-50 min-w-[18rem] rounded-2xl border border-site-contrast/10 bg-site-surface p-2 shadow-2xl shadow-black/50 sm:min-w-[28rem]">
           <DropdownPanel group={group} onNavigate={() => setOpen(false)} />
         </div>
       ) : null}
@@ -238,10 +239,10 @@ function NavigationForPath({ pathname }: { pathname: string }) {
   const [mobileSection, setMobileSection] = useState<string | null>(null);
 
   return (
-    <nav className="sticky top-0 z-50 border-b border-white/10 bg-[#090B10]/90 backdrop-blur-xl">
+    <nav className="sticky top-0 z-50 border-b border-site-contrast/10 bg-site-canvas/90 backdrop-blur-xl">
       <div className="mx-auto max-w-7xl px-6 py-4 sm:px-8">
         <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="font-display shrink-0 text-[1.7rem] italic leading-none text-[#EDE8DC]">
+          <Link href="/" className="font-display shrink-0 text-[1.7rem] italic leading-none text-site-text">
             End of Season
           </Link>
 
@@ -253,33 +254,36 @@ function NavigationForPath({ pathname }: { pathname: string }) {
             <PageViews slug="home" />
           </div>
 
-          <button
-            type="button"
-            onClick={() => setMobileOpen((value) => !value)}
-            className="text-[#EDE8DC] transition-colors hover:text-[#E0C17A] lg:hidden"
-            aria-label="Toggle menu"
-            aria-expanded={mobileOpen}
-          >
-            <svg
-              className="h-6 w-6"
-              fill="none"
-              stroke="currentColor"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-              strokeWidth="2"
-              viewBox="0 0 24 24"
+          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+            <SiteThemeSelect />
+            <button
+              type="button"
+              onClick={() => setMobileOpen((value) => !value)}
+              className="text-site-text transition-colors hover:text-site-accent lg:hidden"
+              aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
             >
-              {mobileOpen ? (
-                <path d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
+              <svg
+                className="h-6 w-6"
+                fill="none"
+                stroke="currentColor"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                strokeWidth="2"
+                viewBox="0 0 24 24"
+              >
+                {mobileOpen ? (
+                  <path d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
 
         {mobileOpen ? (
-          <div className="mt-4 border-t border-white/10 pt-4 lg:hidden">
+          <div className="mt-4 border-t border-site-contrast/10 pt-4 lg:hidden">
             <div className="flex flex-col gap-2">
               {navGroups.map((group) => {
                 if (group.href) {
@@ -289,7 +293,7 @@ function NavigationForPath({ pathname }: { pathname: string }) {
                       key={group.id}
                       href={group.href}
                       className={`rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
-                        active ? 'text-[#E0C17A]' : 'text-[#9C978E] hover:text-[#EDE8DC]'
+                        active ? 'text-site-accent' : 'text-site-muted hover:text-site-text'
                       }`}
                     >
                       {group.label}
@@ -301,12 +305,12 @@ function NavigationForPath({ pathname }: { pathname: string }) {
                 const active = isGroupActive(pathname, group);
 
                 return (
-                  <div key={group.id} className="rounded-xl border border-white/10">
+                  <div key={group.id} className="rounded-xl border border-site-contrast/10">
                     <button
                       type="button"
                       onClick={() => setMobileSection(expanded ? null : group.id)}
                       className={`flex w-full items-center justify-between px-3 py-2 text-sm font-medium ${
-                        active ? 'text-[#E0C17A]' : 'text-[#9C978E]'
+                        active ? 'text-site-accent' : 'text-site-muted'
                       }`}
                     >
                       {group.label}
@@ -324,7 +328,7 @@ function NavigationForPath({ pathname }: { pathname: string }) {
                       </svg>
                     </button>
                     {expanded ? (
-                      <div className="border-t border-white/10 bg-[#12151C] px-1 py-2">
+                      <div className="border-t border-site-contrast/10 bg-site-surface px-1 py-2">
                         <DropdownPanel group={group} onNavigate={() => setMobileOpen(false)} />
                       </div>
                     ) : null}

@@ -36,18 +36,18 @@ export default function NewsletterSignup() {
 
   if (status === 'success') {
     return (
-      <div className="border-t border-white/10 py-12">
-        <p className="text-sm text-[#EDE8DC]">{message}</p>
+      <div className="border-t border-site-contrast/10 py-12">
+        <p className="text-sm text-site-text">{message}</p>
       </div>
     );
   }
 
   return (
-    <div className="border-t border-white/10 py-12">
-      <h3 className="mb-2 text-2xl font-semibold tracking-tight text-[#EDE8DC]">
+    <div className="border-t border-site-contrast/10 py-12">
+      <h3 className="mb-2 text-2xl font-semibold tracking-tight text-site-text">
         Get Season End Reminder
       </h3>
-      <p className="mb-5 max-w-[52ch] text-sm leading-relaxed text-[#9C978E]">
+      <p className="mb-5 max-w-[52ch] text-sm leading-relaxed text-site-muted">
         We&apos;ll send you an email reminder when the season is about to end. Never miss your ranked rewards again!
       </p>
 
@@ -59,22 +59,22 @@ export default function NewsletterSignup() {
           placeholder="your@email.com"
           required
           disabled={status === 'loading'}
-          className="flex-1 rounded-full border border-white/10 bg-[#12151C] px-4 py-3 text-sm text-[#EDE8DC] placeholder:text-[#6E6A63] focus:border-[#E0C17A] focus:outline-none disabled:opacity-50"
+          className="flex-1 rounded-full border border-site-contrast/10 bg-site-surface px-4 py-3 text-sm text-site-text placeholder:text-site-dim focus:border-site-accent focus:outline-none disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={status === 'loading'}
-          className="whitespace-nowrap rounded-full bg-[#E0C17A] px-6 py-3 text-sm font-semibold text-[#090B10] transition-colors hover:bg-[#F4EFE4] disabled:cursor-not-allowed disabled:bg-[#6E6A63]"
+          className="whitespace-nowrap rounded-full bg-site-accent px-6 py-3 text-sm font-semibold text-site-on-accent transition-colors hover:bg-site-strong disabled:cursor-not-allowed disabled:bg-site-dim"
         >
           {status === 'loading' ? 'Subscribing...' : 'Notify Me'}
         </button>
       </form>
 
       {status === 'error' && (
-        <p className="mt-3 text-red-400 text-sm">{message}</p>
+        <p className="mt-3 text-site-error text-sm">{message}</p>
       )}
 
-      <p className="mt-3 text-xs text-[#6E6A63]">
+      <p className="mt-3 text-xs text-site-dim">
         No spam. Just one reminder before season ends. Unsubscribe anytime.
       </p>
     </div>

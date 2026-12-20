@@ -2,7 +2,10 @@ import type { Metadata } from "next";
 import { Instrument_Serif, Outfit } from "next/font/google";
 import { Analytics } from '@vercel/analytics/react';
 import AnnouncementBanner from "./components/AnnouncementBanner";
+import { SiteThemeSync } from './components/SiteTheme';
+import { THEME_BOOT_SCRIPT, THEME_CHROME_COLORS } from '@/lib/site-theme';
 import { SITE_NAME, SITE_URL, shareImage } from "@/lib/seo/site";
+import legacyTokens from './design-system/competitive-legacy.module.css';
 import "./globals.css";
 
 const outfit = Outfit({
@@ -74,10 +77,11 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en">
+    <html lang="en" className={legacyTokens.scope} suppressHydrationWarning>
       <head>
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <meta name="theme-color" content="#090B10" />
+        <meta id="site-theme-color" name="theme-color" content={THEME_CHROME_COLORS.dark} suppressHydrationWarning />
+        <script id="site-theme-init" dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         <script 
           async 
           src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-5585795767613821"
@@ -85,8 +89,9 @@ export default function RootLayout({
         />
       </head>
       <body
-        className={`${outfit.variable} ${display.variable} antialiased bg-[#090B10] text-[#EDE8DC]`}
+        className={`${outfit.variable} ${display.variable} antialiased`}
       >
+        <SiteThemeSync />
         <AnnouncementBanner />
         {children}
         <Analytics />

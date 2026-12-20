@@ -1,29 +1,87 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  /* Existing dark surfaces stay consistent as page layouts are migrated. */
+  --site-canvas: #090b10;
+  --site-surface: #12151c;
+  --site-raised: #1a1f28;
+  --site-recessed: #000000;
+  --site-text: #ede8dc;
+  --site-text-strong: #f4efe4;
+  --site-muted: #9c978e;
+  --site-dim: #6e6a63;
+  --site-accent: #e0c17a;
+  --site-on-accent: #090b10;
+  --site-info: #0bc6e3;
+  --site-info-fill: #13c3ff;
+  --site-info-hover: #0fb5ee;
+  --site-on-info: #090b10;
+  --site-positive: #34d399;
+  --site-error: #f87171;
+  --site-error-text: #fca5a5;
+  --site-contrast: #ffffff;
+  --site-chart: #e6c84f;
+  --site-chart-grid: rgb(200 170 110 / 10%);
+  --site-chart-label-border: rgb(200 170 110 / 40%);
+  --site-rank-mix: 0%;
+}
+
+:root[data-theme="light"] {
+  --site-canvas: var(--color-canvas);
+  --site-surface: var(--color-surface);
+  --site-raised: var(--color-surface-raised);
+  --site-recessed: var(--color-surface-raised);
+  --site-text: var(--color-text);
+  --site-text-strong: var(--color-text);
+  --site-muted: var(--color-text-muted);
+  --site-dim: var(--color-text-muted);
+  --site-accent: var(--color-lol);
+  --site-on-accent: #ffffff;
+  --site-info: var(--color-info);
+  --site-info-fill: var(--color-info);
+  --site-info-hover: #075868;
+  --site-on-info: #ffffff;
+  --site-positive: var(--color-success);
+  --site-error: var(--color-error);
+  --site-error-text: var(--color-error);
+  --site-contrast: #15273d;
+  --site-chart: var(--color-chart);
+  --site-chart-grid: var(--color-border);
+  --site-chart-label-border: var(--color-control-border);
+  --site-rank-mix: 62%;
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
+  --color-background: var(--site-canvas);
+  --color-foreground: var(--site-text);
+  --color-site-canvas: var(--site-canvas);
+  --color-site-surface: var(--site-surface);
+  --color-site-raised: var(--site-raised);
+  --color-site-recessed: var(--site-recessed);
+  --color-site-text: var(--site-text);
+  --color-site-strong: var(--site-text-strong);
+  --color-site-muted: var(--site-muted);
+  --color-site-dim: var(--site-dim);
+  --color-site-accent: var(--site-accent);
+  --color-site-on-accent: var(--site-on-accent);
+  --color-site-info: var(--site-info);
+  --color-site-info-fill: var(--site-info-fill);
+  --color-site-info-hover: var(--site-info-hover);
+  --color-site-on-info: var(--site-on-info);
+  --color-site-positive: var(--site-positive);
+  --color-site-error: var(--site-error);
+  --color-site-error-text: var(--site-error-text);
+  --color-site-contrast: var(--site-contrast);
+  --color-site-control: var(--color-control-border);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
 body {
   background:
-    radial-gradient(900px 420px at 70% -120px, rgba(224, 193, 122, 0.14), transparent 60%),
-    #090B10;
-  color: #EDE8DC;
+    radial-gradient(900px 420px at 70% -120px, color-mix(in srgb, var(--site-accent) 14%, transparent), transparent 60%),
+    var(--site-canvas);
+  color: var(--site-text);
   font-family: var(--font-outfit), sans-serif;
 }
 
@@ -57,7 +115,7 @@ main section[class*="rounded-xl"],
 main section[class*="rounded-2xl"] {
   background: transparent;
   border-width: 0;
-  border-top: 1px solid rgb(255 255 255 / 0.1);
+  border-top: 1px solid color-mix(in srgb, var(--site-contrast) 10%, transparent);
   border-radius: 0;
   padding-left: 0;
   padding-right: 0;

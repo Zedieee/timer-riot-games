@@ -24,7 +24,7 @@ export default function RankedSeasonCountdown({
       {!fixedRegion && regional.cutoff && (
         <div className="mb-4 flex items-center justify-center gap-2">
           <label htmlFor={id}>Ranked server</label>
-          <select id={id} value={region} className="rounded bg-[#12151C] px-2 py-1"
+          <select id={id} value={region} className="rounded bg-site-surface px-2 py-1"
             onChange={(event) => setSelectedRegion(event.target.value as RankedRegion)}>
             {RANKED_REGIONS.map((option) => <option key={option}>{option}</option>)}
           </select>

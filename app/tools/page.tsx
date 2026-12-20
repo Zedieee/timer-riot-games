@@ -80,16 +80,16 @@ export default async function ToolsPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#090B10]">
+    <div className="min-h-screen bg-site-canvas">
       <Navigation />
 
       <main className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
         {/* Header */}
         <div className="mb-16 max-w-xl">
-          <h1 className="mb-4 text-5xl text-[#EDE8DC]">
+          <h1 className="mb-4 text-5xl text-site-text">
             LoL Ranked Tools
           </h1>
-          <p className="text-lg text-[#9C978E]">
+          <p className="text-lg text-site-muted">
             Free calculators and tools to help you climb the ranked ladder in {seasonName}
           </p>
         </div>
@@ -108,29 +108,29 @@ export default async function ToolsPage() {
             <Link
               key={tool.href}
               href={tool.href}
-              className="bg-[#12151C] border border-white/10 rounded-xl p-8 hover:border-[#E0C17A]/40 transition-colors group"
+              className="bg-site-surface border border-site-contrast/10 rounded-xl p-8 hover:border-site-accent/40 transition-colors group"
             >
               {/* Tag */}
-              <p className="mb-3 text-sm text-[#6E6A63]">{tool.tag}</p>
-              <h2 className="mb-3 text-3xl text-[#EDE8DC]">
+              <p className="mb-3 text-sm text-site-dim">{tool.tag}</p>
+              <h2 className="mb-3 text-3xl text-site-text">
                 {tool.title}
               </h2>
-              <p className="text-[#9C978E] leading-relaxed mb-6">
+              <p className="text-site-muted leading-relaxed mb-6">
                 {tool.description}
               </p>
 
               {/* Features */}
               <div className="space-y-2">
                 {tool.features.map((feature, index) => (
-                  <div key={index} className="flex items-center text-[#9C978E] text-sm">
-                    <span className="text-[#E0C17A] mr-2">✓</span>
+                  <div key={index} className="flex items-center text-site-muted text-sm">
+                    <span className="text-site-accent mr-2">✓</span>
                     {feature}
                   </div>
                 ))}
               </div>
 
               {/* CTA */}
-              <div className="mt-6 text-[#E0C17A] font-semibold group-hover:text-[#EDE8DC] transition-colors">
+              <div className="mt-6 text-site-accent font-semibold group-hover:text-site-text transition-colors">
                 Use Calculator →
               </div>
             </Link>
@@ -138,17 +138,17 @@ export default async function ToolsPage() {
         </div>
 
         {/* FAQ Section */}
-        <div className="border-t border-white/10 py-12">
-          <h2 className="text-3xl font-bold text-[#EDE8DC] mb-8 tracking-tight">
+        <div className="border-t border-site-contrast/10 py-12">
+          <h2 className="text-3xl font-bold text-site-text mb-8 tracking-tight">
             Frequently Asked Questions
           </h2>
           
           <div className="space-y-6">
             <div>
-              <h3 className="text-xl font-semibold text-[#EDE8DC] mb-2">
+              <h3 className="text-xl font-semibold text-site-text mb-2">
                 How accurate are these calculators?
               </h3>
-              <p className="text-[#9C978E] leading-relaxed">
+              <p className="text-site-muted leading-relaxed">
                 Our calculators use the official LP system from League of Legends (100 LP per division, ~20 LP per win) 
                 and statistical models based on winrate. Actual results may vary based on your MMR, but estimates are 
                 typically within 10-15% of reality.
@@ -156,21 +156,21 @@ export default async function ToolsPage() {
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-[#EDE8DC] mb-2">
+              <h3 className="text-xl font-semibold text-site-text mb-2">
                 What does the Rank Climb Calculator show?
               </h3>
-              <p className="text-[#9C978E] leading-relaxed">
-                The <strong className="text-[#E0C17A]">Rank Climb Calculator</strong> estimates games needed,
+              <p className="text-site-muted leading-relaxed">
+                The <strong className="text-site-accent">Rank Climb Calculator</strong> estimates games needed,
                 daily pace, and success probability from your current rank/LP to a target — including live
                 Grandmaster and Challenger cutoffs when you aim for apex.
               </p>
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-[#EDE8DC] mb-2">
+              <h3 className="text-xl font-semibold text-site-text mb-2">
                 Do these tools require my Riot account?
               </h3>
-              <p className="text-[#9C978E] leading-relaxed">
+              <p className="text-site-muted leading-relaxed">
                 Optional. You can type rank and LP by hand, or look up your Riot ID to autofill Solo/Duo
                 rank, LP and winrate. Apex climbs also pull live Grandmaster / Challenger cutoffs for
                 the server you pick.
@@ -178,10 +178,10 @@ export default async function ToolsPage() {
             </div>
 
             <div>
-              <h3 className="text-xl font-semibold text-[#EDE8DC] mb-2">
+              <h3 className="text-xl font-semibold text-site-text mb-2">
                 How is winrate calculated?
               </h3>
-              <p className="text-[#9C978E] leading-relaxed">
+              <p className="text-site-muted leading-relaxed">
                 You can find your winrate in your League client profile, or on sites like OP.GG, U.GG, or Mobalytics. 
                 We recommend using your recent ranked winrate (last 20-50 games) for the most accurate predictions.
               </p>
@@ -190,7 +190,7 @@ export default async function ToolsPage() {
         </div>
       </main>
 
-      <footer className="text-center py-8 text-[#6E6A63] text-xs border-t border-white/10 mt-16">
+      <footer className="text-center py-8 text-site-dim text-xs border-t border-site-contrast/10 mt-16">
         <div className="mb-4">
           <SupportButton />
         </div>

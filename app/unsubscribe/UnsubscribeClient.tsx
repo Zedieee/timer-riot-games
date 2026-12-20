@@ -61,54 +61,54 @@ export default function UnsubscribeClient() {
   };
 
   return (
-    <div className="min-h-screen bg-[#090B10]">
+    <div className="min-h-screen bg-site-canvas">
       <Navigation />
 
       <main className="max-w-lg mx-auto px-6 py-16">
-        <div className="bg-[#12151C] border border-white/10 rounded-xl p-8">
-          <h1 className="text-2xl font-bold text-[#EDE8DC] mb-2">Unsubscribe</h1>
+        <div className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
+          <h1 className="text-2xl font-bold text-site-text mb-2">Unsubscribe</h1>
 
           {status === 'success' ? (
             <div className="text-center py-4">
               <div className="text-3xl mb-3">✅</div>
-              <p className="text-[#E0C17A] font-semibold mb-4">{message}</p>
-              <Link href="/" className="text-[#9C978E] hover:text-[#E0C17A] text-sm">
+              <p className="text-site-accent font-semibold mb-4">{message}</p>
+              <Link href="/" className="text-site-muted hover:text-site-accent text-sm">
                 ← Back to home
               </Link>
             </div>
           ) : !hasSignedLink ? (
             <div className="space-y-4">
-              <p className="text-[#9C978E] text-sm leading-relaxed">
+              <p className="text-site-muted text-sm leading-relaxed">
                 To unsubscribe, use the secure link at the bottom of our newsletter emails.
               </p>
-              <p className="text-[#6E6A63] text-xs leading-relaxed">
+              <p className="text-site-dim text-xs leading-relaxed">
                 For your security, we do not accept manual email entries on this page.
               </p>
               <Link
                 href="/"
-                className="inline-block text-[#E0C17A] hover:text-[#D4B574] text-sm"
+                className="inline-block text-site-accent hover:text-site-accent text-sm"
               >
                 ← Back to home
               </Link>
             </div>
           ) : (
             <div className="space-y-4">
-              <p className="text-[#9C978E] text-sm leading-relaxed">
+              <p className="text-site-muted text-sm leading-relaxed">
                 Confirm that you want to stop receiving season end reminders for:
               </p>
-              <p className="text-[#EDE8DC] font-semibold text-center py-2">{maskedEmail}</p>
+              <p className="text-site-text font-semibold text-center py-2">{maskedEmail}</p>
               <button
                 type="button"
                 onClick={handleConfirm}
                 disabled={status === 'loading'}
-                className="w-full rounded-full bg-[#E0C17A] px-6 py-3 font-semibold text-[#090B10] transition-colors hover:bg-[#EDE8DC] disabled:cursor-not-allowed disabled:bg-[#6E6A63]"
+                className="w-full rounded-full bg-site-accent px-6 py-3 font-semibold text-site-on-accent transition-colors hover:bg-site-text disabled:cursor-not-allowed disabled:bg-site-dim"
               >
                 {status === 'loading' ? 'Processing...' : 'Confirm unsubscribe'}
               </button>
               {status === 'error' && (
-                <p className="text-red-400 text-sm">{message}</p>
+                <p className="text-site-error text-sm">{message}</p>
               )}
-              <Link href="/" className="inline-block text-[#9C978E] hover:text-[#E0C17A] text-sm">
+              <Link href="/" className="inline-block text-site-muted hover:text-site-accent text-sm">
                 ← Back to home
               </Link>
             </div>

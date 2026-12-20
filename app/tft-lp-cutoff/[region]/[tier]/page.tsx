@@ -121,7 +121,7 @@ export default async function TftLpCutoffPage({
   const otherRegions = CUTOFF_REGIONS.filter((r) => r !== region);
 
   return (
-    <div className="min-h-screen bg-[#090B10] flex flex-col">
+    <div className="min-h-screen bg-site-canvas flex flex-col">
       <Navigation />
       <FaqJsonLd items={faqItems} />
 
@@ -138,30 +138,30 @@ export default async function TftLpCutoffPage({
 
       <main className="max-w-[960px] mx-auto px-6 sm:px-8 py-12 sm:py-16 flex-1 w-full" role="main">
         <section className="mb-8 max-w-xl">
-          <h1 className="text-3xl text-[#EDE8DC] md:text-4xl">
-            How much <span className="text-[#E0C17A]">LP</span> for TFT {tierLabel} in {region}?
+          <h1 className="text-3xl text-site-text md:text-4xl">
+            How much <span className="text-site-accent">LP</span> for TFT {tierLabel} in {region}?
           </h1>
-          <p className="mt-3 text-sm md:text-base text-[#9C978E] leading-relaxed">
+          <p className="mt-3 text-sm md:text-base text-site-muted leading-relaxed">
             Live Teamfight Tactics cutoff for {regionLabel}. Pick your server and rank to see the estimated cutoff and the LP target to beat it.
           </p>
         </section>
 
-        <div className="bg-[#12151C] border border-white/10 rounded-2xl p-6 sm:p-8">
+        <div className="bg-site-surface border border-site-contrast/10 rounded-2xl p-6 sm:p-8">
           <LpCutoffSelector region={region} tier={tier} basePath={BASE_PATH} />
 
           <div className="mt-8 text-center">
-            <p className="text-sm uppercase tracking-[0.14em] text-[#9C978E]">{latest && targetLp === null ? 'Last recorded reading' : 'Estimated LP cutoff'}</p>
-            <p className="font-display mt-2 text-5xl text-[#EDE8DC] md:text-6xl">
+            <p className="text-sm uppercase tracking-[0.14em] text-site-muted">{latest && targetLp === null ? 'Last recorded reading' : 'Estimated LP cutoff'}</p>
+            <p className="font-display mt-2 text-5xl text-site-text md:text-6xl">
               {latest ? `${latest.cutoffLp} LP` : '—'}
             </p>
-            <p className="mt-2 text-sm text-[#9C978E]">
+            <p className="mt-2 text-sm text-site-muted">
               {targetLp === null ? 'Target unavailable until the next cutoff update.' : `Target to beat the cutoff: ${targetLp} LP`}
             </p>
 
             {deltaLp !== null ? (
               <p
                 className={`mt-2 text-sm font-semibold ${
-                  deltaLp >= 0 ? 'text-emerald-400' : 'text-red-400'
+                  deltaLp >= 0 ? 'text-site-positive' : 'text-site-error'
                 }`}
               >
                 {deltaLp >= 0 ? '+' : ''}
@@ -170,12 +170,12 @@ export default async function TftLpCutoffPage({
             ) : null}
 
             {latest ? (
-              <p className="mt-1 text-xs text-[#6E6A63]">
+              <p className="mt-1 text-xs text-site-dim">
                 {latest.playerCount} TFT {tierLabel} players · last updated{' '}
                 {formatUpdatedAgo(latest.capturedAt)}
               </p>
             ) : (
-              <p className="mt-1 text-xs text-[#6E6A63]">
+              <p className="mt-1 text-xs text-site-dim">
                 {status === 'unavailable' ? 'Cutoff history is temporarily unavailable.' : 'Data is syncing — check back shortly.'}
               </p>
             )}
@@ -189,13 +189,13 @@ export default async function TftLpCutoffPage({
           />
         </div>
 
-        <section className="mt-10 border-t border-white/10 pt-8">
-          <h2 className="text-lg text-[#EDE8DC] mb-2">Other TFT cutoffs</h2>
-          <p className="text-sm text-[#9C978E] mb-3">
+        <section className="mt-10 border-t border-site-contrast/10 pt-8">
+          <h2 className="text-lg text-site-text mb-2">Other TFT cutoffs</h2>
+          <p className="text-sm text-site-muted mb-3">
             Compare with{' '}
             <Link
               href={`${BASE_PATH}/${regionSlug(region)}/${otherTier}`}
-              className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]"
+              className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent"
             >
               TFT {TIER_LABELS[otherTier]} on {region}
             </Link>{' '}
@@ -206,25 +206,25 @@ export default async function TftLpCutoffPage({
               <Link
                 key={r}
                 href={`${BASE_PATH}/${regionSlug(r)}/${tier}`}
-                className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-[#9C978E] hover:text-[#EDE8DC] hover:border-[#E0C17A]/70 transition-colors"
+                className="rounded-lg border border-site-contrast/10 px-3 py-1.5 text-xs font-semibold text-site-muted hover:text-site-text hover:border-site-accent/70 transition-colors"
               >
                 {r} TFT {tierLabel}
               </Link>
             ))}
           </div>
-          <p className="mt-4 text-sm text-[#9C978E]">
+          <p className="mt-4 text-sm text-site-muted">
             Planning the set reset? Check the{' '}
-            <Link href="/tft" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+            <Link href="/tft" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
               TFT set end timer
             </Link>{' '}
             and the{' '}
-            <Link href="/tft-decay-calculator" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+            <Link href="/tft-decay-calculator" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
               TFT decay calculator
             </Link>
             . League of Legends uses a different ladder:{' '}
             <Link
               href={`/lp-cutoff/${regionSlug(region)}/${tier}`}
-              className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]"
+              className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent"
             >
               {region} {tierLabel} LP cutoff
             </Link>
@@ -233,27 +233,27 @@ export default async function TftLpCutoffPage({
         </section>
 
         <section className="mt-10">
-          <h2 className="text-2xl text-[#EDE8DC] mb-4">TFT {tierLabel} cutoff FAQ</h2>
+          <h2 className="text-2xl text-site-text mb-4">TFT {tierLabel} cutoff FAQ</h2>
           <div className="space-y-3">
             {faqItems.map((item) => (
               <details
                 key={item.question}
-                className="border-t border-white/10 py-4"
+                className="border-t border-site-contrast/10 py-4"
               >
-                <summary className="cursor-pointer text-[#EDE8DC] font-semibold">
+                <summary className="cursor-pointer text-site-text font-semibold">
                   {item.question}
                 </summary>
-                <p className="mt-2 text-sm text-[#9C978E] leading-relaxed">{item.answer}</p>
+                <p className="mt-2 text-sm text-site-muted leading-relaxed">{item.answer}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">
+        <p className="text-center text-[11px] text-site-dim mt-10">
           Data sourced from the Riot Games TFT League API ·{' '}
           <a
             href={absoluteUrl(`/api/tft-lp-cutoff?region=${region}&tier=${tier}`)}
-            className="hover:text-[#9C978E] underline-offset-2 hover:underline"
+            className="hover:text-site-muted underline-offset-2 hover:underline"
           >
             JSON API
           </a>

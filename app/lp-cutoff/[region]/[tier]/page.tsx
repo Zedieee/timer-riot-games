@@ -122,7 +122,7 @@ export default async function LpCutoffPage({
   const otherRegions = CUTOFF_REGIONS.filter((r) => r !== region);
 
   return (
-    <div className="min-h-screen bg-[#090B10] flex flex-col">
+    <div className="min-h-screen bg-site-canvas flex flex-col">
       <Navigation />
       <FaqJsonLd items={faqItems} />
 
@@ -139,30 +139,30 @@ export default async function LpCutoffPage({
 
       <main className="max-w-[960px] mx-auto px-6 sm:px-8 py-12 sm:py-16 flex-1 w-full" role="main">
         <section className="mb-8 max-w-xl">
-          <h1 className="text-3xl text-[#EDE8DC] md:text-4xl">
-            How much <span className="text-[#E0C17A]">LP</span> to reach {tierLabel} in {region}?
+          <h1 className="text-3xl text-site-text md:text-4xl">
+            How much <span className="text-site-accent">LP</span> to reach {tierLabel} in {region}?
           </h1>
-          <p className="mt-3 text-sm md:text-base text-[#9C978E] max-w-2xl mx-auto leading-relaxed">
+          <p className="mt-3 text-sm md:text-base text-site-muted max-w-2xl mx-auto leading-relaxed">
             Live cutoff for {regionLabel}. Pick your server and rank to see the estimated cutoff and the LP target to beat it.
           </p>
         </section>
 
-        <div className="bg-[#12151C] border border-white/10 rounded-2xl p-6 sm:p-8">
+        <div className="bg-site-surface border border-site-contrast/10 rounded-2xl p-6 sm:p-8">
           <LpCutoffSelector region={region} tier={tier} />
 
           <div className="mt-8 text-center">
-            <p className="text-sm uppercase tracking-[0.14em] text-[#9C978E]">{latest && targetLp === null ? 'Last recorded reading' : 'Estimated LP cutoff'}</p>
-            <p className="font-display mt-2 text-5xl text-[#EDE8DC] md:text-6xl">
+            <p className="text-sm uppercase tracking-[0.14em] text-site-muted">{latest && targetLp === null ? 'Last recorded reading' : 'Estimated LP cutoff'}</p>
+            <p className="font-display mt-2 text-5xl text-site-text md:text-6xl">
               {latest ? `${latest.cutoffLp} LP` : '—'}
             </p>
-            <p className="mt-2 text-sm text-[#9C978E]">
+            <p className="mt-2 text-sm text-site-muted">
               {targetLp === null ? 'Target unavailable until the next cutoff update.' : `Target to beat the cutoff: ${targetLp} LP`}
             </p>
 
             {deltaLp !== null ? (
               <p
                 className={`mt-2 text-sm font-semibold ${
-                  deltaLp >= 0 ? 'text-emerald-400' : 'text-red-400'
+                  deltaLp >= 0 ? 'text-site-positive' : 'text-site-error'
                 }`}
               >
                 {deltaLp >= 0 ? '+' : ''}
@@ -171,12 +171,12 @@ export default async function LpCutoffPage({
             ) : null}
 
             {latest ? (
-              <p className="mt-1 text-xs text-[#6E6A63]">
+              <p className="mt-1 text-xs text-site-dim">
                 {latest.playerCount} {tierLabel} players · last updated{' '}
                 {formatUpdatedAgo(latest.capturedAt)}
               </p>
             ) : (
-              <p className="mt-1 text-xs text-[#6E6A63]">
+              <p className="mt-1 text-xs text-site-dim">
                 {status === 'unavailable' ? 'Cutoff history is temporarily unavailable.' : 'Data is syncing — check back shortly.'}
               </p>
             )}
@@ -190,15 +190,15 @@ export default async function LpCutoffPage({
           />
         </div>
 
-        <section className="mt-10 bg-[#12151C] border border-white/10 rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-[#EDE8DC] tracking-tight mb-2">
+        <section className="mt-10 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
+          <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">
             Other cutoffs
           </h2>
-          <p className="text-sm text-[#9C978E] mb-3">
+          <p className="text-sm text-site-muted mb-3">
             Compare with{' '}
             <Link
               href={`/lp-cutoff/${regionSlug(region)}/${otherTier}`}
-              className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]"
+              className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent"
             >
               {region} {TIER_LABELS[otherTier]}
             </Link>{' '}
@@ -209,25 +209,25 @@ export default async function LpCutoffPage({
               <Link
                 key={r}
                 href={`/lp-cutoff/${regionSlug(r)}/${tier}`}
-                className="rounded-lg border border-white/10 px-3 py-1.5 text-xs font-semibold text-[#9C978E] hover:text-[#EDE8DC] hover:border-[#E0C17A]/70 transition-colors"
+                className="rounded-lg border border-site-contrast/10 px-3 py-1.5 text-xs font-semibold text-site-muted hover:text-site-text hover:border-site-accent/70 transition-colors"
               >
                 {r} {tierLabel}
               </Link>
             ))}
           </div>
-          <p className="mt-4 text-sm text-[#9C978E]">
+          <p className="mt-4 text-sm text-site-muted">
             Climbing for the reset? Check the{' '}
-            <Link href="/lol-season-end" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+            <Link href="/lol-season-end" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
               season end countdown
             </Link>{' '}
             and the{' '}
-            <Link href="/lol-decay-calculator" className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]">
+            <Link href="/lol-decay-calculator" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">
               LP decay calculator
             </Link>
             . Teamfight Tactics has its own ladder:{' '}
             <Link
               href={`/tft-lp-cutoff/${regionSlug(region)}/${tier}`}
-              className="text-[#EDE8DC] underline decoration-[#E0C17A]/50 underline-offset-4 hover:decoration-[#E0C17A]"
+              className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent"
             >
               TFT {tierLabel} LP cutoff
             </Link>
@@ -236,29 +236,29 @@ export default async function LpCutoffPage({
         </section>
 
         <section className="mt-10">
-          <h2 className="text-2xl font-bold text-[#EDE8DC] mb-4 tracking-tight">
+          <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
             {tierLabel} cutoff FAQ
           </h2>
           <div className="space-y-3">
             {faqItems.map((item) => (
               <details
                 key={item.question}
-                className="bg-[#12151C] border border-white/10 rounded-xl p-5"
+                className="bg-site-surface border border-site-contrast/10 rounded-xl p-5"
               >
-                <summary className="cursor-pointer text-[#EDE8DC] font-semibold">
+                <summary className="cursor-pointer text-site-text font-semibold">
                   {item.question}
                 </summary>
-                <p className="mt-2 text-sm text-[#9C978E] leading-relaxed">{item.answer}</p>
+                <p className="mt-2 text-sm text-site-muted leading-relaxed">{item.answer}</p>
               </details>
             ))}
           </div>
         </section>
 
-        <p className="text-center text-[11px] text-[#6E6A63] mt-10">
+        <p className="text-center text-[11px] text-site-dim mt-10">
           Data sourced from the Riot Games League API ·{' '}
           <a
             href={absoluteUrl(`/api/lp-cutoff?region=${region}&tier=${tier}`)}
-            className="hover:text-[#9C978E] underline-offset-2 hover:underline"
+            className="hover:text-site-muted underline-offset-2 hover:underline"
           >
             JSON API
           </a>
