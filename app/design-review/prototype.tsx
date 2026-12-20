@@ -4,6 +4,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState } from 'react';
 import { previewPath, type Direction, type Game, type Region, type Screen, type Theme, type Tier } from './variants';
+import designTokens from '../design-system/competitive-legacy.module.css';
 import styles from './prototype.module.css';
 
 const regions = {
@@ -171,7 +172,7 @@ function HistoryChart({ observations }: { observations: { lp: number; date: stri
       element.width = width * ratio;
       element.height = height * ratio;
       context.scale(ratio, ratio);
-      const color = getComputedStyle(element).getPropertyValue('--plot').trim();
+      const color = getComputedStyle(element).getPropertyValue('--color-chart').trim();
       const points = observations.map((point, index) => [
         5 + index / (observations.length - 1) * (width - 10),
         (1 - (point.lp - low) / (high - low)) * height,
@@ -340,11 +341,12 @@ export default function Prototype({ direction, screen, theme, directionName, ini
           <button type="button" aria-pressed={mobile} className={styles.mobileSwitch} onClick={() => setMobile(!mobile)}>
             {mobile ? 'Full width' : 'Mobile view'}
           </button>
+          {direction === 'a' && <Link className={styles.mobileSwitch} href={'/design-review/tokens/' + theme}>Tokens</Link>}
         </div>
         <span className={styles.sampleLabel}>Sample data</span>
       </header>
       <div className={styles.viewport} data-mobile={mobile}>
-        <div className={styles.preview} data-direction={direction} data-theme={theme}>
+        <div className={designTokens.scope + ' ' + styles.preview} data-direction={direction} data-theme={theme}>
           <header className={styles.siteHeader}>
             <Link className={styles.brand} href={routeFor(direction, 'home', theme)}>End of Season<span>.</span></Link>
             <nav aria-label="Prototype navigation">

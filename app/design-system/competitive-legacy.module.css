@@ -1,0 +1,86 @@
+/* Competitive Legacy. Apply the scope at the entry point of a themed surface. */
+.scope {
+  /* Surfaces and foregrounds */
+  --color-canvas: #090d14;
+  --color-surface: #121a26;
+  --color-surface-raised: #192334;
+  --color-border: #334050;
+  --color-control-border: #64778d;
+  --color-text: #f2f0e9;
+  --color-text-muted: #b4bfd0;
+
+  /* Game identity and data */
+  --color-lol: #e4bf72;
+  --color-tft: #a78bfa;
+  --color-game: var(--color-lol);
+  --color-chart: var(--color-game);
+  --color-focus: var(--color-chart);
+
+  /* Feedback. Pair each color with a text label or icon. */
+  --color-info: #57c7db;
+  --color-success: #76d4b0;
+  --color-warning: #f2ca79;
+  --color-error: #ffa7ab;
+
+  /* Art stays dark in both themes to keep its text legible. */
+  --color-art-surface: #131c2b;
+  --color-art-text: #f4f0e7;
+  --color-art-muted: #d9e1ec;
+  --color-art-accent: #f0cd82;
+
+  --type-ui: var(--font-outfit), system-ui, sans-serif;
+  --type-heading: var(--font-display), Georgia, serif;
+  --type-brand: var(--type-heading);
+  --type-countdown: var(--type-heading);
+  --type-data: var(--type-ui);
+  --weight-heading: 400;
+  --weight-data: 550;
+  --text-small: 12px;
+  --text-label: 13px;
+  --text-body: 16px;
+  --text-section-title: clamp(26px, 3.3cqw, 40px);
+  --text-home-title: clamp(57px, 8cqw, 108px);
+  --text-cutoff-title: clamp(49px, 6.8cqw, 90px);
+  --text-countdown: clamp(43px, 6cqw, 80px);
+  --text-data-value: clamp(23px, 3.1cqw, 44px);
+
+  /* Four-pixel spacing grid. */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-10: 40px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-20: 80px;
+
+  --radius-control: 7px;
+  --radius-panel: 14px;
+  --radius-pill: 999px;
+  --shadow-panel: 0 20px 72px #07101d50;
+  --layout-max: 1440px;
+  --layout-gutter: clamp(18px, 4cqw, 58px);
+  --size-control: 44px;
+
+  color-scheme: dark;
+}
+
+.scope[data-theme="light"] {
+  --color-canvas: #f4f5f7;
+  --color-surface: #ffffff;
+  --color-surface-raised: #f0f2f6;
+  --color-border: #ced5e0;
+  --color-control-border: #7a8799;
+  --color-text: #172334;
+  --color-text-muted: #4f5e70;
+  --color-lol: #805800;
+  --color-tft: #6842ba;
+  --color-info: #086d7e;
+  --color-success: #14694c;
+  --color-warning: #795400;
+  --color-error: #a12233;
+  color-scheme: light;
+}
