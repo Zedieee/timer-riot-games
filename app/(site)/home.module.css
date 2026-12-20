@@ -24,13 +24,12 @@
 .heroGrid {
   --layout-max: 1400px;
   display: grid;
-  grid-template-areas: "title" "timer" "context";
   grid-template-columns: minmax(0, 1fr);
-  row-gap: var(--space-5);
-  padding-block: clamp(var(--space-6), 5.4cqw, 76px);
+  align-items: center;
+  gap: var(--space-6);
+  padding-block: clamp(30px, 7cqw, 100px);
 }
-.heroTitle { grid-area: title; align-self: end; }
-.heroTitle p {
+.gameLabel {
   display: flex;
   align-items: center;
   gap: var(--space-2);
@@ -38,63 +37,92 @@
   color: var(--color-art-accent);
   font-size: var(--text-label);
 }
-.heroTitle p::before { content: ""; inline-size: 16px; border-block-start: 1px solid currentColor; }
+.gameLabel::before { content: ""; inline-size: 16px; border-block-start: 1px solid currentColor; }
 .heroTitle h1 {
-  max-inline-size: 16ch;
-  font: var(--weight-heading) clamp(2.125rem, 4.4cqw, 4.75rem) / 1.02 var(--type-heading) !important;
+  font: var(--weight-heading) var(--text-home-title) / var(--leading-heading) var(--type-heading) !important;
 }
-.timer { grid-area: timer; align-self: center; min-inline-size: 0; }
-.heroContext { grid-area: context; align-self: start; min-inline-size: 0; }
-.heroContext p { max-inline-size: 48ch; margin: 0; color: var(--color-art-muted); line-height: var(--leading-body); }
-.heroLinks {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-2) var(--space-4);
-  margin-block-start: var(--space-4);
+.timer { min-inline-size: 0; }
+.heroDescription {
+  max-inline-size: var(--layout-summary);
+  margin-block: clamp(var(--space-3), 2cqw, var(--space-6));
+  color: var(--color-art-muted);
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
 }
-.heroLinks a {
+.heroLink {
   display: inline-flex;
   align-items: center;
+  gap: var(--space-3);
   min-block-size: var(--size-control);
+  border-bottom: 1px solid currentColor;
   color: var(--color-art-accent);
-  font-size: var(--text-label);
-  text-decoration: underline;
-  text-underline-offset: 5px;
+  font-weight: 500;
 }
-.heroLinks a:focus-visible { outline: 2px solid var(--color-art-accent); outline-offset: 3px; }
-.heroLinks .primaryLink {
-  padding-inline: var(--space-3);
-  border-radius: var(--radius-control);
-  color: #101722;
-  background: var(--color-art-accent);
-  text-decoration: none;
+.heroLink:focus-visible { outline: 2px solid var(--color-art-accent); outline-offset: 3px; }
+.overview {
+  --layout-max: 1400px;
+  display: grid;
+  gap: var(--space-8);
+  padding-block: clamp(var(--space-6), 4cqw, var(--space-12));
 }
+.sectionHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+.sectionHeading h2 { font-size: var(--text-section-title); }
+.sectionHeading > span { color: var(--color-text-muted); font-size: var(--text-label); }
+.cutoffCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.cutoffCard {
+  display: flex;
+  align-items: center;
+  min-block-size: 96px;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.cutoffCard img { flex: none; inline-size: clamp(26px, 5cqw, 60px); block-size: auto; }
+.tierName { display: block; color: var(--color-text-muted); font-size: var(--text-label); }
+.cutoffCard strong { font-size: clamp(0.875rem, 2.6cqw, 2.25rem); line-height: 1.1; font-variant-numeric: var(--figures-competitive); }
+.cutoffCard small { font-size: var(--text-small); }
+.cardArrow { margin-inline-start: auto; color: var(--color-game); }
+.cutoffCard:hover { border-color: var(--color-game); }
+.cutoffCard:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .content { --layout-max: 1160px; }
 .content h2 { font-size: var(--text-section-title); }
+.related { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block: var(--space-4); }
+.related a { min-block-size: var(--size-control); display: inline-flex; align-items: center; color: var(--color-game); font-size: var(--text-label); }
 .shortcuts {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
   gap: var(--space-3);
-  padding-block: var(--space-6);
 }
 .shortcuts a {
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-3) var(--space-4);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-control);
-  background: var(--color-surface);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
   color: var(--color-text);
 }
 .shortcuts a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
-.shortcuts a:hover { border-color: var(--color-game); }
+.shortcuts a:hover strong { color: var(--color-game); }
 .shortcuts span { color: var(--color-text-muted); font-size: var(--text-label); }
 
 @container (min-width: 900px) {
   .heroGrid {
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    grid-template-areas: "title timer" "context timer";
     column-gap: clamp(var(--space-6), 4cqw, var(--space-16));
   }
+}
+
+@container (max-width: 375px) {
+  .cutoffCard { gap: var(--space-2); padding: var(--space-2); }
+  .cardArrow { display: none; }
 }

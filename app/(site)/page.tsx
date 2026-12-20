@@ -1,4 +1,5 @@
 import { RANKED_2026_REWARDS, RANKED_YEAR_PROGRESS } from '@/lib/riot/ranked-rewards';
+import { Suspense } from 'react';
 import type { Metadata } from 'next';
 import RankedSeasonCountdown from '@/app/components/RankedSeasonCountdown';
 import JsonLd from '@/app/components/JsonLd';
@@ -17,6 +18,7 @@ import {
 import { homeFaqItems } from '@/lib/seo/home-faq';
 import layout from '@/app/design-system/legacy-layout.module.css';
 import styles from './home.module.css';
+import { HomeCutoffCards, HomeCutoffs } from './home-cutoffs';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildRankedLandingMetadata({
@@ -82,35 +84,40 @@ export default async function Home() {
       <section className={styles.hero} aria-labelledby="home-title">
         <Image src="/design-review/arena.webp" alt="" fill sizes="100vw" loading="eager" className={styles.heroImage} />
         <div className={layout.container + ' ' + styles.heroGrid}>
-          <header className={styles.heroTitle}>
-            <p>League of Legends · Ranked season tracker</p>
-            <h1 id="home-title">When does the League of Legends ranked season end?</h1>
-          </header>
+          <div className={styles.heroTitle}>
+            <p className={styles.gameLabel}>League of Legends</p>
+            <h1 id="home-title">Ranked season{' '}<br />countdown</h1>
+            <p className={styles.heroDescription}>Check when ranked closes on your server and how much time you have left to climb.</p>
+            <Link href="/lp-cutoff/na/challenger" className={styles.heroLink}>View LP cutoffs <span aria-hidden="true">→</span></Link>
+          </div>
           <div className={styles.timer}>
             <RankedSeasonCountdown season={season} initialNow={new Date().getTime()} appearance="legacy" />
-          </div>
-          <div className={styles.heroContext}>
-            <p>
-              This timer tracks the full ranked season plus every split/act announced by Riot for this year.
-              Choose a split to see its deadline, or select the full season to see when ranked ends.
-            </p>
-            <nav aria-label="Related ranked tools" className={styles.heroLinks}>
-              <Link href="/lp-cutoff/na/challenger" className={styles.primaryLink}>View LP cutoffs</Link>
-              <Link href="#season-reminder">Get a reminder</Link>
-              <Link href="/lol-season-end">LoL season end</Link>
-              <Link href="/lol-ranked-reset">Ranked reset time</Link>
-              <Link href="/lol-split-end">Split end countdown</Link>
-              <Link href="/tft-set-end">TFT set end</Link>
-            </nav>
           </div>
         </div>
       </section>
 
-      <div className={layout.container + ' ' + styles.content}>
+      <div className={layout.container + ' ' + styles.overview}>
+        <section aria-labelledby="home-cutoffs-title">
+          <div className={styles.sectionHeading}>
+            <h2 id="home-cutoffs-title">LP cutoffs</h2>
+            <span>North America</span>
+          </div>
+          <Suspense fallback={<HomeCutoffCards />}><HomeCutoffs /></Suspense>
+        </section>
         <nav aria-label="Ranked calculators and widget" className={styles.shortcuts}>
           <Link href="/lol-decay-calculator"><strong>Decay calculator</strong><span>Check how long your ranked LP is protected.</span></Link>
           <Link href="/tools/rank-calculator"><strong>Rank climb calculator</strong><span>Estimate the games you need for your next rank.</span></Link>
           <Link href="/embed/config"><strong>Countdown widget</strong><span>Add the season clock to OBS or your site.</span></Link>
+        </nav>
+      </div>
+
+      <div className={layout.container + ' ' + styles.content}>
+        <nav aria-label="Related ranked tools" className={styles.related}>
+          <Link href="#season-reminder">Get a reminder</Link>
+          <Link href="/lol-season-end">LoL season end</Link>
+          <Link href="/lol-ranked-reset">Ranked reset time</Link>
+          <Link href="/lol-split-end">Split end countdown</Link>
+          <Link href="/tft-set-end">TFT set end</Link>
         </nav>
         
         {/* Content Sections - VISIBLE */}
@@ -121,7 +128,7 @@ export default async function Home() {
           </section>
 
           <section className="border-t border-site-contrast/10 py-12">
-            <h2 className="text-2xl font-semibold text-site-text mb-5 tracking-tight">When does the LoL season end?</h2>
+            <h2 className="text-2xl font-semibold text-site-text mb-5 tracking-tight">When does the League of Legends ranked season end?</h2>
             <p className="text-site-muted leading-relaxed text-[0.9375rem] mb-4">
               {description.summary} See the ranked reset page for the reset and queue reopening schedule.
             </p>

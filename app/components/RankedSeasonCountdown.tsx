@@ -25,16 +25,7 @@ export default function RankedSeasonCountdown({
 
   return (
     <section className={legacy ? styles.card : undefined} aria-label={legacy ? 'Ranked season countdown' : undefined}>
-      {!fixedRegion && regional.cutoff && (legacy ? (
-        <div className={styles.region}>
-          <SelectField label="Ranked server" id={id} value={region}
-            onChange={(event) => setSelectedRegion(event.target.value as RankedRegion)}>
-            <option value="NA">North America (NA)</option>
-            <option value="LAN">Latin America North (LAN)</option>
-            <option value="EUW">Europe West (EUW)</option>
-          </SelectField>
-        </div>
-      ) : (
+      {!legacy && !fixedRegion && regional.cutoff && (
         <div className="mb-4 flex items-center justify-center gap-2">
           <label htmlFor={id}>Ranked server</label>
           <select id={id} value={region} className="rounded bg-site-surface px-2 py-1"
@@ -42,7 +33,7 @@ export default function RankedSeasonCountdown({
             {RANKED_REGIONS.map((option) => <option key={option}>{option}</option>)}
           </select>
         </div>
-      ))}
+      )}
       <CountdownTimer
         key={region}
         {...regional.season}
@@ -51,6 +42,15 @@ export default function RankedSeasonCountdown({
         rankedCutoff={regional.cutoff}
         initialNow={initialNow}
         appearance={appearance}
+        regionCode={legacy && regional.cutoff ? region : undefined}
+        regionControl={legacy && !fixedRegion && regional.cutoff ? (
+          <SelectField label="Ranked server" id={id} value={region}
+            onChange={(event) => setSelectedRegion(event.target.value as RankedRegion)}>
+            <option value="NA">North America (NA)</option>
+            <option value="LAN">Latin America North (LAN)</option>
+            <option value="EUW">Europe West (EUW)</option>
+          </SelectField>
+        ) : undefined}
       />
     </section>
   );

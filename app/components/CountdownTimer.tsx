@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { formatSplitLabel, getSplitByNumber } from '@/lib/splits';
 import { getRanked2026Status, type RankedCountdownCutoff } from '@/lib/riot/ranked-calendar';
 import RankedCountdownCard from './RankedCountdownCard';
@@ -37,6 +37,8 @@ interface CountdownTimerProps {
   rankedCutoff?: RankedCountdownCutoff;
   initialNow?: number;
   appearance?: 'legacy';
+  regionCode?: string;
+  regionControl?: ReactNode;
 }
 
 function seasonProgress(startDate: string, endDate: string, now: number) {
@@ -62,12 +64,17 @@ export default function CountdownTimer(props: CountdownTimerProps) {
 
 function SeasonCountdown({
   startDate, endDate, seasonName, splits, defaultSplitNumber, timeZone, rankedCutoff, initialNow, appearance,
+  regionCode, regionControl,
 }: CountdownTimerProps) {
   const [selectedSplitNumber, setSelectedSplitNumber] = useState<number | null>(
     () => getSplitByNumber(splits ?? [], defaultSplitNumber ?? 0)?.splitNumber ?? null
   );
   const selectedSplit = selectedSplitNumber === null ? undefined : getSplitByNumber(splits ?? [], selectedSplitNumber);
-  const targetEndDate = selectedSplit?.endDate ?? endDate;
+  const [bracket, setBracket] = useState<'ranked' | 'master'>('ranked');
+  const showingRankedCutoff = selectedSplitNumber === null || selectedSplitNumber === rankedCutoff?.finalSplit;
+  const master = appearance === 'legacy' && bracket === 'master' && showingRankedCutoff && Boolean(rankedCutoff);
+  const targetEndDate = master && rankedCutoff ? new Date(rankedCutoff.masterLockAt).toISOString()
+    : selectedSplit?.endDate ?? endDate;
   const targetLabel = selectedSplit ? formatSplitLabel(selectedSplit) || `Split ${selectedSplit.splitNumber}` : 'season';
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
     (rankedCutoff || appearance === 'legacy') && initialNow !== undefined
@@ -80,7 +87,6 @@ function SeasonCountdown({
   const [currentSplitLabel, setCurrentSplitLabel] = useState<string | null>(null);
   const [now, setNow] = useState(initialNow);
   const rankedStatus = rankedCutoff && now !== undefined ? getRanked2026Status(rankedCutoff, now) : undefined;
-  const showingRankedCutoff = selectedSplitNumber === null || selectedSplitNumber === rankedCutoff?.finalSplit;
   const rankedMessages = { ended: 'Ranked 2026 has ended', closing: 'Ranked 2026 is closing', 'before-close': null };
   const rankedStatusMessage = showingRankedCutoff && rankedStatus ? rankedMessages[rankedStatus.phase] : null;
 
@@ -165,12 +171,12 @@ function SeasonCountdown({
   if (appearance === 'legacy') {
     return (
       <RankedCountdownCard seasonName={seasonName} timeLeft={now === undefined ? timeLeft
-        : getTimeLeft(targetEndDate, now, rankedCutoff ? Math.ceil : Math.floor)} targetLabel={targetLabel}
-        deadline={targetEndDate} startDate={selectedSplit?.startDate ?? startDate} timeZone={timeZone}
-        progress={progress} rankedStatusMessage={rankedStatusMessage}
-        masterNotice={rankedStatus && rankedStatus.phase !== 'ended'
-          ? rankedStatus.masterPlusLocked ? 'Master+ rankings are locked.' : 'Master+ rankings lock 15 minutes early.'
-          : undefined}
+        : getTimeLeft(targetEndDate, now, rankedCutoff ? Math.ceil : Math.floor)}
+        deadline={targetEndDate} timeZone={timeZone}
+        progress={now === undefined ? progress : seasonProgress(selectedSplit?.startDate ?? startDate, targetEndDate, now)}
+        rankedStatusMessage={master ? undefined : rankedStatusMessage}
+        bracket={bracket} selectBracket={rankedCutoff && showingRankedCutoff ? setBracket : undefined}
+        regionCode={regionCode} regionControl={regionControl}
         splits={splits ?? []} selectedPeriod={selectedSplitNumber ?? 'season'}
         selectPeriod={(period) => setSelectedSplitNumber(period === 'season' ? null : period)} />
     );

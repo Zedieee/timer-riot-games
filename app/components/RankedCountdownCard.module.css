@@ -8,32 +8,49 @@
   color: var(--color-text);
   box-shadow: var(--shadow-panel);
 }
-.region { max-inline-size: 18rem; margin-block-end: var(--space-4); }
-.seasonName { margin: 0; color: var(--color-text-muted); font-size: var(--text-label); }
+.heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.status { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-muted); font-size: 0.875rem; }
+.signal { flex: 0 0 7px; block-size: 7px; border-radius: 50%; background: var(--color-success); }
+.signal[data-complete="true"] { background: var(--color-text-muted); }
+.regionCode {
+  color: var(--color-game);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: 2px var(--space-2);
+  font-size: var(--text-label);
+  font-weight: var(--weight-data);
+}
 .digits {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-2);
-  margin-block: var(--space-4) var(--space-2);
+  gap: var(--space-3);
+  margin-block: var(--space-5) var(--space-4);
   text-align: center;
 }
-.digits > div { display: grid; gap: var(--space-1); min-width: 0; }
-.digits strong { font: 400 clamp(1.875rem, 5.1cqw, 5rem) / 1 var(--type-countdown); }
-.digits > div:last-child strong { color: var(--color-game); }
-.digits > div > span { font-size: var(--text-small); color: var(--color-text-muted); }
-.status { margin: 0; text-align: center; color: var(--color-text); font-size: var(--text-label); }
-.note { margin: var(--space-1) 0 0; text-align: center; color: var(--color-text-muted); font-size: var(--text-small); }
-.progress { margin-block: var(--space-4); }
-.dates {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2) var(--space-4);
-  margin: var(--space-4) 0 0;
-  padding-block-start: var(--space-3);
-  border-block-start: 1px solid var(--color-border);
-  font-size: var(--text-small);
-  font-variant-numeric: var(--figures-competitive);
+.digits > div { position: relative; display: grid; gap: var(--space-1); min-width: 0; }
+.digits > div + div::before {
+  content: ":";
+  position: absolute;
+  inset-inline-start: -0.2em;
+  inset-block-start: 0.12em;
+  color: var(--color-game);
+  font: 400 clamp(1rem, 3.2cqw, 2.5rem) / 1 var(--type-countdown);
 }
-.dates dt { color: var(--color-text-muted); }
-.dates dd { margin: 0; }
+.digits strong { font: 400 clamp(1.875rem, 5.6cqw, 5rem) / 1 var(--type-countdown); }
+.digits > div > span { font-size: var(--text-small); color: var(--color-text-muted); }
+.progress { margin-block: var(--space-4); }
+.filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.filters > :only-child { grid-column: 1 / -1; }
+.date { margin-block-start: var(--space-3); color: var(--color-text-muted); font-size: var(--text-small); }
+
+@container (max-width: 375px) {
+  .filters { grid-template-columns: 1fr; }
+  .digits { gap: var(--space-2); }
+}

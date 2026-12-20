@@ -1,20 +1,25 @@
+import { useRef, type ReactNode } from 'react';
 import { CountdownDigits, CountdownProgress } from '../design-system/countdown';
 import { ChoiceGroup } from '../design-system/controls';
+import { useSplitMotion } from '../design-system/use-split-motion';
 import styles from './RankedCountdownCard.module.css';
 
+const brackets = [{ value: 'ranked', label: 'Ranked' }, { value: 'master', label: 'Master+' }] as const;
+
 export default function RankedCountdownCard({
-  seasonName, timeLeft, targetLabel, deadline, startDate, timeZone, progress,
-  rankedStatusMessage, masterNotice, selectedPeriod, splits, selectPeriod,
+  seasonName, timeLeft, deadline, timeZone, progress, rankedStatusMessage, selectedPeriod, splits, selectPeriod,
+  bracket, selectBracket, regionCode, regionControl,
 }: {
   seasonName: string;
   timeLeft: { days: number; hours: number; minutes: number; seconds: number };
-  targetLabel: string;
   deadline: string;
-  startDate: string;
   timeZone?: string;
   progress: number;
   rankedStatusMessage?: string | null;
-  masterNotice?: string;
+  bracket: 'ranked' | 'master';
+  selectBracket?: (bracket: 'ranked' | 'master') => void;
+  regionCode?: string;
+  regionControl?: ReactNode;
   selectedPeriod: number | 'season';
   splits: readonly { splitNumber: number }[];
   selectPeriod: (period: number | 'season') => void;
@@ -26,37 +31,44 @@ export default function RankedCountdownCard({
   const cutoff = new Date(deadline).toLocaleTimeString('en-GB', {
     timeZone: zone, hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short',
   });
+  const digits = useRef<HTMLDivElement>(null);
+  useSplitMotion(true, selectedPeriod, digits);
   const complete = Object.values(timeLeft).every((value) => value === 0);
-  const status = rankedStatusMessage ?? (complete
-    ? selectedPeriod === 'season' ? 'Ranked season ended' : targetLabel + ' ended'
-    : selectedPeriod === 'season' ? 'Until season ends' : 'Until ' + targetLabel + ' ends');
+  const subject = selectedPeriod === 'season' ? 'Ranked' : 'Split ' + selectedPeriod;
+  const status = rankedStatusMessage ?? subject + (selectBracket && bracket === 'master' ? ' Master+' : '')
+    + (complete ? ' closed' : ' closes in');
 
   return (
     <>
-      <p className={styles.seasonName}>{seasonName}</p>
-      <CountdownDigits className={styles.digits} units={[
+      <div className={styles.heading}>
+        <p className={styles.status} role="status">
+          <span className={styles.signal} data-complete={complete} aria-hidden="true" />{status}
+        </p>
+        {regionCode && <span className={styles.regionCode} title={seasonName}>{regionCode}</span>}
+      </div>
+      <CountdownDigits ref={digits} className={styles.digits} units={[
         { label: 'Days', value: timeLeft.days },
         { label: 'Hours', value: timeLeft.hours },
         { label: 'Minutes', value: timeLeft.minutes },
         { label: 'Seconds', value: timeLeft.seconds },
       ]} />
-      <p className={styles.status} role="status">{status}</p>
-      {masterNotice && <p className={styles.note}>{masterNotice}</p>}
       <div className={styles.progress}>
-        <CountdownProgress label="Season progress" value={Number(progress.toFixed(1))} />
+        <CountdownProgress label={selectedPeriod === 'season' ? 'Season progress' : 'Split ' + selectedPeriod + ' progress'}
+          value={Math.min(progress < 100 ? 99.9 : 100, Number(progress.toFixed(1)))} />
       </div>
+      {(regionControl || selectBracket) && (
+        <div className={styles.filters}>
+          {regionControl}
+          {selectBracket && <ChoiceGroup label="Ranked bracket" options={brackets} value={bracket} onChange={selectBracket} />}
+        </div>
+      )}
       {splits.length > 0 && (
         <ChoiceGroup label="Countdown period" value={selectedPeriod} onChange={selectPeriod} options={[
           { label: 'Full season', value: 'season' },
           ...splits.map(({ splitNumber }) => ({ label: 'Split ' + splitNumber, value: splitNumber })),
         ]} />
       )}
-      <dl className={styles.dates}>
-        <div><dt>Started</dt><dd><time dateTime={startDate}>{date(startDate)}</time></dd></div>
-        <div><dt>{selectedPeriod === 'season' ? 'Season cutoff' : 'Split cutoff'}</dt>
-          <dd><time dateTime={deadline}>{date(deadline)} · {cutoff}</time></dd>
-        </div>
-      </dl>
+      <p className={styles.date}><time dateTime={deadline}>{date(deadline)} · {cutoff}</time></p>
     </>
   );
 }

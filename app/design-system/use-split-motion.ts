@@ -2,9 +2,8 @@
 
 import { useEffect, useRef, type RefObject } from 'react';
 import type { gsap } from 'gsap';
-import type { RankedPeriod } from './ranked-preview-clock';
 
-export function useSplitMotion(enabled: boolean, period: RankedPeriod, target: RefObject<HTMLDivElement | null>) {
+export function useSplitMotion(enabled: boolean, period: number | 'season', target: RefObject<HTMLDivElement | null>) {
   const previousPeriod = useRef(period);
 
   useEffect(() => {

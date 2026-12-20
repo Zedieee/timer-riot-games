@@ -9,7 +9,7 @@ import {
   type PreviewClock, type RankedBracket, type RankedPeriod,
 } from './ranked-preview-clock';
 import type { Region } from './variants';
-import { useSplitMotion } from './use-split-motion';
+import { useSplitMotion } from '../design-system/use-split-motion';
 import styles from './prototype.module.css';
 
 const brackets = [{ value: 'ranked', label: 'Ranked' }, { value: 'master', label: 'Master+' }] as const;
