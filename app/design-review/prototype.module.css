@@ -115,6 +115,9 @@
 .timerHeading { display: flex; justify-content: space-between; align-items: center; color: var(--color-text-muted); font-size: 14px; gap: var(--space-3); }
 .timerHeading div { display: flex; align-items: center; gap: 8px; }
 .signal { width: 7px; height: 7px; background: var(--color-success); border-radius: 50%; }
+.signal[data-complete="true"] { background: var(--color-text-muted); }
+.rankedProgress { margin-bottom: var(--space-4); }
+.periodPicker { margin-top: var(--space-3); }
 .regionCode { color: var(--color-game); font-weight: 600; border: 1px solid var(--color-border); border-radius: 5px; padding: 2px 8px; }
 .digits { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 23px 0 20px; gap: 14px; text-align: center; }
 .digits div { min-width: 0; position: relative; display: grid; gap: 4px; }

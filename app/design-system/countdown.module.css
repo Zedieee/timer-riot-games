@@ -1,0 +1,16 @@
+.clockValue { display: inline-flex; }
+.clockValue > span { display: inline-block; width: var(--countdown-glyph-width); }
+.progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  font-variant-numeric: var(--figures-competitive);
+}
+.progress progress {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 6px;
+  accent-color: var(--color-game);
+}

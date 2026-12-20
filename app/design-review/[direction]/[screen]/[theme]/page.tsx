@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import Prototype from '../../../prototype';
+import { previewClocks } from '../../../ranked-preview-clock';
 import { directions, directionsInfo, screens, themes } from '../../../variants';
 
 export const metadata: Metadata = {
@@ -16,7 +17,7 @@ export function generateStaticParams() {
 
 export default async function PrototypePage({ params, searchParams }: {
   params: Promise<{ direction: string; screen: string; theme: string }>;
-  searchParams: Promise<{ region?: string; tier?: string; game?: string; viewport?: string }>;
+  searchParams: Promise<{ region?: string; tier?: string; game?: string; viewport?: string; clock?: string }>;
 }) {
   const route = await params;
   const direction = directions.find((option) => option === route.direction);
@@ -26,8 +27,9 @@ export default async function PrototypePage({ params, searchParams }: {
 
   const query = await searchParams;
   const region = query.region === 'EUW' || query.region === 'LAN' ? query.region : 'NA';
-  return <Prototype key={[direction, screen, theme, query.region, query.tier, query.game, query.viewport].join('/')}
+  const clock = previewClocks.find((option) => option === query.clock) ?? 'default';
+  return <Prototype key={[direction, screen, theme, query.region, query.tier, query.game, query.viewport, clock].join('/')}
     direction={direction} screen={screen} theme={theme} directionName={directionsInfo[direction].name}
-    initialRegion={region} initialTier={query.tier === 'grandmaster' ? 'Grandmaster' : 'Challenger'}
+    initialRegion={region} clock={clock} initialTier={query.tier === 'grandmaster' ? 'Grandmaster' : 'Challenger'}
     initialGame={query.game === 'tft' ? 'TFT' : 'LoL'} initialMobile={query.viewport === 'mobile'} />;
 }

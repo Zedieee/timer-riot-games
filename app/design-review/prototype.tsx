@@ -4,6 +4,8 @@ import Image from 'next/image';
 import Link from 'next/link';
 import { useEffect, useRef, useState, type ComponentProps } from 'react';
 import { previewPath, type Direction, type Game, type Region, type Screen, type Theme, type Tier } from './variants';
+import { RankedPreviewCountdown } from './ranked-preview-countdown';
+import type { PreviewClock } from './ranked-preview-clock';
 import designTokens from '../design-system/competitive-legacy.module.css';
 import { ChoiceGroup, SelectField } from '../design-system/controls';
 import { HistoryFigure, Stat, Trend } from '../design-system/data-display';
@@ -141,8 +143,8 @@ function Timer({ direction, region, onRegion }: { direction: Direction; region: 
   );
 }
 
-function Home({ direction, theme, region, onRegion }: {
-  direction: Direction; theme: Theme; region: Region; onRegion: (value: Region) => void;
+function Home({ direction, theme, region, initialRegion, clock, onRegion }: {
+  direction: Direction; theme: Theme; region: Region; initialRegion: Region; clock: PreviewClock; onRegion: (value: Region) => void;
 }) {
   const grid = direction === 'a' ? ' ' + layout.grid : '';
   return (
@@ -156,11 +158,14 @@ function Home({ direction, theme, region, onRegion }: {
             <p className={styles.heroDescription}>Check when ranked closes on your server and how much time you have left to climb.</p>
             <Link className={styles.heroLink} href={cutoffPath(direction, theme, region)}>View LP cutoffs <span aria-hidden="true">→</span></Link>
           </div>
-          <Timer direction={direction} region={region} onRegion={onRegion} />
+          {direction === 'a' ? (
+            <RankedPreviewCountdown region={region} initialRegion={initialRegion} clock={clock}
+              serverControl={<RegionControl direction="a" id="timer-server" value={region} onChange={onRegion} />} />
+          ) : <Timer direction={direction} region={region} onRegion={onRegion} />}
         </div>
       </div>
       <div className={layout.container + ' ' + styles.content + grid} data-layout="home-content">
-        <section className={styles.timeline} aria-labelledby="timeline-title">
+        {direction === 'c' && <section className={styles.timeline} aria-labelledby="timeline-title">
           <div className={styles.sectionHeading}><h2 id="timeline-title">2026 ranked timeline</h2><span>Jan 2026 – Jan 2027</span></div>
           <div className={styles.timelineGrid}>
             {timeline.map((step) => (
@@ -171,7 +176,7 @@ function Home({ direction, theme, region, onRegion }: {
               </div>
             ))}
           </div>
-        </section>
+        </section>}
         <section className={styles.ladder} aria-labelledby="ladder-title">
           <div className={styles.sectionHeading}><h2 id="ladder-title">LP cutoffs</h2><span>{regions[region].label}</span></div>
           <div className={styles.tierCards + grid} data-layout="tier-cards">
@@ -382,20 +387,21 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
   );
 }
 
-export default function Prototype({ direction, screen, theme, directionName, initialRegion, initialTier, initialGame, initialMobile }: {
+export default function Prototype({ direction, screen, theme, directionName, initialRegion, initialTier, initialGame, initialMobile, clock }: {
   direction: Direction; screen: Screen; theme: Theme; directionName: string;
-  initialRegion: Region; initialTier: Tier; initialGame: Game; initialMobile: boolean;
+  initialRegion: Region; initialTier: Tier; initialGame: Game; initialMobile: boolean; clock: PreviewClock;
 }) {
   const [region, setRegion] = useState(initialRegion);
   const [tier, setTier] = useState(initialTier);
   const [game, setGame] = useState(initialGame);
   const [mobile, setMobile] = useState(initialMobile);
-  function routeFor(nextDirection: Direction, nextScreen: Screen, nextTheme: Theme) {
+  function routeFor(nextDirection: Direction, nextScreen: Screen, nextTheme: Theme, nextClock = clock) {
     const query = new URLSearchParams();
     if (region !== 'NA') query.set('region', region);
     if (tier !== 'Challenger') query.set('tier', tier.toLowerCase());
     if (game !== 'LoL') query.set('game', 'tft');
     if (mobile) query.set('viewport', 'mobile');
+    if (nextDirection === 'a' && nextScreen === 'home' && nextClock !== 'default') query.set('clock', nextClock);
     return previewPath(nextDirection, nextScreen, nextTheme) + (query.size ? '?' + query : '');
   }
   return (
@@ -420,6 +426,11 @@ export default function Prototype({ direction, screen, theme, directionName, ini
           </button>
           {direction === 'a' && <Link className={styles.mobileSwitch} href={'/design-review/tokens/' + theme}>Tokens</Link>}
           {direction === 'a' && <Link className={styles.mobileSwitch} href={'/design-review/controls/' + theme}>Controls</Link>}
+          {direction === 'a' && screen === 'home' && (
+            <Link className={styles.mobileSwitch} href={routeFor('a', 'home', theme, clock === 'default' ? 'split-3' : 'default')}>
+              {clock === 'default' ? 'Preview closing' : 'Reset sample clock'}
+            </Link>
+          )}
         </div>
         <span className={styles.sampleLabel}>Sample data</span>
       </header>
@@ -442,7 +453,7 @@ export default function Prototype({ direction, screen, theme, directionName, ini
           </header>}
           <main id="prototype-content" tabIndex={-1}>
             {screen === 'home'
-              ? <Home direction={direction} theme={theme} region={region} onRegion={setRegion} />
+              ? <Home direction={direction} theme={theme} region={region} initialRegion={initialRegion} clock={clock} onRegion={setRegion} />
               : <Cutoff direction={direction} region={region} onRegion={setRegion} tier={tier} onTier={setTier} game={game} onGame={setGame} />}
           </main>
           <footer className={layout.container + ' ' + styles.siteFooter}><span>End of Season Tracker</span><Link href="/design-review">Design review</Link></footer>
