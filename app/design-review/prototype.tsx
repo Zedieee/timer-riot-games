@@ -7,6 +7,8 @@ import { previewPath, type Direction, type Game, type Region, type Screen, type 
 import designTokens from '../design-system/competitive-legacy.module.css';
 import { ChoiceGroup, SelectField } from '../design-system/controls';
 import { HistoryFigure, Stat, Trend } from '../design-system/data-display';
+import { Dialog, Tooltip } from '../design-system/overlays';
+import { SiteNavigation } from '../design-system/site-navigation';
 import { Badge } from '../design-system/feedback';
 import layout from '../design-system/legacy-layout.module.css';
 import styles from './prototype.module.css';
@@ -336,7 +338,13 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
           </section>}
           <section className={styles.history} aria-labelledby="history-title">
             <div className={styles.historyHeading}>
-              <div><h2 id="history-title">Cutoff history</h2><p>{regions[region].label} · {tier}</p></div>
+              <div>
+                <div className={styles.historyTitle}>
+                  <h2 id="history-title">Cutoff history</h2>
+                  {direction === 'a' && <Tooltip label="About cutoff history">Each point is the LP of the last occupied place at the time of the reading.</Tooltip>}
+                </div>
+                <p>{regions[region].label} · {tier}</p>
+              </div>
               <PreviewChoices direction={direction} label="History range" hideLabel options={historyRanges}
                 value={range} onChange={setRange} />
             </div>
@@ -358,9 +366,15 @@ function Cutoff({ direction, region, onRegion, game, onGame, tier, onTier }: {
           <div className={styles.cutoffNote}>
             {direction === 'a' ? <Badge>Sample capture · Dec 19 at 23:35 UTC</Badge>
               : <span>Sample capture · Dec 19 at 23:35 UTC</span>}
-            <details><summary>How is the cutoff estimated?</summary>
-              <p className={layout.reading}>The cutoff estimates the LP of the last occupied spot. The target to beat it is one LP higher. Riot applies its own promotion requirements.</p>
-            </details>
+            {direction === 'a' ? (
+              <Dialog label="How is the cutoff estimated?" title="How the cutoff works">
+                <p>The cutoff estimates the LP of the last occupied spot. The target to beat it is one LP higher. Riot applies its own promotion requirements.</p>
+              </Dialog>
+            ) : (
+              <details><summary>How is the cutoff estimated?</summary>
+                <p className={layout.reading}>The cutoff estimates the LP of the last occupied spot. The target to beat it is one LP higher. Riot applies its own promotion requirements.</p>
+              </details>
+            )}
           </div>
         </div>
       </div>
@@ -411,15 +425,22 @@ export default function Prototype({ direction, screen, theme, directionName, ini
       </header>
       <div className={layout.frame + ' ' + styles.viewport} data-mobile={mobile}>
         <div className={designTokens.scope + ' ' + styles.preview} data-direction={direction} data-theme={theme}>
-          <header className={layout.container + ' ' + styles.siteHeader}>
+          {direction === 'a' ? (
+            <SiteNavigation homeHref={routeFor(direction, 'home', theme)} mainId="prototype-content"
+              destinations={[
+                { label: 'Season tracker', href: routeFor(direction, 'home', theme), current: screen === 'home' },
+                { label: 'LP cutoff', href: routeFor(direction, 'cutoff', theme), current: screen === 'cutoff' },
+                { label: 'Tools', href: '/tools' },
+              ]} />
+          ) : <header className={layout.container + ' ' + styles.siteHeader}>
             <Link className={styles.brand} href={routeFor(direction, 'home', theme)}>End of Season<span>.</span></Link>
             <nav aria-label="Prototype navigation">
               <Link href={routeFor(direction, 'home', theme)} aria-current={screen === 'home' ? 'page' : undefined}>Season tracker</Link>
               <Link href={routeFor(direction, 'cutoff', theme)} aria-current={screen === 'cutoff' ? 'page' : undefined}>LP cutoff</Link>
               <Link href="/tools" className={styles.headerTools}>Tools</Link>
             </nav>
-          </header>
-          <main>
+          </header>}
+          <main id="prototype-content" tabIndex={-1}>
             {screen === 'home'
               ? <Home direction={direction} theme={theme} region={region} onRegion={setRegion} />
               : <Cutoff direction={direction} region={region} onRegion={setRegion} tier={tier} onTier={setTier} game={game} onGame={setGame} />}
