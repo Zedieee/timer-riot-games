@@ -115,10 +115,8 @@ export default async function NewsPage({
 
   return (
     <>
-      <head>
-        {prevPage && <link rel="prev" href={absoluteUrl(prevPage)} />}
-        {nextPage && <link rel="next" href={absoluteUrl(nextPage)} />}
-      </head>
+      {prevPage && <link rel="prev" href={absoluteUrl(prevPage)} />}
+      {nextPage && <link rel="next" href={absoluteUrl(nextPage)} />}
 
       <div className="flex-1 bg-site-canvas">
         <SideRailAds />

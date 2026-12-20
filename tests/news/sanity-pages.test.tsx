@@ -51,6 +51,8 @@ describe('Sanity news rendering with fixtures', () => {
     expect(fetchSanity).toHaveBeenCalledWith(articlesByCategoryCountQuery, { category: 'riot' });
     expect(markup).toContain('/news/fixture-news');
     expect(markup).toContain(article.title);
+    expect(markup).toContain('<link rel="prev"');
+    expect(markup).not.toContain('<head>');
   });
 
   it('renders actual Portable Text and retains article metadata', async () => {
