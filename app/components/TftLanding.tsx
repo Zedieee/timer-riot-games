@@ -22,6 +22,9 @@ const pages = [
 ] as const;
 
 type TftPath = typeof pages[number]['href'];
+const setArtwork: Partial<Record<number, string>> = {
+  19: '/tft-prismatic-tour.webp',
+};
 const pacificDate = (value: string) => formatSeasonEndLabel(value, 'en-US', 'America/Los_Angeles');
 
 function describeSet(path: TftPath, set: TftSeasonData, now: number) {
@@ -52,7 +55,8 @@ export default function TftLanding({ path, set, now, children }: {
     <main className={landing.page + ' ' + styles.tft}>
       <TftJsonLd seasonName={setName} startDate={startDate} />
       <SideRailAds />
-      <CompetitiveHero game="tft" size="landing" title={title} summary={describeSet(path, set, now)} action={action}>
+      <CompetitiveHero game="tft" size="landing" title={title} summary={describeSet(path, set, now)} action={action}
+        setArtwork={setArtwork[setNumber]}>
         <section aria-label="TFT set countdown" className={card.card}>
           <div className={styles.identity}>
             <Badge tone="game">Set {setNumber}</Badge>

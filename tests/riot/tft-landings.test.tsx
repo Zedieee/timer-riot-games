@@ -36,6 +36,8 @@ describe('TFT set pages', () => {
     expect(html).toContain('>' + heading + '</h1>');
     expect(html).toContain('Fictional Arena');
     expect(html).toContain('Set 99');
+    expect(html).toContain('tft-arena.webp');
+    expect(html).not.toContain('tft-prismatic-tour.webp');
     expect(html).toContain('role="timer" aria-live="off"');
     expect(html).toContain('Time to estimated set end');
     expect(html).toContain('99.9%');
@@ -47,6 +49,21 @@ describe('TFT set pages', () => {
       match => JSON.parse(match[1])).flat();
     expect(nodes.filter(n => n['@type'] === 'WebApplication')).toHaveLength(1);
     expect(nodes.filter(n => n['@type'] === 'FAQPage')).toHaveLength(path === '/tft-set-end' ? 1 : 0);
+  });
+
+  it('uses the Prismatic Tour illustration only for Set 19 across all three routes', async () => {
+    const original = { ...set };
+    try {
+      Object.assign(set, { setNumber: 19, setName: 'Prismatic Tour' });
+      for (const Page of [Timer, End, Next]) {
+        const html = renderToStaticMarkup(await Page());
+        expect(html).toContain('tft-prismatic-tour.webp');
+        expect(html).not.toContain('tft-arena.webp');
+        expect(html).toContain('role="timer"');
+      }
+    } finally {
+      Object.assign(set, original);
+    }
   });
 
   it('does not treat an estimated deadline as an actual launch', async () => {
