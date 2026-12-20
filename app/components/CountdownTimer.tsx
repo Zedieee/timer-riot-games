@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { formatSplitLabel, getSplitByNumber } from '@/lib/splits';
 import { getRanked2026Status, type RankedCountdownCutoff } from '@/lib/riot/ranked-calendar';
+import RankedCountdownCard from './RankedCountdownCard';
 
 interface TimeLeft {
   days: number;
@@ -35,6 +36,13 @@ interface CountdownTimerProps {
   timeZone?: string;
   rankedCutoff?: RankedCountdownCutoff;
   initialNow?: number;
+  appearance?: 'legacy';
+}
+
+function seasonProgress(startDate: string, endDate: string, now: number) {
+  const start = Date.parse(startDate);
+  const duration = Date.parse(endDate) - start;
+  return duration > 0 ? Math.min(Math.max(((now - start) / duration) * 100, 0), 100) : 0;
 }
 
 function getTimeLeft(endDate: string, now: number, round: (value: number) => number): TimeLeft {
@@ -53,7 +61,7 @@ export default function CountdownTimer(props: CountdownTimerProps) {
 }
 
 function SeasonCountdown({
-  startDate, endDate, seasonName, splits, defaultSplitNumber, timeZone, rankedCutoff, initialNow,
+  startDate, endDate, seasonName, splits, defaultSplitNumber, timeZone, rankedCutoff, initialNow, appearance,
 }: CountdownTimerProps) {
   const [selectedSplitNumber, setSelectedSplitNumber] = useState<number | null>(
     () => getSplitByNumber(splits ?? [], defaultSplitNumber ?? 0)?.splitNumber ?? null
@@ -62,11 +70,12 @@ function SeasonCountdown({
   const targetEndDate = selectedSplit?.endDate ?? endDate;
   const targetLabel = selectedSplit ? formatSplitLabel(selectedSplit) || `Split ${selectedSplit.splitNumber}` : 'season';
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
-    rankedCutoff && initialNow !== undefined
-      ? getTimeLeft(targetEndDate, initialNow, Math.ceil)
+    (rankedCutoff || appearance === 'legacy') && initialNow !== undefined
+      ? getTimeLeft(targetEndDate, initialNow, rankedCutoff ? Math.ceil : Math.floor)
       : { days: 0, hours: 0, minutes: 0, seconds: 0 }
   );
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(() => appearance === 'legacy' && initialNow !== undefined
+    ? seasonProgress(startDate, endDate, initialNow) : 0);
   const [splitProgress, setSplitProgress] = useState<SplitProgressState[] | null>(null);
   const [currentSplitLabel, setCurrentSplitLabel] = useState<string | null>(null);
   const [now, setNow] = useState(initialNow);
@@ -76,21 +85,7 @@ function SeasonCountdown({
   const rankedStatusMessage = showingRankedCutoff && rankedStatus ? rankedMessages[rankedStatus.phase] : null;
 
   useEffect(() => {
-    const calculateTimeLeft = () =>
-      getTimeLeft(targetEndDate, Date.now(), rankedCutoff ? Math.ceil : Math.floor);
-
-    const calculateProgress = () => {
-      const seasonStart = new Date(startDate);
-      const now = new Date();
-      const end = new Date(endDate);
-      
-      const total = end.getTime() - seasonStart.getTime();
-      const elapsed = now.getTime() - seasonStart.getTime();
-      
-      return Math.min(Math.max((elapsed / total) * 100, 0), 100);
-    };
-
-    const calculateSplitsProgress = () => {
+    const calculateSplitsProgress = (timestamp: number) => {
       if (!splits || splits.length === 0) {
         return { states: null as SplitProgressState[] | null, label: null as string | null };
       }
@@ -103,7 +98,7 @@ function SeasonCountdown({
         return { states: null as SplitProgressState[] | null, label: null as string | null };
       }
 
-      const now = new Date();
+      const now = new Date(timestamp);
 
       const states: SplitProgressState[] = splits.map((split) => {
         const splitStart = new Date(split.startDate);
@@ -146,31 +141,40 @@ function SeasonCountdown({
       return { states, label };
     };
 
-    // Usar Promise para evitar el warning
-    const updateTime = () => {
-      Promise.resolve().then(() => {
-        if (rankedCutoff) setNow(Date.now());
-        setTimeLeft(calculateTimeLeft());
-        setProgress(calculateProgress());
-        const { states, label } = calculateSplitsProgress();
-        setSplitProgress(states);
-        setCurrentSplitLabel(label);
-      });
-    };
+    function updateTime() {
+      const timestamp = Date.now();
+      if (rankedCutoff || appearance === 'legacy') setNow(timestamp);
+      setProgress(seasonProgress(startDate, endDate, timestamp));
+      if (appearance === 'legacy') return;
 
-    updateTime();
-
-    const interval = setInterval(() => {
-      if (rankedCutoff) setNow(Date.now());
-      setTimeLeft(calculateTimeLeft());
-      setProgress(calculateProgress());
-      const { states, label } = calculateSplitsProgress();
+      setTimeLeft(getTimeLeft(targetEndDate, timestamp, rankedCutoff ? Math.ceil : Math.floor));
+      const { states, label } = calculateSplitsProgress(timestamp);
       setSplitProgress(states);
       setCurrentSplitLabel(label);
-    }, 1000);
+    }
 
-    return () => clearInterval(interval);
-  }, [startDate, endDate, splits, targetEndDate, rankedCutoff]);
+    let active = true;
+    queueMicrotask(() => { if (active) updateTime(); });
+    const interval = setInterval(updateTime, 1000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [startDate, endDate, splits, targetEndDate, rankedCutoff, appearance]);
+
+  if (appearance === 'legacy') {
+    return (
+      <RankedCountdownCard seasonName={seasonName} timeLeft={now === undefined ? timeLeft
+        : getTimeLeft(targetEndDate, now, rankedCutoff ? Math.ceil : Math.floor)} targetLabel={targetLabel}
+        deadline={targetEndDate} startDate={selectedSplit?.startDate ?? startDate} timeZone={timeZone}
+        progress={progress} rankedStatusMessage={rankedStatusMessage}
+        masterNotice={rankedStatus && rankedStatus.phase !== 'ended'
+          ? rankedStatus.masterPlusLocked ? 'Master+ rankings are locked.' : 'Master+ rankings lock 15 minutes early.'
+          : undefined}
+        splits={splits ?? []} selectedPeriod={selectedSplitNumber ?? 'season'}
+        selectPeriod={(period) => setSelectedSplitNumber(period === 'season' ? null : period)} />
+    );
+  }
 
   return (
     <div className="flex w-full flex-col items-center text-center">

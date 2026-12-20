@@ -6,22 +6,35 @@ import {
   getRegionalSeason, RANKED_REFERENCE_REGION, RANKED_REGIONS, type RankedRegion,
 } from '@/lib/riot/ranked-calendar';
 import CountdownTimer from './CountdownTimer';
+import { SelectField } from '../design-system/controls';
+import styles from './RankedCountdownCard.module.css';
 
 export default function RankedSeasonCountdown({
-  season, fixedRegion, initialNow,
+  season, fixedRegion, initialNow, appearance,
 }: {
   season: SeasonData;
   fixedRegion?: RankedRegion;
   initialNow: number;
+  appearance?: 'legacy';
 }) {
   const [selectedRegion, setSelectedRegion] = useState(RANKED_REFERENCE_REGION);
   const region = fixedRegion ?? selectedRegion;
   const id = useId();
   const regional = getRegionalSeason(season, region);
+  const legacy = appearance === 'legacy';
 
   return (
-    <section>
-      {!fixedRegion && regional.cutoff && (
+    <section className={legacy ? styles.card : undefined} aria-label={legacy ? 'Ranked season countdown' : undefined}>
+      {!fixedRegion && regional.cutoff && (legacy ? (
+        <div className={styles.region}>
+          <SelectField label="Ranked server" id={id} value={region}
+            onChange={(event) => setSelectedRegion(event.target.value as RankedRegion)}>
+            <option value="NA">North America (NA)</option>
+            <option value="LAN">Latin America North (LAN)</option>
+            <option value="EUW">Europe West (EUW)</option>
+          </SelectField>
+        </div>
+      ) : (
         <div className="mb-4 flex items-center justify-center gap-2">
           <label htmlFor={id}>Ranked server</label>
           <select id={id} value={region} className="rounded bg-site-surface px-2 py-1"
@@ -29,7 +42,7 @@ export default function RankedSeasonCountdown({
             {RANKED_REGIONS.map((option) => <option key={option}>{option}</option>)}
           </select>
         </div>
-      )}
+      ))}
       <CountdownTimer
         key={region}
         {...regional.season}
@@ -37,6 +50,7 @@ export default function RankedSeasonCountdown({
         timeZone={fixedRegion || regional.cutoff ? regional.timeZone : undefined}
         rankedCutoff={regional.cutoff}
         initialNow={initialNow}
+        appearance={appearance}
       />
     </section>
   );

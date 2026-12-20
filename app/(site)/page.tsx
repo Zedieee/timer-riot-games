@@ -6,6 +6,7 @@ import NewsletterSignup from '@/app/components/NewsletterSignup';
 import SideRailAds from '@/app/components/SideRailAds';
 import { getSeasonData } from '@/app/api/lib/getSeasonData';
 import Link from 'next/link';
+import Image from 'next/image';
 import { fetchSanity } from '@/lib/sanity/client';
 import { featuredArticlesQuery, type SanityArticleListItem } from '@/lib/sanity/queries';
 import { isSanityConfigured } from '@/sanity/env';
@@ -14,6 +15,8 @@ import {
   describeRankedSeason,
 } from '@/lib/seo/season-landing';
 import { homeFaqItems } from '@/lib/seo/home-faq';
+import layout from '@/app/design-system/legacy-layout.module.css';
+import styles from './home.module.css';
 
 export async function generateMetadata(): Promise<Metadata> {
   return buildRankedLandingMetadata({
@@ -73,41 +76,49 @@ export default async function Home() {
   const faqs = homeFaqItems(description.summary);
 
   return (
-    <div className="flex flex-1 flex-col bg-site-canvas">
+    <main className={styles.home}>
       <JsonLd season={description} faqs={faqs} />
-
-
       <SideRailAds />
-
-
-      {/* Contenido principal */}
-      <main className="mx-auto w-full max-w-[1100px] flex-1 px-6 py-12 sm:px-8 lg:py-16" role="main">
-        <section className="grid items-center gap-12 lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] lg:gap-16">
-          <div>
-            <p className="mb-4 text-sm text-site-dim">Ranked season tracker</p>
-            <h1 className="max-w-[14ch] text-4xl font-semibold leading-[1.05] tracking-tight text-site-text sm:text-5xl">
-              When does the League of Legends ranked season end?
-            </h1>
-            <p className="mt-5 max-w-[42ch] text-sm leading-relaxed text-site-muted">
-              This timer tracks the full ranked season plus every split/act announced by Riot for this year.
-              Use the split bar below the timer to focus the countdown on a specific split, or keep it on the full season to see when the ranked season ends.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-x-4 gap-y-2 text-sm text-site-muted">
-              <Link href="/lol-season-end" className="underline decoration-white/20 underline-offset-4 hover:text-site-text hover:decoration-site-accent">LoL season end</Link>
-              <Link href="/lol-ranked-reset" className="underline decoration-white/20 underline-offset-4 hover:text-site-text hover:decoration-site-accent">Ranked reset time</Link>
-              <Link href="/lol-split-end" className="underline decoration-white/20 underline-offset-4 hover:text-site-text hover:decoration-site-accent">Split end countdown</Link>
-              <Link href="/tft-set-end" className="underline decoration-white/20 underline-offset-4 hover:text-site-text hover:decoration-site-accent">TFT set end</Link>
-              <Link href="/lp-cutoff/na/challenger" className="underline decoration-white/20 underline-offset-4 hover:text-site-text hover:decoration-site-accent">LP cutoff</Link>
-            </div>
+      <section className={styles.hero} aria-labelledby="home-title">
+        <Image src="/design-review/arena.webp" alt="" fill sizes="100vw" loading="eager" className={styles.heroImage} />
+        <div className={layout.container + ' ' + styles.heroGrid}>
+          <header className={styles.heroTitle}>
+            <p>League of Legends · Ranked season tracker</p>
+            <h1 id="home-title">When does the League of Legends ranked season end?</h1>
+          </header>
+          <div className={styles.timer}>
+            <RankedSeasonCountdown season={season} initialNow={new Date().getTime()} appearance="legacy" />
           </div>
+          <div className={styles.heroContext}>
+            <p>
+              This timer tracks the full ranked season plus every split/act announced by Riot for this year.
+              Choose a split to see its deadline, or select the full season to see when ranked ends.
+            </p>
+            <nav aria-label="Related ranked tools" className={styles.heroLinks}>
+              <Link href="/lp-cutoff/na/challenger" className={styles.primaryLink}>View LP cutoffs</Link>
+              <Link href="#season-reminder">Get a reminder</Link>
+              <Link href="/lol-season-end">LoL season end</Link>
+              <Link href="/lol-ranked-reset">Ranked reset time</Link>
+              <Link href="/lol-split-end">Split end countdown</Link>
+              <Link href="/tft-set-end">TFT set end</Link>
+            </nav>
+          </div>
+        </div>
+      </section>
 
-          <RankedSeasonCountdown season={season} initialNow={new Date().getTime()} />
-        </section>
+      <div className={layout.container + ' ' + styles.content}>
+        <nav aria-label="Ranked calculators and widget" className={styles.shortcuts}>
+          <Link href="/lol-decay-calculator"><strong>Decay calculator</strong><span>Check how long your ranked LP is protected.</span></Link>
+          <Link href="/tools/rank-calculator"><strong>Rank climb calculator</strong><span>Estimate the games you need for your next rank.</span></Link>
+          <Link href="/embed/config"><strong>Countdown widget</strong><span>Add the season clock to OBS or your site.</span></Link>
+        </nav>
         
         {/* Content Sections - VISIBLE */}
-        <div className="mt-8">
+        <div>
           {/* Newsletter Signup */}
-          <NewsletterSignup />
+          <section id="season-reminder" className="scroll-mt-24">
+            <NewsletterSignup />
+          </section>
 
           <section className="border-t border-site-contrast/10 py-12">
             <h2 className="text-2xl font-semibold text-site-text mb-5 tracking-tight">When does the LoL season end?</h2>
@@ -199,7 +210,7 @@ export default async function Home() {
               League of Legends Season Timer is your definitive real-time countdown tracker for the current ranked season end date. Every year, millions of players worldwide compete in League of Legends ranked matches to climb the ladder and earn prestigious end-of-season rewards. However, many players lose track of when the season actually ends, missing their chance to reach their desired rank or claim their hard-earned rewards.
             </p>
             <p className="text-site-muted leading-relaxed text-[0.9375rem] mb-4">
-              Our timer provides precise, second-by-second tracking of the remaining time in the current season. Unlike static date announcements that require you to calculate the time yourself, our countdown automatically updates and accounts for all time zones, ensuring you always know exactly how much time you have left to achieve your ranked goals. Whether you&apos;re pushing for Gold to get that Victorious skin, grinding to Diamond for bragging rights, or making a final push to Challenger, knowing exactly when the season ends is crucial for planning your ranked journey.
+              Our timer provides second-by-second tracking of the remaining time in the current season. The countdown updates automatically for the selected server, so you can plan your remaining ranked games. Whether you&apos;re working toward your next rank, meeting the Victorious skin requirements, or making a final push to Challenger, knowing the cutoff helps you plan.
             </p>
             <p className="text-site-muted leading-relaxed text-[0.9375rem] mb-4">
               The tool also shows your season progress as a percentage, helping you visualize how much of the season has passed and how much time remains. This is particularly useful for players who set time-based goals or want to pace their ranked climb throughout the season. With over 180 million monthly players globally, League of Legends remains one of the world&apos;s most competitive games, and missing the season deadline means waiting months for another chance at ranked rewards.
@@ -323,7 +334,7 @@ export default async function Home() {
                   {RANKED_YEAR_PROGRESS}
                 </p>
                 <p className="text-site-muted leading-relaxed text-[0.9375rem]">
-                  This site tracks every official split/act for the current season. The progress bar under the main timer is divided into sections for each split, and you can click a split name to see a dedicated countdown for that part of the season. That way you always know both how long is left in the full season and how much time remains to finish your current split rewards.
+                  This site tracks every official split/act for the current season. Select a split in the countdown to see its deadline, or return to the full season to see how much time is left in the ranked year.
                 </p>
               </div>
               <div>
@@ -375,8 +386,7 @@ export default async function Home() {
           </section>
         </div>
 
-      </main>
-
-    </div>
+      </div>
+    </main>
   );
 }

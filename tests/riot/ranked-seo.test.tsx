@@ -51,6 +51,17 @@ function jsonLdNodes(markup: string) {
 }
 
 describe('ranked season metadata and FAQ', () => {
+  it('renders the full NA countdown and period choices before hydration', async () => {
+    const markup = renderToStaticMarkup(await Home());
+    expect(markup).toContain('When does the League of Legends ranked season end?');
+    expect(markup).toContain('Ranked server');
+    expect(markup).toContain('<option value="LAN">Latin America North (LAN)</option>');
+    expect(markup).toContain('Countdown period');
+    expect(markup).toContain('Full season');
+    expect(markup).toContain('dateTime="2027-01-07T07:59:59.000Z"');
+    expect(markup).toMatch(/role="timer"[\s\S]*class="sr-only">01<\/[\s\S]*class="sr-only">29<\/[\s\S]*class="sr-only">59<\//);
+  });
+
   it.each([
     ['/', Home, homeMetadata, 'January 6, 2027', 'scheduled to end'],
     ['/lol-season-end', SeasonEnd, seasonMetadata, 'January 6, 2027', 'scheduled to end'],
