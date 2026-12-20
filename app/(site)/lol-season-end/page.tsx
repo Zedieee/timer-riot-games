@@ -11,6 +11,9 @@ import {
   formatSeasonEndLabel,
 } from '@/lib/seo/season-landing';
 import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
+import CompetitiveHero from '@/app/components/CompetitiveHero';
+import layout from '@/app/design-system/legacy-layout.module.css';
+import styles from '@/app/components/RankedLanding.module.css';
 
 export const revalidate = 300;
 
@@ -58,43 +61,36 @@ export default async function LolSeasonEndPage() {
   ];
 
   return (
-    <div className="flex-1 bg-site-canvas flex flex-col">
+    <main className={styles.page}>
       <FaqJsonLd items={faqItems} />
 
       <SideRailAds />
 
-      <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-site-text tracking-tight mb-3">
-            When does the LoL ranked season end?
-          </h1>
-          <p className="text-site-muted max-w-xl text-sm md:text-base leading-relaxed">
-            {description.summary}
-          </p>
+      <CompetitiveHero size="landing" title="When does the LoL ranked season end?"
+        summary={description.summary} action={{ href: '/lol-ranked-reset', label: 'Check reset and queue reopening' }}>
+        <RankedSeasonCountdown season={season} initialNow={new Date().getTime()} appearance="legacy" />
+      </CompetitiveHero>
+
+      <div className={layout.container + ' ' + styles.content}>
+        <section>
+          <h2>Quick answers</h2>
+          <dl className={styles.facts}>
+            <div><dt>Season cutoff</dt><dd>{description.endLabel}</dd></div>
+            <div><dt>{description.phase === 'ended' ? 'Last split' : 'Current or next split'}</dt><dd>{splitLabel || 'Season-wide countdown'}</dd></div>
+            <div><dt>Start date</dt><dd>{startLabel}</dd></div>
+          </dl>
         </section>
 
-        <RankedSeasonCountdown season={season} initialNow={new Date().getTime()} />
-        </div>
-
-        <section className="mt-8 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">Quick answers</h2>
-          <ul className="grid md:grid-cols-3 gap-4 text-sm text-site-muted">
-            <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">Season cutoff: {description.endLabel}</li>
-            <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">{description.phase === 'ended' ? 'Last split' : 'Current or next split'}: {splitLabel || 'Season-wide countdown'}</li>
-            <li className="bg-site-canvas border border-site-contrast/10 rounded-lg p-4">Start date: {startLabel}</li>
-          </ul>
-        </section>
-
-        <div className="mt-12 grid md:grid-cols-2 gap-8">
-          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">What happens at season end?</h2>
+        <div className={styles.columns}>
+          <section className={styles.section}>
+            <h2>What happens at season end?</h2>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">{RANKED_YEAR_PROGRESS}</p>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">{RANKED_2026_REWARDS.eligibility}</p>
             <p className="text-site-muted text-[0.95rem] leading-relaxed">For split-specific timers, visit the <Link href="/lol-split-end" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">split end countdown</Link> or jump straight to <Link href="/lol-ranked-reset" className="text-site-text underline decoration-site-accent/50 underline-offset-4 hover:decoration-site-accent">ranked reset timing</Link>.</p>
           </section>
 
-          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">Regional countdowns</h2>
+          <section className={styles.section}>
+            <h2>Regional countdowns</h2>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">
               Choose NA, EUW or LAN to see the season cutoff on that server.
             </p>
@@ -106,19 +102,19 @@ export default async function LolSeasonEndPage() {
           </section>
         </div>
 
-        <section className="mt-12 bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">FAQ</h2>
-          <div className="space-y-5">
+        <section className={styles.section}>
+          <h2>FAQ</h2>
+          <div className={styles.faq}>
             {faqItems.map((item) => (
               <div key={item.question}>
-                <h3 className="text-base font-semibold text-site-text mb-2">{item.question}</h3>
-                <p className="text-site-muted text-[0.95rem] leading-relaxed">{item.answer}</p>
+                <h3>{item.question}</h3>
+                <p>{item.answer}</p>
               </div>
             ))}
           </div>
         </section>
 
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

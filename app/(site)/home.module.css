@@ -4,61 +4,6 @@
   background: var(--color-canvas);
   font-family: var(--type-ui);
 }
-.hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  color: var(--color-art-text);
-  background: var(--color-art-surface);
-  border-block-end: 1px solid var(--color-border);
-}
-.heroImage { z-index: -2; object-fit: cover; object-position: 67% 52%; }
-.hero::before {
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  content: "";
-  background: linear-gradient(90deg, #101722f5 5%, #101722df 34%, #1017224d 100%),
-    linear-gradient(0deg, #101722c2, transparent 65%);
-}
-.heroGrid {
-  --layout-max: 1400px;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  align-items: center;
-  gap: var(--space-6);
-  padding-block: clamp(30px, 7cqw, 100px);
-}
-.gameLabel {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  margin-block-end: var(--space-3);
-  color: var(--color-art-accent);
-  font-size: var(--text-label);
-}
-.gameLabel::before { content: ""; inline-size: 16px; border-block-start: 1px solid currentColor; }
-.heroTitle h1 {
-  font: var(--weight-heading) var(--text-home-title) / var(--leading-heading) var(--type-heading) !important;
-}
-.timer { min-inline-size: 0; }
-.heroDescription {
-  max-inline-size: var(--layout-summary);
-  margin-block: clamp(var(--space-3), 2cqw, var(--space-6));
-  color: var(--color-art-muted);
-  font-size: var(--text-lead);
-  line-height: var(--leading-body);
-}
-.heroLink {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-block-size: var(--size-control);
-  border-bottom: 1px solid currentColor;
-  color: var(--color-art-accent);
-  font-weight: 500;
-}
-.heroLink:focus-visible { outline: 2px solid var(--color-art-accent); outline-offset: 3px; }
 .overview {
   --layout-max: 1400px;
   display: grid;
@@ -114,13 +59,6 @@
 .shortcuts a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
 .shortcuts a:hover strong { color: var(--color-game); }
 .shortcuts span { color: var(--color-text-muted); font-size: var(--text-label); }
-
-@container (min-width: 900px) {
-  .heroGrid {
-    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    column-gap: clamp(var(--space-6), 4cqw, var(--space-16));
-  }
-}
 
 @container (max-width: 375px) {
   .cutoffCard { gap: var(--space-2); padding: var(--space-2); }

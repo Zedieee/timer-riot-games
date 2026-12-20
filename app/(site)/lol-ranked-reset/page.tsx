@@ -6,6 +6,9 @@ import { getRanked2026Schedule, RANKED_2026_CALENDAR } from '@/lib/riot/ranked-c
 import SideRailAds from '@/app/components/SideRailAds';
 import { buildSeasonEndMetadata } from '@/lib/seo/season-landing';
 import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
+import CompetitiveHero from '@/app/components/CompetitiveHero';
+import layout from '@/app/design-system/legacy-layout.module.css';
+import styles from '@/app/components/RankedLanding.module.css';
 
 export const revalidate = 300;
 
@@ -48,37 +51,35 @@ export default async function LolRankedResetPage() {
   ];
 
   return (
-    <div className="flex-1 bg-site-canvas flex flex-col">
+    <main className={styles.page}>
       <FaqJsonLd items={faqItems} />
 
       <SideRailAds />
 
-      <main className="max-w-[1200px] mx-auto px-8 py-16 flex-1" role="main">
-        <div className="mb-16 grid items-center gap-10 lg:grid-cols-2 lg:gap-16"><section className="text-left">
-          <h1 className="text-3xl md:text-4xl font-extrabold text-site-text tracking-tight mb-3">When does LoL ranked reset?</h1>
-          <p className="text-site-muted max-w-xl text-sm md:text-base leading-relaxed">Ranked queues are scheduled to close temporarily between Season 3 of 2026 and Ranked Rush 2027.</p>
-          <p className="mt-3 text-sm"><Link href={RANKED_2026_CALENDAR.sources.patch} className="underline">Riot’s patch notes</Link></p>
-        </section>
-
+      <CompetitiveHero size="landing" title="When does LoL ranked reset?"
+        summary="Ranked queues are scheduled to close temporarily between Season 3 of 2026 and Ranked Rush 2027."
+        action={{ href: RANKED_2026_CALENDAR.sources.patch, label: 'Riot’s patch notes' }}>
         <RankedTransition schedules={schedules} initialNow={new Date().getTime()} />
-        </div>
+      </CompetitiveHero>
 
-        <section className="mt-8 bg-site-surface border border-site-contrast/10 rounded-xl p-6">
-          <h2 className="text-lg font-semibold text-site-text tracking-tight mb-2">Reset checklist</h2>
+      <div className={layout.container + ' ' + styles.content}>
+        <section className={styles.section}>
+          <h2>Reset checklist</h2>
           <ul className="space-y-3 text-sm text-site-muted">
             <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Check your server’s season cutoff before planning your last games.</li>
             <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">{RANKED_2026_REWARDS.eligibility}</li>
             <li className="pl-6 relative before:content-[''] before:absolute before:left-0 before:top-[0.55em] before:w-1 before:h-1 before:bg-site-dim before:rounded-full">Check the reset and queue reopening schedule for the new ranked year.</li>
           </ul>
+          <Link href="/lol-season-end" className="mt-4 inline-flex underline underline-offset-4">View the ranked season countdown</Link>
         </section>
 
-        <section className="mt-10 bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-          <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">FAQ</h2>
-          <div className="space-y-5">
+        <section className={styles.section}>
+          <h2>FAQ</h2>
+          <div className={styles.faq}>
             {faqItems.map((item) => (
               <div key={item.question}>
-                <h3 className="text-base font-semibold text-site-text mb-2">{item.question}</h3>
-                <p className="text-site-muted text-[0.95rem] leading-relaxed">
+                <h3>{item.question}</h3>
+                <p>
                   {item.question === 'Where can I see TFT resets?' ? (
                     <>
                       Teamfight Tactics has its own cadence. Use the{' '}
@@ -96,7 +97,7 @@ export default async function LolRankedResetPage() {
           </div>
         </section>
 
-      </main>
-    </div>
+      </div>
+    </main>
   );
 }

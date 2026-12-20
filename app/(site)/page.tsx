@@ -7,7 +7,7 @@ import NewsletterSignup from '@/app/components/NewsletterSignup';
 import SideRailAds from '@/app/components/SideRailAds';
 import { getSeasonData } from '@/app/api/lib/getSeasonData';
 import Link from 'next/link';
-import Image from 'next/image';
+import CompetitiveHero from '@/app/components/CompetitiveHero';
 import { fetchSanity } from '@/lib/sanity/client';
 import { featuredArticlesQuery, type SanityArticleListItem } from '@/lib/sanity/queries';
 import { isSanityConfigured } from '@/sanity/env';
@@ -81,20 +81,11 @@ export default async function Home() {
     <main className={styles.home}>
       <JsonLd season={description} faqs={faqs} />
       <SideRailAds />
-      <section className={styles.hero} aria-labelledby="home-title">
-        <Image src="/design-review/arena.webp" alt="" fill sizes="100vw" loading="eager" className={styles.heroImage} />
-        <div className={layout.container + ' ' + styles.heroGrid}>
-          <div className={styles.heroTitle}>
-            <p className={styles.gameLabel}>League of Legends</p>
-            <h1 id="home-title">Ranked season{' '}<br />countdown</h1>
-            <p className={styles.heroDescription}>Check when ranked closes on your server and how much time you have left to climb.</p>
-            <Link href="/lp-cutoff/na/challenger" className={styles.heroLink}>View LP cutoffs <span aria-hidden="true">→</span></Link>
-          </div>
-          <div className={styles.timer}>
-            <RankedSeasonCountdown season={season} initialNow={new Date().getTime()} appearance="legacy" />
-          </div>
-        </div>
-      </section>
+      <CompetitiveHero title={<>Ranked season{' '}<br />countdown</>}
+        summary="Check when ranked closes on your server and how much time you have left to climb."
+        action={{ href: '/lp-cutoff/na/challenger', label: 'View LP cutoffs' }}>
+        <RankedSeasonCountdown season={season} initialNow={new Date().getTime()} appearance="legacy" />
+      </CompetitiveHero>
 
       <div className={layout.container + ' ' + styles.overview}>
         <section aria-labelledby="home-cutoffs-title">
