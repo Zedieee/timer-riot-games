@@ -1,0 +1,36 @@
+.frame {
+  container-type: inline-size;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--layout-max);
+  margin-inline: auto;
+  padding-inline: var(--layout-gutter);
+}
+
+.reading {
+  max-inline-size: var(--layout-measure);
+}
+
+.grid {
+  --layout-columns: 4;
+  --layout-column-gap: var(--space-3);
+  display: grid;
+  grid-template-columns: repeat(var(--layout-columns), minmax(0, 1fr));
+  column-gap: var(--layout-column-gap);
+}
+
+@container (min-width: 768px) {
+  .grid {
+    --layout-columns: 8;
+    --layout-column-gap: var(--space-5);
+  }
+}
+
+@container (min-width: 1024px) {
+  .grid {
+    --layout-columns: 12;
+    --layout-column-gap: var(--space-6);
+  }
+}

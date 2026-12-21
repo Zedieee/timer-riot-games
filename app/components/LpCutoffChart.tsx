@@ -1,186 +1,158 @@
-import type { CutoffSnapshot } from '@/lib/cutoff/summarize';
+'use client';
 
-interface LpCutoffChartProps {
-  series: CutoffSnapshot[];
-  title: string;
-}
+import { useId, useMemo, useState, type PointerEvent } from 'react';
+import { ChoiceGroup } from '../design-system/controls';
+import { EmptyState } from '../design-system/feedback';
+import styles from './CutoffTracker.module.css';
 
-const W = 760;
-const H = 340;
-const PAD_L = 52;
-const PAD_R = 24;
-const PAD_T = 28;
-const PAD_B = 40;
+// Keep 30 days of half-hourly observations compact across the server/client boundary.
+type Reading = [timestamp: number, cutoff: number, target: number | null];
+const day = 86_400_000;
+const ranges = [7, 14, 30].map(value => ({ value, label: value + 'd' }));
+const pageSize = 12;
+const timestamp = (ms: number) => new Date(ms).toISOString().slice(0, 16).replace('T', ' ');
+const date = new Intl.DateTimeFormat('en-US', { timeZone: 'UTC', month: 'short', day: 'numeric' });
 
-function formatDayLabel(iso: string): string {
-  return new Date(iso).toLocaleDateString('en-US', { day: 'numeric', month: 'short' });
-}
-
-export default function LpCutoffChart({ series, title }: LpCutoffChartProps) {
-  if (series.length < 2) {
-    return (
-      <div className="flex h-64 items-center justify-center rounded-xl border border-white/10 bg-[#12151C] text-sm text-[#9C978E]">
-        Collecting data — the chart appears once we have a couple of daily readings.
-      </div>
-    );
-  }
-
-  const innerW = W - PAD_L - PAD_R;
-  const innerH = H - PAD_T - PAD_B;
-
-  const times = series.map((p) => new Date(p.capturedAt).getTime());
-  const lps = series.map((p) => p.cutoffLp);
-
-  const tMin = Math.min(...times);
-  const tMax = Math.max(...times);
-  const rawMin = Math.min(...lps);
-  const rawMax = Math.max(...lps);
-  const span = Math.max(1, rawMax - rawMin);
-  const lpMin = Math.floor(rawMin - span * 0.12);
-  const lpMax = Math.ceil(rawMax + span * 0.12);
-
-  const x = (t: number) => PAD_L + ((t - tMin) / Math.max(1, tMax - tMin)) * innerW;
-  const y = (lp: number) =>
-    PAD_T + (1 - (lp - lpMin) / Math.max(1, lpMax - lpMin)) * innerH;
-
-  const segments: CutoffSnapshot[][] = [];
-  for (const point of series) {
+function geometry(rows: Reading[]) {
+  const first = rows[0][0];
+  const last = rows[rows.length - 1][0];
+  const values = rows.map(row => row[1]);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const step = Math.max(1, Math.ceil((max - min) / 3));
+  const bottom = Math.floor((max + min) / 2) - 2 * step;
+  const ticks = Array.from({ length: 5 }, (_, i) => bottom + (4 - i) * step);
+  const positions = rows.map(([time, lp]) => ({
+    x: first === last ? 50 : (time - first) * 100 / (last - first),
+    y: (ticks[0] - lp) * 100 / (4 * step),
+  }));
+  const segments: { historical: boolean; from: number; to: number }[] = [];
+  rows.forEach((row, index) => {
+    const historical = row[2] === null;
     const segment = segments.at(-1);
-    if (segment && (segment[0].targetLp === null) === (point.targetLp === null)) {
-      segment.push(point);
-    } else {
-      segments.push([point]);
+    if (segment && segment.historical === historical) segment.to = index;
+    else segments.push({ historical, from: index, to: index });
+  });
+  const lines = segments.map(segment => ({
+    ...segment,
+    points: positions.slice(segment.from, segment.to + 1).map(({ x, y }) => x.toFixed(3) + ',' + y.toFixed(3)).join(' '),
+  }));
+  return { positions, ticks, min, max, first, last, lines };
+}
+
+function Plot({ rows }: { rows: Reading[] }) {
+  const id = useId();
+  const { positions, ticks, min, max, first, last, lines } = useMemo(() => geometry(rows), [rows]);
+  const [index, setIndex] = useState(rows.length - 1);
+  const reading = rows[index];
+  const point = positions[index];
+  const historical = reading[2] === null;
+  const caption = timestamp(reading[0]) + ' UTC · ' + reading[1] + ' LP' + (historical ? ' · Historical' : '');
+  const span = last - first;
+  function inspect(event: PointerEvent<HTMLDivElement>) {
+    if (event.pointerType !== 'mouse' && !event.buttons) return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    const time = first + span * (event.clientX - rect.left) / rect.width;
+    let low = 0;
+    let high = rows.length - 1;
+    while (low < high) {
+      const mid = Math.floor((low + high) / 2);
+      if (rows[mid][0] < time) low = mid + 1;
+      else high = mid;
     }
+    setIndex(low > 0 && time - rows[low - 1][0] < rows[low][0] - time ? low - 1 : low);
   }
-
-  const yTicks = 4;
-  const yTickValues = Array.from({ length: yTicks + 1 }, (_, i) =>
-    Math.round(lpMin + ((lpMax - lpMin) * i) / yTicks)
-  );
-
-  const xTickCount = Math.min(6, series.length);
-  const xTickIndices = Array.from({ length: xTickCount }, (_, i) =>
-    Math.round((i * (series.length - 1)) / (xTickCount - 1))
-  );
-
-  const last = series[series.length - 1];
-  const first = series[0];
-  const mid = series[Math.floor(series.length / 2)];
-
-  const labelPoints = [...new Set([first, mid, last])];
 
   return (
-    <figure className="rounded-xl border border-white/10 bg-[#12151C] p-4 sm:p-6">
-      <figcaption className="mb-4 text-center text-base font-bold uppercase tracking-tight text-[#EDE8DC]">
-        {title}
+    <figure>
+      <figcaption className={styles.caption}>
+        <span>{caption}</span><span>Low {min} LP · High {max} LP</span>
       </figcaption>
-      {series.some((point) => point.targetLp === null) && (
-        <p className="mb-2 text-center text-xs text-[#9C978E]">
-          Dashed lines show historical readings recorded under earlier calculations.
-        </p>
-      )}
-      <svg
-        viewBox={`0 0 ${W} ${H}`}
-        className="h-auto w-full"
-        role="img"
-        aria-label={title}
-      >
-        <defs>
-          <linearGradient id="lpArea" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#E0C17A" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#E0C17A" stopOpacity="0" />
-          </linearGradient>
-        </defs>
-
-        {yTickValues.map((value) => (
-          <g key={value}>
-            <line
-              x1={PAD_L}
-              x2={PAD_L + innerW}
-              y1={y(value)}
-              y2={y(value)}
-              stroke="rgba(200,170,110,0.10)"
-              strokeWidth={1}
-            />
-            <text
-              x={PAD_L - 10}
-              y={y(value) + 4}
-              textAnchor="end"
-              className="fill-[#6E6A63]"
-              fontSize={12}
-            >
-              {value}
-            </text>
-          </g>
-        ))}
-
-        {xTickIndices.map((index) => (
-          <text
-            key={index}
-            x={x(times[index])}
-            y={H - 12}
-            textAnchor="middle"
-            className="fill-[#6E6A63]"
-            fontSize={12}
-          >
-            {formatDayLabel(series[index].capturedAt)}
-          </text>
-        ))}
-
-        {segments.map((segment) => {
-          const first = segment[0];
-          const last = segment[segment.length - 1];
-          const historical = first.targetLp === null;
-          const position = (point: CutoffSnapshot) => x(new Date(point.capturedAt).getTime());
-          const line = segment.map((point) => `${position(point)},${y(point.cutoffLp)}`).join(' ');
-          const area = `${position(first)},${PAD_T + innerH} ${line} ${position(last)},${PAD_T + innerH}`;
-          if (segment.length === 1) {
-            return <circle key={first.capturedAt} cx={position(first)} cy={y(first.cutoffLp)} r={3}
-              fill={historical ? '#9C978E' : '#E6C84F'} />;
-          }
-          return (
-            <g key={first.capturedAt}>
-              {!historical && <polygon points={area} fill="url(#lpArea)" />}
-              <polyline points={line} fill="none" stroke={historical ? '#9C978E' : '#E6C84F'}
-                strokeDasharray={historical ? '5 4' : undefined} strokeWidth={2.5}
-                strokeLinejoin="round" strokeLinecap="round" />
-            </g>
-          );
-        })}
-
-        {labelPoints.map((point) => {
-          const px = x(new Date(point.capturedAt).getTime());
-          const py = y(point.cutoffLp);
-          const label = `${point.cutoffLp} LP`;
-          const boxW = label.length * 7.5 + 14;
-          const boxX = Math.min(Math.max(px - boxW / 2, 2), W - boxW - 2);
-          const boxY = Math.max(py - 30, 2);
-          return (
-            <g key={point.capturedAt}>
-              <rect
-                x={boxX}
-                y={boxY}
-                width={boxW}
-                height={20}
-                rx={5}
-                fill="#090B10"
-                stroke="rgba(200,170,110,0.4)"
-              />
-              <text
-                x={boxX + boxW / 2}
-                y={boxY + 14}
-                textAnchor="middle"
-                className="fill-[#EDE8DC]"
-                fontSize={12}
-                fontWeight={700}
-              >
-                {label}
-              </text>
-              <circle cx={px} cy={py} r={3.5} fill={point.targetLp === null ? '#9C978E' : '#E6C84F'} />
-            </g>
-          );
-        })}
-      </svg>
+      <div className={styles.graph}>
+        <div className={styles.axis} aria-hidden="true">{ticks.map(tick => <span key={tick}>{tick}</span>)}</div>
+        <div className={styles.plot} onPointerMove={inspect} onPointerDown={inspect}>
+          <svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img"
+            aria-label={`Cutoff LP from ${timestamp(first)} to ${timestamp(last)} UTC. ${rows.length} readings, low ${min}, high ${max}.`}>
+            <defs>
+              <linearGradient id={id} x1="0" x2="0" y1="0" y2="1">
+                <stop offset="0%" stopColor="var(--color-game)" stopOpacity=".26" />
+                <stop offset="100%" stopColor="var(--color-game)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            {lines.map(({ from, to, historical, points }) => {
+              const color = historical ? 'var(--color-text-muted)' : 'var(--color-game)';
+              if (from === to) return <path key={from} d={`M${points}h0`} stroke={color} strokeWidth="6" strokeLinecap="round" vectorEffect="non-scaling-stroke" />;
+              return (
+                <g key={from}>
+                  {!historical && <polygon points={positions[from].x + ',100 ' + points + ' ' + positions[to].x + ',100'} fill={`url(#${id})`} />}
+                  <polyline fill="none" stroke={color} strokeWidth="2.5" strokeDasharray={historical ? '5 4' : undefined}
+                    strokeLinejoin="round" strokeLinecap="round" vectorEffect="non-scaling-stroke" points={points} />
+                </g>
+              );
+            })}
+          </svg>
+          <span aria-hidden="true" className={styles.marker} style={{ left: point.x + '%', top: point.y + '%' }} />
+          {rows.length > 1 && (
+            <input className={styles.scrub} type="range" min={0} max={rows.length - 1}
+              aria-label="Inspect cutoff reading" aria-valuetext={caption} value={index}
+              onChange={e => setIndex(e.currentTarget.valueAsNumber)} />
+          )}
+        </div>
+        <div className={styles.dates} aria-hidden="true">
+          {(span === 0 ? [0] : span < 4 * day ? [0, 1] : [0, 0.25, 0.5, 0.75, 1]).map(fraction => {
+            const ms = first + span * fraction;
+            return <span key={fraction}>{span < day ? timestamp(ms).slice(11) : date.format(ms)}</span>;
+          })}
+        </div>
+      </div>
+      {rows.length === 1 ? <p>One reading available. The trend appears after the next capture.</p> :
+        <p>Drag across the chart or use the arrow keys to inspect readings.</p>}
+      {lines.some(s => s.historical) && <p>Dashed lines or isolated points show historical readings recorded under earlier calculations.</p>}
     </figure>
+  );
+}
+
+function ReadingsTable({ rows }: { rows: Reading[] }) {
+  const [page, setPage] = useState(0);
+  const end = rows.length - page * pageSize;
+  const pages = Math.ceil(rows.length / pageSize);
+  return (
+    <details className={styles.table}>
+      <summary>View data table</summary>
+      <table>
+        <caption>Cutoff and target in LP, newest first. Historical readings have no target.</caption>
+        <thead><tr><th scope="col">Date (UTC)</th><th scope="col">Cutoff</th><th scope="col">Target</th></tr></thead>
+        <tbody>
+          {rows.slice(Math.max(0, end - pageSize), end).reverse().map(([ms, lp, target], i) => (
+            <tr key={end - i}><th scope="row">{timestamp(ms)}</th><td>{lp}</td><td>{target ?? '—'}</td></tr>
+          ))}
+        </tbody>
+      </table>
+      {pages > 1 && <div className={styles.paging}>
+        <button type="button" disabled={!page} onClick={() => setPage(page - 1)}>Newer</button>
+        <span aria-live="polite">{page + 1} / {pages}</span>
+        <button type="button" disabled={page + 1 === pages} onClick={() => setPage(page + 1)}>Older</button>
+      </div>}
+    </details>
+  );
+}
+
+export default function LpCutoffChart({ readings, title, now }: {
+  readings: Reading[];
+  title: string;
+  now: number;
+}) {
+  const [range, setRange] = useState(30);
+  const rows = useMemo(() => range === 30 ? readings : readings.filter(([ms]) => ms >= now - range * day), [readings, range, now]);
+  return (
+    <section className={styles.history} aria-labelledby="cutoff-history">
+      <div className={styles.historyHead}>
+        <div><h2 id="cutoff-history">Cutoff history</h2><p>{title} · last {range} days</p></div>
+        <ChoiceGroup label="History range" hideLabel value={range} options={ranges} onChange={setRange} />
+      </div>
+      {rows.length ? (
+        <div key={range}><Plot rows={rows} /><ReadingsTable rows={rows} /></div>
+      ) : <EmptyState title="No readings in this period" description="Select a longer range to view earlier captures." />}
+    </section>
   );
 }

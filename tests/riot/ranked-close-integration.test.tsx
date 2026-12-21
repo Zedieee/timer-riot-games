@@ -13,7 +13,7 @@ import { fetchLolSeasonFromWiki } from '@/lib/riot/wiki-annual-cycle';
 import { fetchTftSetNames } from '@/lib/riot/tft-set-names';
 import { listActiveNewsletterEmails } from '@/lib/newsletter/subscriber-preferences';
 import { createSeasonReminderDraft, sendSeasonReminderBroadcast, reconcileNewsletterSegment } from '@/lib/newsletter/resend-client';
-import EuwPage, { generateMetadata as getEuwMetadata } from '@/app/lol-season-end-euw/page';
+import EuwPage, { generateMetadata as getEuwMetadata } from '@/app/(site)/lol-season-end-euw/page';
 import EmbedPage from '@/app/embed/page';
 import sitemap from '@/app/sitemap';
 import robots from '@/app/robots';

@@ -1,0 +1,42 @@
+.page {
+  background: var(--color-canvas);
+  color: var(--color-text);
+}
+.content {
+  --layout-max: 1160px;
+  padding-block: clamp(var(--space-6), 5vw, var(--space-16));
+  display: grid;
+  gap: clamp(var(--space-6), 4vw, var(--space-12));
+}
+.content h2 {
+  font-size: clamp(1.75rem, 2.6vw, 2.5rem);
+  line-height: 1.1;
+  margin-block-end: var(--space-3);
+}
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+  gap: var(--space-3);
+}
+.facts > div {
+  min-inline-size: 0;
+  padding: var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+.facts dt { color: var(--color-text-muted); font-size: var(--text-label); }
+.facts dd { margin-block-start: var(--space-1); font-weight: var(--weight-data); }
+.columns {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: clamp(var(--space-5), 4vw, var(--space-10));
+}
+.section { padding-block-start: var(--space-5); border-block-start: 1px solid var(--color-border); }
+.section :is(p, li) { color: var(--color-text-muted); font-size: var(--text-body); line-height: var(--leading-body); }
+.section p { max-inline-size: var(--layout-measure); }
+.section a { color: var(--color-text); text-decoration: underline var(--color-game); text-underline-offset: 0.25em; }
+.section a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.faq { display: grid; gap: var(--space-4); }
+.faq > div + div { border-block-start: 1px solid var(--color-border); padding-block-start: var(--space-4); }
+.faq h3 { margin-block-end: var(--space-1); font-size: 1.2rem; }

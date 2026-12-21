@@ -1,0 +1,69 @@
+.dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  inline-size: min(520px, calc(100% - 32px));
+  max-block-size: calc(100dvh - 32px);
+  overflow: auto;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+  font: var(--text-body) / var(--leading-body) var(--type-ui);
+}
+.dialog::backdrop { background: rgb(5 9 16 / 68%); }
+.dialog[data-placement="drawer"] {
+  inset-inline-start: auto;
+  margin: 0;
+  inline-size: min(360px, 100%);
+  block-size: 100dvh;
+  max-block-size: none;
+  border-radius: var(--radius-panel) 0 0 var(--radius-panel);
+}
+.dialogHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-block-end: var(--space-4);
+  margin-block-end: var(--space-4);
+  border-block-end: 1px solid var(--color-border);
+}
+.dialogHeading h2 { font: var(--weight-heading) 2rem / var(--leading-heading) var(--type-heading); }
+.dialog p { color: var(--color-text-muted); }
+.tooltipAnchor { position: relative; display: inline-flex; }
+.tooltipTrigger { min-inline-size: var(--size-control); padding-inline: var(--space-2); }
+.tooltip {
+  position: absolute;
+  z-index: 2;
+  inset-block-start: 100%;
+  inset-inline-start: 0;
+  inline-size: min(220px, 46cqw);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+  color: var(--color-text);
+  font-size: var(--text-label);
+  font-weight: normal;
+  line-height: var(--leading-body);
+}
+
+@keyframes reveal {
+  from { opacity: 0.88; }
+  to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dialog[open] {
+    animation: reveal var(--motion-dialog) var(--motion-ease-out);
+  }
+  .dialog[data-placement="drawer"][open] {
+    animation-duration: var(--motion-drawer);
+  }
+  .tooltip:not([hidden]) {
+    animation: reveal var(--motion-feedback) var(--motion-ease-out);
+  }
+}

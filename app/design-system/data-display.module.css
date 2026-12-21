@@ -1,0 +1,55 @@
+.stat {
+  min-inline-size: 0;
+  padding: clamp(var(--space-2), 1.6cqw, var(--space-5));
+}
+.stat[data-emphasis="true"] {
+  background: var(--color-surface-raised);
+  border-radius: var(--radius-control);
+}
+.stat dt { font-size: var(--text-label); color: var(--color-text-muted); }
+.stat dd {
+  margin: var(--space-1) 0 0;
+  font: var(--weight-data) var(--text-data-value) / 1.15 var(--type-data);
+  font-variant-numeric: var(--figures-competitive);
+}
+.stat dd small { font-size: var(--text-label); color: var(--color-text-muted); }
+.trend { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-1); }
+.trend[data-direction="up"] { color: var(--color-success); }
+.trend[data-direction="down"] { color: var(--color-error); }
+.trend[data-direction="flat"] { color: var(--color-text-muted); }
+.stat .trend[data-direction="flat"] { font-size: var(--text-body); }
+.figure { margin: 0; }
+.caption { display: flex; gap: var(--space-2) var(--space-4); flex-wrap: wrap; align-items: center; margin-bottom: var(--space-4); font-size: var(--text-label); color: var(--color-text-muted); }
+.legend { display: inline-flex; align-items: center; gap: var(--space-2); color: var(--color-text); }
+.legend::before { content: ""; inline-size: 18px; border-block-start: 3px solid var(--color-chart); }
+.chart { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-2); }
+.axis, .dates { display: flex; justify-content: space-between; color: var(--color-text-muted); font-size: var(--text-small); font-variant-numeric: var(--figures-competitive); }
+.axis { flex-direction: column; text-align: end; margin-block: -0.65em; }
+.dates { grid-column: 2; }
+.dates[data-single="true"] { justify-content: center; }
+.plot {
+  position: relative;
+  block-size: clamp(150px, 23cqw, 310px);
+  border-block-end: 1px solid var(--color-border);
+  background: repeating-linear-gradient(to bottom, var(--color-border) 0 1px, transparent 1px calc(100% / 3));
+}
+.plot svg { position: absolute; inset: 0; inline-size: 100%; block-size: 100%; overflow: visible; }
+.plot polyline { fill: none; stroke: var(--color-chart); stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.point { position: absolute; inset-inline-start: 50%; translate: -50% -50%; inline-size: 9px; block-size: 9px; border-radius: 50%; background: var(--color-chart); }
+.readings { margin-top: var(--space-4); color: var(--color-text); font-size: var(--text-label); }
+.readings summary {
+  display: list-item;
+  align-content: center;
+  width: fit-content;
+  min-block-size: var(--size-control);
+  padding-inline: var(--space-2);
+  border-radius: var(--radius-control);
+  color: var(--color-game);
+}
+.readings summary:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
+.readings table { width: min(100%, 520px); border-collapse: collapse; text-align: start; font-variant-numeric: var(--figures-competitive); }
+.readings caption { padding-block: var(--space-2); text-align: start; color: var(--color-text-muted); }
+.readings :is(th, td) { padding: var(--space-2); border-block-end: 1px solid var(--color-border); }
+.readings thead { background: var(--color-surface-raised); }
+.readings tbody th { font-weight: inherit; }
+.readings :is(th, td):last-child { text-align: end; }

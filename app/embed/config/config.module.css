@@ -1,0 +1,38 @@
+.page {
+  --layout-max: 1200px;
+  color: var(--color-text);
+  background: var(--color-canvas);
+  container-type: inline-size;
+}
+.grid, .grid section, .dimensions { display: grid; gap: var(--space-4); }
+.grid {
+  grid-template-columns: minmax(300px, 1fr) minmax(0, 1.65fr);
+  padding-block: var(--space-6) var(--space-12);
+  align-items: start;
+}
+.grid section {
+  grid-template-columns: minmax(0,1fr);
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  padding: clamp(16px,2cqw,28px);
+}
+.grid h2 { font: 400 2rem/1.1 var(--type-heading); }
+.grid ol { list-style: decimal; padding-left: var(--space-5); color: var(--color-text-muted); }
+.grid li { margin-bottom: var(--space-3); }
+.grid li::marker { color: var(--color-game); }
+.dimensions { grid-template-columns: 1fr 1fr; }
+.check { display: flex; align-items: center; gap: var(--space-3); min-height: var(--size-control); cursor: pointer; }
+.check input { width: 20px; height: 20px; accent-color: var(--color-game); }
+.frame { display: grid; place-items: center; overflow: hidden; border-radius: var(--radius-control); background: #090b10; }
+.frame[data-transparent="true"] { background: repeating-conic-gradient(#243248 0 25%, #3a4961 0 50%) 0/28px 28px; }
+.frame iframe { max-width: none; border: none; transform-origin: top left; }
+.frame p { padding: var(--space-6); color: var(--color-art-text); }
+.display > p, .export p { color: var(--color-text-muted); font-size: var(--text-label); }
+.export code { overflow-wrap: anywhere; user-select: all; background: var(--color-canvas); padding: var(--space-4); border-radius: var(--radius-control); font-size: .875rem; }
+.export p { min-height: 1.5em; }
+@container (max-width: 800px) {
+  .grid { grid-template-columns: minmax(0,1fr); }
+  .instructions { order: 1; }
+}

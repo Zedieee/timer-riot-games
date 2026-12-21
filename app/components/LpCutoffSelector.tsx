@@ -1,72 +1,39 @@
 'use client';
 
+import { useTransition } from 'react';
 import { useRouter } from 'next/navigation';
 import type { RiotRegion } from '@/lib/decay/types';
 import type { ApexTier } from '@/lib/riot/apex-cutoff';
-import {
-  CUTOFF_REGIONS,
-  CUTOFF_TIERS,
-  REGION_LABELS,
-  TIER_LABELS,
-  regionSlug,
-} from '@/lib/cutoff/config';
+import { CUTOFF_REGIONS, CUTOFF_TIERS, REGION_LABELS, TIER_LABELS, regionSlug } from '@/lib/cutoff/config';
+import { ChoiceGroup, SelectField } from '../design-system/controls';
+import styles from './CutoffTracker.module.css';
 
-interface LpCutoffSelectorProps {
+const games = [
+  { value: '/lp-cutoff', label: 'LoL' },
+  { value: '/tft-lp-cutoff', label: 'TFT' },
+];
+
+export default function LpCutoffSelector({ region, tier, basePath = '/lp-cutoff' }: {
   region: RiotRegion;
   tier: ApexTier;
-  /** Path prefix. League uses `/lp-cutoff`; TFT uses `/tft-lp-cutoff`. */
   basePath?: string;
-}
-
-const selectClass =
-  'w-full appearance-none rounded-lg border border-white/10 bg-[#090B10] px-4 py-2.5 text-sm font-semibold text-[#EDE8DC] focus:border-[#E0C17A] focus:outline-none';
-
-export default function LpCutoffSelector({
-  region,
-  tier,
-  basePath = '/lp-cutoff',
-}: LpCutoffSelectorProps) {
+}) {
   const router = useRouter();
-
-  function go(nextRegion: RiotRegion, nextTier: ApexTier) {
-    router.push(`${basePath}/${regionSlug(nextRegion)}/${nextTier}`);
+  const [pending, startTransition] = useTransition();
+  function go(path: string, server: RiotRegion, rank: ApexTier) {
+    startTransition(() => router.push(`${path}/${regionSlug(server)}/${rank}`, { scroll: false }));
   }
 
   return (
-    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-      <label className="block">
-        <span className="mb-1.5 block text-center text-xs font-bold uppercase tracking-[0.14em] text-[#9C978E]">
-          Server
-        </span>
-        <select
-          className={selectClass}
-          value={region}
-          onChange={(e) => go(e.target.value as RiotRegion, tier)}
-        >
-          {CUTOFF_REGIONS.map((value) => (
-            <option key={value} value={value}>
-              {value} · {REGION_LABELS[value]}
-            </option>
-          ))}
-        </select>
-      </label>
-
-      <label className="block">
-        <span className="mb-1.5 block text-center text-xs font-bold uppercase tracking-[0.14em] text-[#9C978E]">
-          Desired Rank
-        </span>
-        <select
-          className={selectClass}
-          value={tier}
-          onChange={(e) => go(region, e.target.value as ApexTier)}
-        >
-          {CUTOFF_TIERS.map((value) => (
-            <option key={value} value={value}>
-              {TIER_LABELS[value]}
-            </option>
-          ))}
-        </select>
-      </label>
-    </div>
+    <section aria-label="Cutoff filters" className={styles.filters}>
+      <ChoiceGroup label="Game" value={basePath} options={games} onChange={path => go(path, region, tier)} />
+      <SelectField label="Rank" value={tier} onChange={e => go(basePath, region, e.target.value as ApexTier)}>
+        {CUTOFF_TIERS.map(value => <option key={value} value={value}>{TIER_LABELS[value]}</option>)}
+      </SelectField>
+      <SelectField label="Server" value={region} onChange={e => go(basePath, e.target.value as RiotRegion, tier)}>
+        {CUTOFF_REGIONS.map(value => <option key={value} value={value}>{value} · {REGION_LABELS[value]}</option>)}
+      </SelectField>
+      <span role="status" className={pending ? styles.loading : 'sr-only'}>{pending ? 'Loading cutoff…' : ''}</span>
+    </section>
   );
 }

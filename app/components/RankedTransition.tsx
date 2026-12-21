@@ -6,6 +6,12 @@ import {
   RANKED_REFERENCE_REGION, RANKED_REGIONS, type RankedRegion,
 } from '@/lib/riot/ranked-calendar';
 import { formatSeasonEndTime } from '@/lib/seo/season-landing';
+import { SelectField } from '../design-system/controls';
+import { Badge } from '../design-system/feedback';
+import card from './RankedCountdownCard.module.css';
+import styles from './RankedTransition.module.css';
+
+const regionNames = { NA: 'North America', LAN: 'Latin America North', EUW: 'Europe West' };
 
 function formatRemaining(seconds: number) {
   const days = Math.floor(seconds / 86400);
@@ -42,15 +48,17 @@ export default function RankedTransition({
       : 'Ranked 2026 end is scheduled.';
 
   return (
-    <section className="rounded-xl border border-white/10 bg-[#12151C] p-6">
-      <label htmlFor={id}>Ranked server</label>{' '}
-      <select id={id} value={region} className="rounded bg-[#090B10] px-2 py-1"
-        onChange={(event) => setRegion(event.target.value as RankedRegion)}>
-        {RANKED_REGIONS.map((option) => <option key={option}>{option}</option>)}
-      </select>
-      <dl className="mt-4 space-y-4 text-sm">
+    <section className={card.card} aria-labelledby={id + '-title'}>
+      <div className={styles.header}>
+        <h2 id={id + '-title'}>Ranked transition</h2>
+        <SelectField label="Ranked server" id={id} value={region}
+          onChange={(event) => setRegion(event.target.value as RankedRegion)}>
+          {RANKED_REGIONS.map((option) => <option key={option} value={option}>{regionNames[option]} ({option})</option>)}
+        </SelectField>
+      </div>
+      <dl className={styles.events}>
         <div>
-          <dt className="font-semibold text-[#EDE8DC]">Ranked 2026 season end</dt>
+          <dt>Ranked 2026 season end</dt>
           <dd>
             <time dateTime={schedule.rankedEndsAt.toISOString()}>
               {formatSeasonEndTime(schedule.rankedEndsAt.toISOString(), schedule.timeZone)}
@@ -59,14 +67,18 @@ export default function RankedTransition({
           </dd>
         </div>
         <div>
-          <dt className="font-semibold text-[#EDE8DC]">2027 rank reset</dt>
-          <dd>{reset.phase === 'pending' ? 'Waiting for Riot to confirm the reset time.'
+          <dt>2027 rank reset</dt>
+          <dd className={styles.eventDetail}>{reset.phase === 'pending' ? (
+            <><Badge tone="warning">Pending</Badge><p>Waiting for Riot to confirm the reset time.</p></>
+          )
             : <time dateTime={schedule.rankResetAt!}>{formatSeasonEndTime(schedule.rankResetAt!, schedule.timeZone)}</time>}</dd>
         </div>
         <div>
-          <dt className="font-semibold text-[#EDE8DC]">2027 ranked queues reopen</dt>
-          <dd>
-            {reopening.phase === 'pending' ? 'Waiting for Riot to confirm the reopening time.'
+          <dt>2027 ranked queues reopen</dt>
+          <dd className={styles.eventDetail}>
+            {reopening.phase === 'pending' ? (
+              <><Badge tone="warning">Pending</Badge><p>Waiting for Riot to confirm the reopening time.</p></>
+            )
               : <time dateTime={schedule.queuesReopenAt!}>{formatSeasonEndTime(schedule.queuesReopenAt!, schedule.timeZone)}</time>}
             {reopening.phase === 'scheduled' && <p>Queues reopen in {formatRemaining(reopening.secondsLeft)}</p>}
             {reopening.phase === 'reached' && <p role="status">The announced reopening time has arrived.</p>}

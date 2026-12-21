@@ -1,0 +1,73 @@
+.panel {
+  min-inline-size: 0;
+  padding: clamp(var(--space-4), 2.4cqw, var(--space-8));
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+}
+
+[data-tone="info"]:is(.badge, .alert) { --feedback-color: var(--color-info); }
+[data-tone="success"]:is(.badge, .alert) { --feedback-color: var(--color-success); }
+[data-tone="warning"]:is(.badge, .alert) { --feedback-color: var(--color-warning); }
+[data-tone="error"]:is(.badge, .alert) { --feedback-color: var(--color-error); }
+.badge[data-tone="game"] { --feedback-color: var(--color-game); }
+
+.badge,
+.alert {
+  color: var(--feedback-color, var(--color-text-muted));
+  background: color-mix(in srgb, var(--feedback-color, var(--color-text-muted)) 7%, var(--color-surface));
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  max-inline-size: 100%;
+  border: 1px solid color-mix(in srgb, currentColor 35%, var(--color-border));
+  border-radius: var(--radius-pill);
+  padding: 2px var(--space-2);
+  font-size: var(--text-small);
+  line-height: var(--leading-body);
+  font-weight: var(--weight-data);
+}
+
+.alert {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3);
+  border-inline-start: 3px solid currentColor;
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  line-height: var(--leading-body);
+}
+
+.alert > strong { font-weight: var(--weight-data); }
+.alert > strong + div { color: var(--color-text-muted); font-size: var(--text-label); }
+
+.skeleton {
+  display: block;
+  inline-size: 100%;
+  block-size: 1em;
+  border-radius: var(--radius-control);
+  background: var(--color-surface-raised);
+}
+
+.empty {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-3);
+  text-align: center;
+}
+
+.empty h3 {
+  margin: 0;
+  color: var(--color-text);
+  font-size: var(--text-body);
+  font-weight: var(--weight-data);
+}
+
+.empty p {
+  max-inline-size: var(--layout-summary);
+  margin: var(--space-1) auto 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+}

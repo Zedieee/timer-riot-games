@@ -82,7 +82,7 @@ describe('installed countdown embeds', () => {
   it('keeps the existing configurator preview and default iframe URL', () => {
     document.body.innerHTML = renderToStaticMarkup(<EmbedConfigPage />);
     const preview = document.querySelector('iframe');
-    expect(preview?.getAttribute('src')).toMatch(/\/embed\?transparent=0&_t=0$/);
+    expect(preview?.getAttribute('src')).toBe('/embed?transparent=0&_t=0');
     expect(document.querySelector('code')?.textContent).toContain('/embed?transparent=0" width="600" height="400"');
   });
 

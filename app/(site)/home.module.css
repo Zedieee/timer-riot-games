@@ -1,0 +1,66 @@
+.home {
+  container-type: inline-size;
+  color: var(--color-text);
+  background: var(--color-canvas);
+  font-family: var(--type-ui);
+}
+.overview {
+  --layout-max: 1400px;
+  display: grid;
+  gap: var(--space-8);
+  padding-block: clamp(var(--space-6), 4cqw, var(--space-12));
+}
+.sectionHeading {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-block-end: var(--space-4);
+}
+.sectionHeading h2 { font-size: var(--text-section-title); }
+.sectionHeading > span { color: var(--color-text-muted); font-size: var(--text-label); }
+.cutoffCards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-3); }
+.cutoffCard {
+  display: flex;
+  align-items: center;
+  min-block-size: 96px;
+  min-inline-size: 0;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+.cutoffCard img { flex: none; inline-size: clamp(26px, 5cqw, 60px); block-size: auto; }
+.tierName { display: block; color: var(--color-text-muted); font-size: var(--text-label); }
+.cutoffCard strong { font-size: clamp(0.875rem, 2.6cqw, 2.25rem); line-height: 1.1; font-variant-numeric: var(--figures-competitive); }
+.cutoffCard small { font-size: var(--text-small); }
+.cardArrow { margin-inline-start: auto; color: var(--color-game); }
+.cutoffCard:hover { border-color: var(--color-game); }
+.cutoffCard:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.content { --layout-max: 1160px; }
+.content h2 { font-size: var(--text-section-title); }
+.related { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); padding-block: var(--space-4); }
+.related a { min-block-size: var(--size-control); display: inline-flex; align-items: center; color: var(--color-game); font-size: var(--text-label); }
+.shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: var(--space-3);
+}
+.shortcuts a {
+  display: grid;
+  gap: var(--space-1);
+  padding-block: var(--space-3);
+  border-block-start: 1px solid var(--color-border);
+  color: var(--color-text);
+}
+.shortcuts a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.shortcuts a:hover strong { color: var(--color-game); }
+.shortcuts span { color: var(--color-text-muted); font-size: var(--text-label); }
+
+@container (max-width: 375px) {
+  .cutoffCard { gap: var(--space-2); padding: var(--space-2); }
+  .cardArrow { display: none; }
+}

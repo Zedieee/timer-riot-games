@@ -8,6 +8,7 @@ interface AdSenseProps {
   adFormat?: string;
   adLayout?: string;
   fullWidthResponsive?: boolean;
+  compactFallback?: boolean;
   style?: React.CSSProperties;
 }
 
@@ -16,6 +17,7 @@ export default function AdSense({
   adFormat = 'auto',
   adLayout,
   fullWidthResponsive = true,
+  compactFallback = false,
   style = { display: 'block' }
 }: AdSenseProps) {
   const [showFallback, setShowFallback] = useState(false);
@@ -69,9 +71,9 @@ export default function AdSense({
           src="/adblock-reminder.png"
           width={1024}
           height={1536}
-          sizes="(min-width: 1280px) 320px, 100vw"
+          sizes={compactFallback ? '(min-width: 640px) 144px, 112px' : '(min-width: 1280px) 320px, 100vw'}
           alt="Please consider disabling ad blocker to support the site"
-          className="max-w-full h-auto"
+          className={compactFallback ? 'mx-auto h-auto w-[112px] max-w-full sm:w-[144px]' : 'max-w-full h-auto'}
         />
       </div>
     );

@@ -1,0 +1,33 @@
+.header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-block-end: var(--space-4);
+}
+.header h2 { font-size: var(--text-section-title); line-height: var(--leading-heading); }
+.header > div { max-inline-size: 100%; }
+.events { margin: 0; }
+.events > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-1);
+  padding-block: var(--space-4);
+  border-block-start: 1px solid var(--color-border);
+}
+.events dt { color: var(--color-text); font-weight: var(--weight-data); }
+.events dd {
+  margin: 0;
+  min-inline-size: 0;
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  line-height: var(--leading-body);
+}
+.events time { color: var(--color-game); font-weight: var(--weight-data); font-variant-numeric: var(--figures-competitive); }
+.events p { margin: var(--space-1) 0 0; }
+.eventDetail { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); }
+
+@container (min-width: 1100px) {
+  .events > div { grid-template-columns: minmax(10rem, 0.85fr) minmax(0, 1.15fr); gap: var(--space-4); }
+}

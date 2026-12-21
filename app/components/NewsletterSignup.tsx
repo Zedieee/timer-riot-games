@@ -1,6 +1,7 @@
 'use client';
 
 import { useState } from 'react';
+import { Button, InputField } from '../design-system/controls';
 
 export default function NewsletterSignup() {
   const [email, setEmail] = useState('');
@@ -36,45 +37,44 @@ export default function NewsletterSignup() {
 
   if (status === 'success') {
     return (
-      <div className="border-t border-white/10 py-12">
-        <p className="text-sm text-[#EDE8DC]">{message}</p>
+      <div className="border-t border-site-contrast/10 py-12">
+        <p className="text-sm text-site-text" role="status">{message}</p>
       </div>
     );
   }
 
   return (
-    <div className="border-t border-white/10 py-12">
-      <h3 className="mb-2 text-2xl font-semibold tracking-tight text-[#EDE8DC]">
+    <div className="border-t border-site-contrast/10 py-12">
+      <h2 className="mb-2 text-2xl font-semibold tracking-tight text-site-text">
         Get Season End Reminder
-      </h3>
-      <p className="mb-5 max-w-[52ch] text-sm leading-relaxed text-[#9C978E]">
+      </h2>
+      <p className="mb-5 max-w-[52ch] text-sm leading-relaxed text-site-muted">
         We&apos;ll send you an email reminder when the season is about to end. Never miss your ranked rewards again!
       </p>
 
-      <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-3 sm:flex-row">
-        <input
-          type="email"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          placeholder="your@email.com"
-          required
-          disabled={status === 'loading'}
-          className="flex-1 rounded-full border border-white/10 bg-[#12151C] px-4 py-3 text-sm text-[#EDE8DC] placeholder:text-[#6E6A63] focus:border-[#E0C17A] focus:outline-none disabled:opacity-50"
-        />
-        <button
-          type="submit"
-          disabled={status === 'loading'}
-          className="whitespace-nowrap rounded-full bg-[#E0C17A] px-6 py-3 text-sm font-semibold text-[#090B10] transition-colors hover:bg-[#F4EFE4] disabled:cursor-not-allowed disabled:bg-[#6E6A63]"
-        >
+      <form onSubmit={handleSubmit} className="flex max-w-xl flex-col gap-3 sm:flex-row sm:items-end">
+        <div className="min-w-0 flex-1">
+          <InputField
+            label="Email address"
+            type="email"
+            autoComplete="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            placeholder="your@email.com"
+            required
+            disabled={status === 'loading'}
+          />
+        </div>
+        <Button type="submit" loading={status === 'loading'}>
           {status === 'loading' ? 'Subscribing...' : 'Notify Me'}
-        </button>
+        </Button>
       </form>
 
       {status === 'error' && (
-        <p className="mt-3 text-red-400 text-sm">{message}</p>
+        <p className="mt-3 text-site-error text-sm" role="alert">{message}</p>
       )}
 
-      <p className="mt-3 text-xs text-[#6E6A63]">
+      <p className="mt-3 text-xs text-site-dim">
         No spam. Just one reminder before season ends. Unsubscribe anytime.
       </p>
     </div>

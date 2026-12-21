@@ -1,0 +1,82 @@
+.switch {
+  --slot: var(--size-control);
+  --thumb: 34px;
+  --offset: 1;
+  display: flex;
+  position: relative;
+  isolation: isolate;
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+}
+
+.switch::before, .switch::after {
+  content: "";
+  position: absolute;
+  border-radius: var(--radius-pill);
+  z-index: -1;
+}
+
+.switch::before {
+  inset: 2px 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  box-shadow: inset 0 1px 4px #090d1410;
+}
+
+.switch::after {
+  top: calc((var(--size-control) - var(--thumb)) / 2);
+  left: calc((var(--slot) - var(--thumb)) / 2);
+  width: var(--thumb);
+  height: var(--thumb);
+  transform: translateX(calc(var(--offset) * var(--slot)));
+  background: var(--color-game);
+  box-shadow: 0 2px 6px #090d1426, inset 0 1px 0 #ffffff35;
+}
+
+/* The boot script marks the saved preference before React hydrates. */
+:global(html[data-theme-preference="light"]) .switch { --offset: 0; }
+:global(html[data-theme-preference="dark"]) .switch { --offset: 2; }
+.switch label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: var(--slot);
+  height: var(--size-control);
+  color: var(--color-text-muted);
+}
+
+.switch input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.switch label:hover { color: var(--color-game); }
+:global(html[data-theme-preference="light"]) .switch [data-mode="light"],
+:global(html[data-theme-preference="system"]) .switch [data-mode="system"],
+:global(html[data-theme-preference="dark"]) .switch [data-mode="dark"] {
+  color: var(--color-on-game);
+}
+
+.switch input:focus-visible + svg {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 10px;
+  border-radius: 50%;
+}
+@media (max-width: 359px) {
+  .switch { --slot: 37px; --thumb: 32px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .switch::after { transition: transform var(--motion-drawer) var(--motion-ease-out); }
+  .switch label { transition: color var(--motion-feedback) var(--motion-ease-out); }
+}
+@media (forced-colors: active) {
+  .switch::after { background: Highlight; forced-color-adjust: none; }
+  .switch input:checked + svg { color: HighlightText; forced-color-adjust: none; }
+}

@@ -1,0 +1,8 @@
+.rail {
+  position: fixed;
+  inset-block-start: 50%;
+  translate: 0 -50%;
+  z-index: 20;
+}
+.rail[data-site-ad="left"] { left: 24px; }
+.rail[data-site-ad="right"] { right: 24px; }

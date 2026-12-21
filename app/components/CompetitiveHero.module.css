@@ -1,0 +1,132 @@
+.hero {
+  container-type: inline-size;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: var(--color-art-text);
+  background: var(--color-art-surface);
+  border-block-end: 1px solid var(--color-border);
+}
+.image { z-index: -2; object-fit: cover; object-position: 67% 52%; }
+.hero::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background: linear-gradient(90deg, #101722f5 5%, #101722df 34%, #1017224d 100%),
+    linear-gradient(0deg, #101722c2, transparent 65%);
+}
+.hero[data-game="tft"]::before {
+  background: linear-gradient(90deg, #0d0c22ed, #110e2bc9 32%, #100c2414 75%),
+    linear-gradient(0deg, #0d09285c, transparent 45%);
+}
+@media (max-width: 899px) {
+  .hero[data-game="tft"]::before {
+    background: linear-gradient(95deg, #0d0c22e6, #110c2c80), linear-gradient(0deg, transparent 40%, #0c082c66);
+  }
+}
+.grid {
+  --layout-max: 1400px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-6);
+  padding-block: clamp(30px, 7cqw, 100px);
+}
+.gameLabel {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-end: var(--space-3);
+  color: var(--color-art-accent);
+  font-size: var(--text-label);
+}
+.gameLabel::before { content: ""; inline-size: 16px; border-block-start: 1px solid currentColor; }
+.hero h1 {
+  font: var(--weight-heading) var(--text-home-title) / var(--leading-heading) var(--type-heading) !important;
+}
+.hero[data-size="landing"] h1 {
+  max-inline-size: 15ch;
+  font-size: clamp(2.5rem, 5.5cqw, 5.25rem) !important;
+}
+.panel { min-inline-size: 0; }
+.description {
+  max-inline-size: var(--layout-summary);
+  margin-block: clamp(var(--space-3), 2cqw, var(--space-6));
+  color: var(--color-art-muted);
+  font-size: var(--text-lead);
+  line-height: var(--leading-body);
+}
+.link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-block-size: var(--size-control);
+  border-bottom: 1px solid currentColor;
+  color: var(--color-art-accent);
+  font-weight: 500;
+}
+.link:focus-visible { outline: 2px solid var(--color-art-accent); outline-offset: 3px; }
+
+@container (min-width: 900px) {
+  .grid {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+    column-gap: clamp(var(--space-6), 4cqw, var(--space-16));
+  }
+}
+
+/* A square set illustration needs its own space so the timer never hides its logo. */
+.showcase {
+  container-type: inline-size;
+  overflow: hidden;
+  color: var(--color-art-text);
+  background: radial-gradient(ellipse at 50% 40%, #33266b, #11112c 62%, #0b0c1d);
+  border-block-end: 1px solid var(--color-border);
+}
+.spread {
+  --layout-max: 1500px;
+  isolation: isolate;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  padding-block-end: var(--space-6);
+}
+.cover {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto auto;
+  width: 57%;
+  aspect-ratio: 1;
+  mask-image: linear-gradient(90deg, transparent, black 30%), linear-gradient(0deg, transparent, black 15%);
+  mask-composite: intersect;
+}
+.cover img { object-fit: cover; }
+.headline {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 57cqw;
+  width: 50%;
+  padding-block: var(--space-4);
+}
+.showcase h1 {
+  font: var(--weight-heading) clamp(2rem, 9.4cqw, 4.25rem) / 1 var(--type-heading) !important;
+  text-wrap: balance;
+}
+.showcase .gameLabel { font-size: var(--text-small); }
+.showcase .description { max-inline-size: 60ch; font-size: var(--text-body); margin-block: var(--space-4) var(--space-1); }
+@container (min-width: 800px) {
+  .spread {
+    grid-template-columns: minmax(0, 49%);
+    padding-block: clamp(28px, 3.2cqw, 52px);
+  }
+  .cover {
+    width: 55%;
+    height: 100%;
+    mask-image: linear-gradient(90deg, transparent, black 29%, black 95%, transparent 100%);
+  }
+  .headline { width: 100%; min-height: 0; padding-block: 0 var(--space-6); }
+  .showcase h1 { font-size: clamp(2.75rem, 4.7cqw, 4.5rem) !important; }
+  .showcase .gameLabel { font-size: var(--text-label); }
+  .showcase .description { margin-block-start: var(--space-5); }
+}

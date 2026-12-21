@@ -1,0 +1,56 @@
+.card {
+  min-inline-size: 0;
+  padding: clamp(var(--space-4), 3cqw, var(--space-8));
+  border: 1px solid var(--color-border);
+  border-block-start: 2px solid var(--color-game);
+  border-radius: var(--radius-panel);
+  background: var(--color-surface);
+  color: var(--color-text);
+  box-shadow: var(--shadow-panel);
+}
+.heading { display: flex; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.status { display: flex; align-items: center; gap: var(--space-2); margin: 0; color: var(--color-text-muted); font-size: 0.875rem; }
+.signal { flex: 0 0 7px; block-size: 7px; border-radius: 50%; background: var(--color-success); }
+.signal[data-complete="true"] { background: var(--color-text-muted); }
+.regionCode {
+  color: var(--color-game);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  padding: 2px var(--space-2);
+  font-size: var(--text-label);
+  font-weight: var(--weight-data);
+}
+.digits {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-3);
+  margin-block: var(--space-5) var(--space-4);
+  text-align: center;
+}
+.digits > div { position: relative; display: grid; gap: var(--space-1); min-width: 0; }
+.digits > div + div::before {
+  content: ":";
+  position: absolute;
+  inset-inline-start: -0.2em;
+  inset-block-start: 0.12em;
+  color: var(--color-game);
+  font: 400 clamp(1rem, 3.2cqw, 2.5rem) / 1 var(--type-countdown);
+}
+.digits strong { font: 400 clamp(1.875rem, 5.6cqw, 5rem) / 1 var(--type-countdown); }
+.digits > div > span { font-size: var(--text-small); color: var(--color-text-muted); }
+.progress { margin-block: var(--space-4); }
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-block-end: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.filters > * { flex: 9 1 12rem; min-inline-size: 0; }
+.filters > :first-child { flex: 11 1 15rem; }
+.date { margin-block-start: var(--space-3); color: var(--color-text-muted); font-size: var(--text-small); }
+
+@container (max-width: 375px) {
+  .digits { gap: var(--space-2); }
+}

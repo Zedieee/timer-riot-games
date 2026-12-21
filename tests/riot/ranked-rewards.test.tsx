@@ -1,14 +1,14 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Home from '@/app/page';
-import GuidesPage from '@/app/guides/page';
-import SeasonEndPage from '@/app/lol-season-end/page';
-import RankedResetPage from '@/app/lol-ranked-reset/page';
-import NaPage from '@/app/lol-season-end-na/page';
-import LanPage from '@/app/lol-season-end-lan/page';
-import EuwPage from '@/app/lol-season-end-euw/page';
-import RankRushPage from '@/app/rank-rush/page';
-import SplitEndPage from '@/app/lol-split-end/page';
+import Home from '@/app/(site)/page';
+import GuidesPage from '@/app/(site)/guides/page';
+import SeasonEndPage from '@/app/(site)/lol-season-end/page';
+import RankedResetPage from '@/app/(site)/lol-ranked-reset/page';
+import NaPage from '@/app/(site)/lol-season-end-na/page';
+import LanPage from '@/app/(site)/lol-season-end-lan/page';
+import EuwPage from '@/app/(site)/lol-season-end-euw/page';
+import RankRushPage from '@/app/(site)/rank-rush/page';
+import SplitEndPage from '@/app/(site)/lol-split-end/page';
 import { buildReminderEmailHtml } from '@/lib/newsletter/email-template';
 
 vi.mock('@/app/api/lib/getSeasonData', () => ({

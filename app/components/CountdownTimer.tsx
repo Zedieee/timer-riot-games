@@ -1,8 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { formatSplitLabel, getSplitByNumber } from '@/lib/splits';
 import { getRanked2026Status, type RankedCountdownCutoff } from '@/lib/riot/ranked-calendar';
+import RankedCountdownCard from './RankedCountdownCard';
 
 interface TimeLeft {
   days: number;
@@ -35,6 +36,15 @@ interface CountdownTimerProps {
   timeZone?: string;
   rankedCutoff?: RankedCountdownCutoff;
   initialNow?: number;
+  appearance?: 'legacy';
+  regionCode?: string;
+  regionControl?: ReactNode;
+}
+
+function seasonProgress(startDate: string, endDate: string, now: number) {
+  const start = Date.parse(startDate);
+  const duration = Date.parse(endDate) - start;
+  return duration > 0 ? Math.min(Math.max(((now - start) / duration) * 100, 0), 100) : 0;
 }
 
 function getTimeLeft(endDate: string, now: number, round: (value: number) => number): TimeLeft {
@@ -53,44 +63,35 @@ export default function CountdownTimer(props: CountdownTimerProps) {
 }
 
 function SeasonCountdown({
-  startDate, endDate, seasonName, splits, defaultSplitNumber, timeZone, rankedCutoff, initialNow,
+  startDate, endDate, seasonName, splits, defaultSplitNumber, timeZone, rankedCutoff, initialNow, appearance,
+  regionCode, regionControl,
 }: CountdownTimerProps) {
   const [selectedSplitNumber, setSelectedSplitNumber] = useState<number | null>(
     () => getSplitByNumber(splits ?? [], defaultSplitNumber ?? 0)?.splitNumber ?? null
   );
   const selectedSplit = selectedSplitNumber === null ? undefined : getSplitByNumber(splits ?? [], selectedSplitNumber);
-  const targetEndDate = selectedSplit?.endDate ?? endDate;
+  const [bracket, setBracket] = useState<'ranked' | 'master'>('ranked');
+  const showingRankedCutoff = selectedSplitNumber === null || selectedSplitNumber === rankedCutoff?.finalSplit;
+  const master = appearance === 'legacy' && bracket === 'master' && showingRankedCutoff && Boolean(rankedCutoff);
+  const targetEndDate = master && rankedCutoff ? new Date(rankedCutoff.masterLockAt).toISOString()
+    : selectedSplit?.endDate ?? endDate;
   const targetLabel = selectedSplit ? formatSplitLabel(selectedSplit) || `Split ${selectedSplit.splitNumber}` : 'season';
   const [timeLeft, setTimeLeft] = useState<TimeLeft>(() =>
-    rankedCutoff && initialNow !== undefined
-      ? getTimeLeft(targetEndDate, initialNow, Math.ceil)
+    (rankedCutoff || appearance === 'legacy') && initialNow !== undefined
+      ? getTimeLeft(targetEndDate, initialNow, rankedCutoff ? Math.ceil : Math.floor)
       : { days: 0, hours: 0, minutes: 0, seconds: 0 }
   );
-  const [progress, setProgress] = useState(0);
+  const [progress, setProgress] = useState(() => appearance === 'legacy' && initialNow !== undefined
+    ? seasonProgress(startDate, endDate, initialNow) : 0);
   const [splitProgress, setSplitProgress] = useState<SplitProgressState[] | null>(null);
   const [currentSplitLabel, setCurrentSplitLabel] = useState<string | null>(null);
   const [now, setNow] = useState(initialNow);
   const rankedStatus = rankedCutoff && now !== undefined ? getRanked2026Status(rankedCutoff, now) : undefined;
-  const showingRankedCutoff = selectedSplitNumber === null || selectedSplitNumber === rankedCutoff?.finalSplit;
   const rankedMessages = { ended: 'Ranked 2026 has ended', closing: 'Ranked 2026 is closing', 'before-close': null };
   const rankedStatusMessage = showingRankedCutoff && rankedStatus ? rankedMessages[rankedStatus.phase] : null;
 
   useEffect(() => {
-    const calculateTimeLeft = () =>
-      getTimeLeft(targetEndDate, Date.now(), rankedCutoff ? Math.ceil : Math.floor);
-
-    const calculateProgress = () => {
-      const seasonStart = new Date(startDate);
-      const now = new Date();
-      const end = new Date(endDate);
-      
-      const total = end.getTime() - seasonStart.getTime();
-      const elapsed = now.getTime() - seasonStart.getTime();
-      
-      return Math.min(Math.max((elapsed / total) * 100, 0), 100);
-    };
-
-    const calculateSplitsProgress = () => {
+    const calculateSplitsProgress = (timestamp: number) => {
       if (!splits || splits.length === 0) {
         return { states: null as SplitProgressState[] | null, label: null as string | null };
       }
@@ -103,7 +104,7 @@ function SeasonCountdown({
         return { states: null as SplitProgressState[] | null, label: null as string | null };
       }
 
-      const now = new Date();
+      const now = new Date(timestamp);
 
       const states: SplitProgressState[] = splits.map((split) => {
         const splitStart = new Date(split.startDate);
@@ -146,38 +147,47 @@ function SeasonCountdown({
       return { states, label };
     };
 
-    // Usar Promise para evitar el warning
-    const updateTime = () => {
-      Promise.resolve().then(() => {
-        if (rankedCutoff) setNow(Date.now());
-        setTimeLeft(calculateTimeLeft());
-        setProgress(calculateProgress());
-        const { states, label } = calculateSplitsProgress();
-        setSplitProgress(states);
-        setCurrentSplitLabel(label);
-      });
-    };
+    function updateTime() {
+      const timestamp = Date.now();
+      if (rankedCutoff || appearance === 'legacy') setNow(timestamp);
+      setProgress(seasonProgress(startDate, endDate, timestamp));
+      if (appearance === 'legacy') return;
 
-    updateTime();
-
-    const interval = setInterval(() => {
-      if (rankedCutoff) setNow(Date.now());
-      setTimeLeft(calculateTimeLeft());
-      setProgress(calculateProgress());
-      const { states, label } = calculateSplitsProgress();
+      setTimeLeft(getTimeLeft(targetEndDate, timestamp, rankedCutoff ? Math.ceil : Math.floor));
+      const { states, label } = calculateSplitsProgress(timestamp);
       setSplitProgress(states);
       setCurrentSplitLabel(label);
-    }, 1000);
+    }
 
-    return () => clearInterval(interval);
-  }, [startDate, endDate, splits, targetEndDate, rankedCutoff]);
+    let active = true;
+    queueMicrotask(() => { if (active) updateTime(); });
+    const interval = setInterval(updateTime, 1000);
+    return () => {
+      active = false;
+      clearInterval(interval);
+    };
+  }, [startDate, endDate, splits, targetEndDate, rankedCutoff, appearance]);
+
+  if (appearance === 'legacy') {
+    return (
+      <RankedCountdownCard seasonName={seasonName} timeLeft={now === undefined ? timeLeft
+        : getTimeLeft(targetEndDate, now, rankedCutoff ? Math.ceil : Math.floor)}
+        deadline={targetEndDate} timeZone={timeZone}
+        progress={now === undefined ? progress : seasonProgress(selectedSplit?.startDate ?? startDate, targetEndDate, now)}
+        rankedStatusMessage={master ? undefined : rankedStatusMessage}
+        bracket={bracket} selectBracket={rankedCutoff && showingRankedCutoff ? setBracket : undefined}
+        regionCode={regionCode} regionControl={regionControl}
+        splits={splits ?? []} selectedPeriod={selectedSplitNumber ?? 'season'}
+        selectPeriod={(period) => setSelectedSplitNumber(period === 'season' ? null : period)} />
+    );
+  }
 
   return (
     <div className="flex w-full flex-col items-center text-center">
-      <p className="mb-6 text-sm text-[#9C978E]">{seasonName}</p>
+      <p className="mb-6 text-sm text-site-muted">{seasonName}</p>
 
       {rankedStatusMessage ? (
-        <p className="mb-6 text-2xl text-[#F4EFE4]" role="status">{rankedStatusMessage}</p>
+        <p className="mb-6 text-2xl text-site-strong" role="status">{rankedStatusMessage}</p>
       ) : (
         <>
           <div className="mb-6 flex flex-wrap items-end justify-center">
@@ -191,25 +201,25 @@ function SeasonCountdown({
             ).map((unit, index) => (
               <div key={unit.label} className="flex items-end">
                 {index > 0 ? (
-                  <span aria-hidden className="font-display mb-7 px-2 text-4xl text-white/20 md:px-3 md:text-5xl">
+                  <span aria-hidden className="font-display mb-7 px-2 text-4xl text-site-contrast/20 md:px-3 md:text-5xl">
                     /
                   </span>
                 ) : null}
                 <div className="flex min-w-[4.2rem] flex-col items-center gap-2 md:min-w-[5.5rem]">
                   <div
                     className={`font-display text-6xl leading-none tabular-nums sm:text-7xl md:text-[5.75rem] ${
-                      unit.gold ? 'text-[#E0C17A]' : 'text-[#F4EFE4]'
+                      unit.gold ? 'text-site-accent' : 'text-site-strong'
                     }`}
                   >
                     {unit.value}
                   </div>
-                  <div className="text-xs text-[#6E6A63]">{unit.label}</div>
+                  <div className="text-xs text-site-dim">{unit.label}</div>
                 </div>
               </div>
             ))}
           </div>
 
-          <p className="mb-10 text-sm text-[#9C978E]">
+          <p className="mb-10 text-sm text-site-muted">
             {selectedSplitNumber && targetLabel !== 'season'
               ? `until ${targetLabel} ends`
               : 'until season ends'}
@@ -217,25 +227,25 @@ function SeasonCountdown({
         </>
       )}
       {rankedStatus && rankedStatus.phase !== 'ended' && (
-        <p className="mb-4 text-sm text-[#9C978E]" role="status">
+        <p className="mb-4 text-sm text-site-muted" role="status">
           {rankedStatus.masterPlusLocked ? 'Master+ rankings are locked.' : 'Master+ rankings lock 15 minutes early.'}
         </p>
       )}
       
       {/* Progress Card */}
-      <div className="mx-auto mb-10 w-full max-w-[640px] border-t border-white/10 pt-8">
+      <div className="mx-auto mb-10 w-full max-w-[640px] border-t border-site-contrast/10 pt-8">
         <div className="flex justify-between items-start gap-4 mb-5">
           <div className="text-left">
-            <span className="text-sm text-[#9C978E]">
+            <span className="text-sm text-site-muted">
               Season Progress
             </span>
             {currentSplitLabel && (
-                <p className="mt-1 text-xs text-[#6E6A63]">
+                <p className="mt-1 text-xs text-site-dim">
                 Currently in {currentSplitLabel}
               </p>
             )}
           </div>
-          <span className="shrink-0 text-2xl font-semibold tabular-nums text-[#E0C17A]">
+          <span className="shrink-0 text-2xl font-semibold tabular-nums text-site-accent">
             {progress.toFixed(1)}%
           </span>
         </div>
@@ -266,17 +276,17 @@ function SeasonCountdown({
                       }`}
                     >
                       {split.isComplete && (
-                        <div className="absolute inset-0 bg-[#0BC6E3]" />
+                        <div className="absolute inset-0 bg-site-info" />
                       )}
 
                       {split.isCurrent && (
                         <>
                           <div
-                            className="absolute inset-y-0 left-0 bg-[#E0C17A] transition-all duration-1000"
+                            className="absolute inset-y-0 left-0 bg-site-accent transition-all duration-1000"
                             style={{ width: `${split.progressPercent}%` }}
                           />
                           <div
-                            className="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-[#F4EFE4] transition-all duration-1000"
+                            className="absolute top-1/2 h-2 w-2 -translate-y-1/2 rounded-full bg-site-strong transition-all duration-1000"
                             style={{ left: `calc(${split.progressPercent}% - 4px)` }}
                           />
                         </>
@@ -292,16 +302,16 @@ function SeasonCountdown({
                       <div
                         className={`absolute -right-[5px] top-1/2 -translate-y-1/2 z-10 w-2.5 h-2.5 rounded-full border-2 ${
                           split.isComplete
-                            ? 'bg-[#0BC6E3] border-[#12151C]'
+                            ? 'bg-site-info border-site-surface'
                             : split.isCurrent
-                              ? 'border-[#12151C] bg-[#E0C17A]'
-                              : 'border-white/15 bg-[#1a1f28]'
+                              ? 'border-site-surface bg-site-accent'
+                              : 'border-site-contrast/15 bg-site-raised'
                         }`}
                       />
                     )}
 
                     {/* End date under segment */}
-                    <div className="mt-2 truncate text-right text-[10px] text-[#6E6A63]">{endLabel}</div>
+                    <div className="mt-2 truncate text-right text-[10px] text-site-dim">{endLabel}</div>
 
                     {/* Clickable split label */}
                     <button
@@ -315,12 +325,12 @@ function SeasonCountdown({
                       <span
                         className={`font-display block truncate text-sm transition-colors ${
                           selectedSplitNumber === split.splitNumber
-                            ? 'text-[#E0C17A]'
+                            ? 'text-site-accent'
                             : split.isCurrent
-                              ? 'text-[#EDE8DC] group-hover:text-[#E0C17A]'
+                              ? 'text-site-text group-hover:text-site-accent'
                               : split.isComplete
-                                ? 'text-[#0BC6E3]/80 group-hover:text-[#0BC6E3]'
-                                : 'text-[#6E6A63] group-hover:text-[#9C978E]'
+                                ? 'text-site-info/80 group-hover:text-site-info'
+                                : 'text-site-dim group-hover:text-site-muted'
                         }`}
                       >
                         {label}
@@ -328,10 +338,10 @@ function SeasonCountdown({
                       <span
                         className={`mt-0.5 inline-flex items-center gap-1 text-[11px] ${
                           split.isComplete
-                            ? 'text-[#0BC6E3]/70'
+                            ? 'text-site-info/70'
                             : split.isCurrent
-                              ? 'text-[#E0C17A]'
-                              : 'text-[#6E6A63]'
+                              ? 'text-site-accent'
+                              : 'text-site-dim'
                         }`}
                       >
                         {split.isComplete && (
@@ -344,7 +354,7 @@ function SeasonCountdown({
                         )}
                         {split.isCurrent && (
                           <>
-                            <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E0C17A]" />
+                            <span className="inline-block h-1.5 w-1.5 rounded-full bg-site-accent" />
                             Active
                           </>
                         )}
@@ -357,8 +367,8 @@ function SeasonCountdown({
             </div>
 
             <div className="mt-5 flex justify-center">
-              <span className="inline-flex items-center gap-1.5 text-[11px] text-[#6E6A63]">
-                <span className="inline-block h-1.5 w-1.5 rounded-full bg-[#E0C17A]" />
+              <span className="inline-flex items-center gap-1.5 text-[11px] text-site-dim">
+                <span className="inline-block h-1.5 w-1.5 rounded-full bg-site-accent" />
                 Tap a split to focus the countdown
               </span>
             </div>
@@ -366,7 +376,7 @@ function SeasonCountdown({
         ) : (
           <div className="h-3 bg-[rgba(200,170,110,0.1)] rounded-full overflow-hidden">
             <div
-              className="h-full rounded-full bg-[#E0C17A] transition-all duration-1000"
+              className="h-full rounded-full bg-site-accent transition-all duration-1000"
               style={{ width: `${progress}%` }}
             />
           </div>
@@ -376,8 +386,8 @@ function SeasonCountdown({
       {/* Season Dates */}
       <div className="flex justify-center items-center gap-8">
         <div className="flex flex-col gap-2">
-          <span className="text-xs text-[#6E6A63]">Started</span>
-          <span className="text-sm text-[#9C978E]">
+          <span className="text-xs text-site-dim">Started</span>
+          <span className="text-sm text-site-muted">
             {new Date(startDate).toLocaleDateString('en-US', { 
               timeZone,
               year: 'numeric', 
@@ -386,10 +396,10 @@ function SeasonCountdown({
             })}
           </span>
         </div>
-        <div className="h-10 w-px bg-white/10"></div>
+        <div className="h-10 w-px bg-site-contrast/10"></div>
         <div className="flex flex-col gap-2">
-          <span className="text-xs text-[#6E6A63]">Ends</span>
-          <span className="text-sm text-[#9C978E]">
+          <span className="text-xs text-site-dim">Ends</span>
+          <span className="text-sm text-site-muted">
             {new Date(endDate).toLocaleDateString('en-US', { 
               timeZone,
               year: 'numeric', 

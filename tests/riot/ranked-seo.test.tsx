@@ -1,16 +1,16 @@
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import Home, { generateMetadata as homeMetadata } from '@/app/page';
-import SeasonEnd, { generateMetadata as seasonMetadata } from '@/app/lol-season-end/page';
-import NaPage, { generateMetadata as naMetadata } from '@/app/lol-season-end-na/page';
-import LanPage, { generateMetadata as lanMetadata } from '@/app/lol-season-end-lan/page';
-import EuwPage, { generateMetadata as euwMetadata } from '@/app/lol-season-end-euw/page';
-import { generateMetadata as resetMetadata } from '@/app/lol-ranked-reset/page';
-import { metadata as splitMetadata } from '@/app/lol-split-end/page';
-import { metadata as split1Metadata } from '@/app/lol-split-1-end/page';
-import { metadata as split2Metadata } from '@/app/lol-split-2-end/page';
-import Split3, { metadata as split3Metadata } from '@/app/lol-split-3-end/page';
-import { metadata as rankRushMetadata } from '@/app/rank-rush/page';
+import Home, { generateMetadata as homeMetadata } from '@/app/(site)/page';
+import SeasonEnd, { generateMetadata as seasonMetadata } from '@/app/(site)/lol-season-end/page';
+import NaPage, { generateMetadata as naMetadata } from '@/app/(site)/lol-season-end-na/page';
+import LanPage, { generateMetadata as lanMetadata } from '@/app/(site)/lol-season-end-lan/page';
+import EuwPage, { generateMetadata as euwMetadata } from '@/app/(site)/lol-season-end-euw/page';
+import { generateMetadata as resetMetadata } from '@/app/(site)/lol-ranked-reset/page';
+import { metadata as splitMetadata } from '@/app/(site)/lol-split-end/page';
+import { metadata as split1Metadata } from '@/app/(site)/lol-split-1-end/page';
+import { metadata as split2Metadata } from '@/app/(site)/lol-split-2-end/page';
+import Split3, { metadata as split3Metadata } from '@/app/(site)/lol-split-3-end/page';
+import { metadata as rankRushMetadata } from '@/app/(site)/rank-rush/page';
 import { FaqJsonLd } from '@/lib/seo/faq-json-ld';
 import { describeRankedSeason } from '@/lib/seo/season-landing';
 import { absoluteUrl } from '@/lib/seo/site';
@@ -51,6 +51,17 @@ function jsonLdNodes(markup: string) {
 }
 
 describe('ranked season metadata and FAQ', () => {
+  it('renders the full NA countdown and period choices before hydration', async () => {
+    const markup = renderToStaticMarkup(await Home());
+    expect(markup).toContain('When does the League of Legends ranked season end?');
+    expect(markup).toContain('Ranked server');
+    expect(markup).toContain('<option value="LAN">Latin America North (LAN)</option>');
+    expect(markup).toContain('Countdown period');
+    expect(markup).toContain('Full season');
+    expect(markup).toContain('dateTime="2027-01-07T07:59:59.000Z"');
+    expect(markup).toMatch(/role="timer"[\s\S]*class="sr-only">01<\/[\s\S]*class="sr-only">29<\/[\s\S]*class="sr-only">59<\//);
+  });
+
   it.each([
     ['/', Home, homeMetadata, 'January 6, 2027', 'scheduled to end'],
     ['/lol-season-end', SeasonEnd, seasonMetadata, 'January 6, 2027', 'scheduled to end'],

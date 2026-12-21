@@ -1,0 +1,23 @@
+.clockValue { display: inline-flex; }
+.clockValue > span { display: inline-block; width: var(--countdown-glyph-width); }
+.progress {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-1) var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--text-label);
+  font-variant-numeric: var(--figures-competitive);
+}
+.progress progress {
+  grid-column: 1 / -1;
+  inline-size: 100%;
+  block-size: 6px;
+  appearance: none;
+  overflow: hidden;
+  border: 0;
+  border-radius: var(--radius-pill);
+  background: var(--color-border);
+}
+.progress progress::-webkit-progress-bar { background: var(--color-border); }
+.progress progress::-webkit-progress-value { background: var(--color-game); }
+.progress progress::-moz-progress-bar { background: var(--color-game); }
