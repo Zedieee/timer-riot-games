@@ -1,5 +1,14 @@
 # Tickets
 
+## F3-13 · Publicación del rediseño
+
+**Alcance** — Fases 2 y 3 hasta los controles de tema y selección. El emblema animado conserva su propuesta independiente más abajo.
+
+- Generar la candidata desde Git sin inyectar noticias ni jugadores de prueba. Reservar las rutas de revisión para desarrollo local y staging. Conservar la imagen pública de la arena.
+- Validar tipos, lint, pruebas, build y CI. Comparar las 68 rutas base, artículos del sitemap, robots, redirecciones, metadatos y rendimiento con la versión pública.
+- Tras publicar, verificar la versión activa, los controles, los embeds, la ausencia de prototipos y la indexabilidad. Registrar las mediciones de laboratorio por separado de las métricas de campo.
+- Ante una regresión grave, restaurar en Vercel el despliegue anterior verificado de `99aa268` y comprobar el dominio. Revertir en Git el cambio de publicación antes de la siguiente entrega. No requiere cambios de datos.
+
 ## F3-13 · Prototipo de emblema de temporada animado
 
 **Fase 3 · Prioridad P2 · Complejidad M · Pendiente de aprobación visual**
