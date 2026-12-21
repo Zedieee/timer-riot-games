@@ -99,7 +99,7 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
     publisher: {
       '@type': 'Organization',
       name: SITE_NAME,
-      logo: { '@type': 'ImageObject', url: absoluteUrl('/icon.png') },
+      logo: { '@type': 'ImageObject', url: absoluteUrl('/logo.png') },
     },
     mainEntityOfPage: { '@type': 'WebPage', '@id': articleUrl },
   };
