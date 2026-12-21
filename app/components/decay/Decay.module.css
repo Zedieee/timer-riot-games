@@ -78,7 +78,21 @@
 .rank, .stats { border-top: 1px solid var(--color-border); padding-top: var(--space-4); }
 .rank strong { font-size: clamp(1.125rem, 2cqw, 1.5rem); font-weight: var(--weight-data); }
 .lp { text-align: right; margin-left: auto; }
-.lp progress { display: block; accent-color: var(--color-game); height: 8px; width: 6rem; max-width: 100%; }
+.lp progress {
+  appearance: none;
+  display: block;
+  margin-top: var(--space-1);
+  height: 5px;
+  width: 6rem;
+  max-width: 100%;
+  border: 0;
+  border-radius: var(--radius-pill);
+  overflow: hidden;
+  background: var(--color-border);
+}
+.lp progress::-webkit-progress-bar { background: var(--color-border); }
+.lp progress::-webkit-progress-value { background: var(--color-game); }
+.lp progress::-moz-progress-bar { background: var(--color-game); }
 .protection {
   padding: var(--space-4);
   border-radius: var(--radius-control);
@@ -100,11 +114,24 @@
   line-height: var(--leading-body);
 }
 @container (max-width: 880px) {
+  .results { scroll-margin-top: var(--space-4); }
+  .results:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; }
   .content { grid-template-columns: minmax(0,1fr); gap: var(--space-3); padding-top: var(--space-3); }
   .rules > div { grid-template-columns: 1fr; }
   .saved { gap: var(--space-1); padding-block: var(--space-2); }
   .list { max-height: 145px; }
   .form, .sidebar { gap: var(--space-3); }
+}
+@container (max-width: 760px) {
+  header > .intro {
+    display: grid;
+    grid-template-columns: minmax(0,1fr) 72px;
+    gap: var(--space-2);
+  }
+  .intro > div { display: contents; }
+  header > .intro h1 { max-width: none; margin: 0; }
+  .intro > div > p:last-child { grid-column: 1/-1; }
+  .intro > img { position: static; width: 100%; grid-column: 2; grid-row: 1/3; }
 }
 @container (max-width: 550px) {
   .protection { flex-direction: column; text-align: center; gap: var(--space-2); }

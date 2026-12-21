@@ -1,7 +1,7 @@
 'use client';
 
 import Image from 'next/image';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { groupSavedAccounts, loadSavedAccounts, saveAccountFromResponse, updateCachedData } from '@/lib/decay/storage';
 import { DECAY_QUEUE_CONFIG, type DecayQueueMode } from '@/lib/decay/queues';
 import type { DecayApiResponse, SavedDecayAccount } from '@/lib/decay/types';
@@ -38,9 +38,22 @@ export default function DecayCalculator({
   const [player, setPlayer] = useState<Player>({ gameName: '', tagLine: '', region: 'NA' });
   const [pending, setPending] = useState<'search' | 'refresh' | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const results = useRef<HTMLElement>(null);
   const queue = DECAY_QUEUE_CONFIG[mode];
   const tft = queue.ruleset === 'tft';
   const saved = forQueue(accounts, mode);
+
+  // Only move to results after an explicit lookup, never on load or queue changes.
+  function showResult(account: SavedDecayAccount) {
+    select(account);
+    requestAnimationFrame(() => {
+      const target = results.current;
+      if (target && window.matchMedia('(max-width: 880px)').matches) {
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: 'start', behavior: 'instant' });
+      }
+    });
+  }
 
   function select(account: SavedDecayAccount | null) {
     setSelected(account);
@@ -74,7 +87,7 @@ export default function DecayCalculator({
       a.gameName.toLowerCase() === gameName.toLowerCase() &&
       a.tagLine.toLowerCase() === tagLine.toLowerCase());
     if (action === 'search' && existing) {
-      select(existing);
+      showResult(existing);
       return;
     }
 
@@ -93,7 +106,10 @@ export default function DecayCalculator({
         ? updateCachedData(existing.puuid, data)
         : saveAccountFromResponse(data, region);
       setAccounts(updated);
-      select(updated.find(a => a.puuid === data.puuid && a.queueMode === mode && a.region === region) ?? null);
+      const result = updated.find(a => a.puuid === data.puuid && a.queueMode === mode && a.region === region);
+      if (!result) throw new Error('Saved player unavailable. Please try again.');
+      if (action === 'refresh') select(result);
+      else showResult(result);
     } catch (err) {
       if (existing) select(existing);
       const message = err instanceof Error ? err.message : 'Could not fetch player data';
@@ -109,7 +125,7 @@ export default function DecayCalculator({
       <header className={tracker.hero}>
         <Image src={tft ? '/tft-arena.webp' : '/design-review/arena.webp'} fill sizes="100vw"
           alt="" loading="eager" className={tracker.banner} />
-        <div className={layout.container + ' ' + tracker.intro}>
+        <div className={layout.container + ' ' + tracker.intro + ' ' + styles.intro}>
           <div>
             <p className={tracker.game}>{tft ? 'Teamfight Tactics' : 'League of Legends'} · {badge}</p>
             <h1>{title}</h1>
@@ -127,9 +143,9 @@ export default function DecayCalculator({
             suggestions={groupSavedAccounts(accounts, { modes: allowedQueueModes, preferQueue: mode })}
             busy={!!pending} searching={pending === 'search'} />
           {error && <Alert tone="error" announce="assertive">{error}</Alert>}
-          <SavedAccounts accounts={saved} selected={selected} onSelect={select} busy={!!pending} />
+          <SavedAccounts accounts={saved} selected={selected} onSelect={showResult} busy={!!pending} />
         </div>
-        <section className={styles.results} aria-label="Decay estimate" aria-busy={!!pending}>
+        <section ref={results} tabIndex={-1} className={styles.results} aria-label="Decay estimate" aria-busy={!!pending}>
           <DecayResults data={selected?.cachedData ?? null} queue={queue} busy={!!pending}
             onRefresh={() => selected && lookup(selected, 'refresh')} />
         </section>
