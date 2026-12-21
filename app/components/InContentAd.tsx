@@ -3,7 +3,7 @@ import AdSense from './AdSense';
 export function InlineBannerAd({ slot, className }: { slot: string; className: string }) {
   return (
     <div data-site-ad="content" className={`flex justify-center ${className}`}>
-      <AdSense adSlot={slot} style={{ display: 'block', width: '100%', maxWidth: 728, minHeight: 90 }} />
+      <AdSense compactFallback adSlot={slot} style={{ display: 'block', width: '100%', maxWidth: 728, minHeight: 90 }} />
     </div>
   );
 }
@@ -20,6 +20,7 @@ export default function InContentAd({ className = '' }: { className?: string }) 
         Advertisement
       </span>
       <AdSense
+        compactFallback
         adSlot="8028003136"
         adFormat="fluid"
         adLayout="in-article"
