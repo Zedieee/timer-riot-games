@@ -3,9 +3,15 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import SideRailAds from '@/app/components/SideRailAds';
-import RankEmblem from '@/app/components/RankEmblem';
+import Image from 'next/image';
+import { getRankEmblemUrl } from '@/lib/decay/rankAssets';
+import { Button, InputField, SelectField } from '../design-system/controls';
+import { Alert } from '../design-system/feedback';
+import layout from '../design-system/legacy-layout.module.css';
+import PageMasthead from './PageMasthead';
+import styles from './ClimbCalculator.module.css';
 import {
-  RANKS,
+  RANKS, getTier,
   AVG_LP_GAIN,
   AVG_LP_LOSS,
   FALLBACK_GM_CUTOFF,
@@ -28,86 +34,39 @@ interface CutoffState {
   loading: boolean;
 }
 
-const inputClass =
-  'w-full rounded-xl border border-site-contrast/10 bg-site-canvas/90 px-4 py-3 text-site-text outline-none transition focus:border-site-accent/60 focus:ring-2 focus:ring-site-accent/15';
-
-function NumberField({
-  label,
-  value,
-  onChange,
-  min,
-  max,
-  suffix,
-  hint,
-}: {
+function NumberField({ label, value, onChange, min, max }: {
   label: string;
   value: number;
-  onChange: (n: number) => void;
-  min?: number;
-  max?: number;
-  suffix?: string;
-  hint?: string;
+  onChange: (value: number) => void;
+  min: number;
+  max: number;
+}) {
+  return <InputField type="number" label={label} min={min} max={max} step="any" value={value}
+    onChange={event => {
+      const next = Number(event.target.value);
+      if (Number.isFinite(next)) onChange(Math.max(min, Math.min(max, next)));
+    }} />;
+}
+
+function RankSelect({ label, value, onChange }: {
+  label: string;
+  value: Rank;
+  onChange: (value: Rank) => void;
 }) {
   return (
-    <label className="block">
-      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-site-dim">
-        {label}
-      </span>
-      <div className="relative">
-        <input
-          type="number"
-          value={Number.isFinite(value) ? value : 0}
-          min={min}
-          max={max}
-          onChange={(e) => {
-            const next = Number(e.target.value);
-            if (!Number.isFinite(next)) return;
-            let clamped = next;
-            if (typeof min === 'number') clamped = Math.max(min, clamped);
-            if (typeof max === 'number') clamped = Math.min(max, clamped);
-            onChange(clamped);
-          }}
-          className={inputClass}
-        />
-        {suffix ? (
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-sm text-site-muted">
-            {suffix}
-          </span>
-        ) : null}
-      </div>
-      {hint ? <p className="mt-1.5 text-xs text-site-dim">{hint}</p> : null}
-    </label>
+    <SelectField label={label} value={value} onChange={event => onChange(event.target.value as Rank)}>
+      {RANKS.map(rank => <option key={rank}>{rank}</option>)}
+    </SelectField>
   );
 }
 
-function SelectField({
-  label,
-  value,
-  onChange,
-  options,
-}: {
-  label: string;
-  value: string;
-  onChange: (v: string) => void;
-  options: Array<{ value: string; label: string }>;
-}) {
+function RankMark({ rank, detail }: { rank: Rank; detail: string }) {
   return (
-    <label className="block">
-      <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-site-dim">
-        {label}
-      </span>
-      <select
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className={`${inputClass} appearance-none`}
-      >
-        {options.map((opt) => (
-          <option key={opt.value} value={opt.value}>
-            {opt.label}
-          </option>
-        ))}
-      </select>
-    </label>
+    <div className={styles.mark}>
+      <Image src={getRankEmblemUrl(getTier(rank))} width={72} height={72} alt="" />
+      <strong>{rank}</strong>
+      <small>{detail}</small>
+    </div>
   );
 }
 
@@ -142,7 +101,7 @@ export default function ClimbCalculator({
 
   useEffect(() => {
     let cancelled = false;
-    setCutoffs((prev) => ({ ...prev, loading: true }));
+    setCutoffs({ grandmaster: null, challenger: null, updatedAt: null, loading: true });
 
     async function loadCutoffs() {
       try {
@@ -311,324 +270,110 @@ export default function ClimbCalculator({
   }, [gameName, tagLine, region]);
 
 
+  const apexLoading = cutoffs.loading && (targetRank === 'Grandmaster' || targetRank === 'Challenger');
   return (
-    <div className="flex-1 bg-site-canvas">
+    <main className={styles.page}>
       <SideRailAds />
-
-      <main className="mx-auto max-w-6xl px-5 py-12 sm:px-8 sm:py-16">
-        <header className="mb-10 max-w-2xl">
-          <p className="mb-2 text-sm text-site-dim">
-            Climb tools
-          </p>
-          <h1 className="mt-3 text-3xl font-bold tracking-tight text-site-text sm:text-4xl">
-            {title}
-          </h1>
-          <p className="mt-3 text-base leading-relaxed text-site-muted">{subtitle}</p>
-        </header>
-
-        {/* Account lookup */}
-        <section className="mb-8 rounded-[1.5rem] border border-site-contrast/10 bg-gradient-to-br from-site-accent/6 via-site-surface/95 to-site-canvas p-5 sm:p-6">
-          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-            <div>
-              <h2 className="text-lg font-semibold text-site-text">Load your account</h2>
-              <p className="mt-1 text-sm text-site-muted">
-                Pulls Solo/Duo rank, LP and winrate from Riot — then you can tweak the rest.
-              </p>
-            </div>
-            {lookedUpName ? (
-              <p className="rounded-full border border-site-contrast/10 bg-site-canvas/70 px-3 py-1 text-xs text-site-accent">
-                Loaded {lookedUpName}
-              </p>
-            ) : null}
+      <PageMasthead kicker="League of Legends · Climb tools" title={title}>{subtitle}</PageMasthead>
+      <div className={layout.container + ' ' + styles.content}>
+        <section className={styles.importer}>
+          <div>
+            <h2>Load your account</h2>
+            <p>Import your Solo/Duo rank, LP and win rate or enter them below.</p>
           </div>
-
-          <div className="grid gap-3 sm:grid-cols-[1fr_auto_1fr_auto_auto] sm:items-end">
-            <label className="block">
-              <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-site-dim">
-                Riot ID
-              </span>
-              <input
-                value={gameName}
-                onChange={(e) => setGameName(e.target.value)}
-                placeholder="Summoner"
-                className={inputClass}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') void lookupAccount();
-                }}
-              />
-            </label>
-            <span className="hidden pb-3 text-site-accent sm:block">#</span>
-            <label className="block">
-              <span className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.16em] text-site-dim">
-                Tag
-              </span>
-              <input
-                value={tagLine}
-                onChange={(e) => setTagLine(e.target.value)}
-                placeholder="NA1"
-                className={inputClass}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter') void lookupAccount();
-                }}
-              />
-            </label>
-            <SelectField
-              label="Server"
-              value={region}
-              onChange={(v) => setRegion(v as RiotRegion)}
-              options={CUTOFF_REGIONS.map((r) => ({
-                value: r,
-                label: `${r} · ${REGION_LABELS[r]}`,
-              }))}
-            />
-            <button
-              type="button"
-              onClick={() => void lookupAccount()}
-              disabled={lookupLoading}
-              className="h-[50px] rounded-full bg-site-accent px-6 text-sm font-semibold text-site-on-accent transition hover:bg-site-text disabled:opacity-60"
-            >
-              {lookupLoading ? 'Looking up…' : 'Look up'}
-            </button>
-          </div>
-          {lookupError ? (
-            <p className="mt-3 text-sm text-site-error">{lookupError}</p>
-          ) : null}
+          <form onSubmit={event => {
+            event.preventDefault();
+            if (!lookupLoading) void lookupAccount();
+          }}>
+            <InputField label="Riot ID" placeholder="Game name" value={gameName} readOnly={lookupLoading}
+              onChange={e => setGameName(e.target.value)} />
+            <InputField label="Tag" placeholder="NA1" value={tagLine} readOnly={lookupLoading}
+              onChange={e => setTagLine(e.target.value)} />
+            <SelectField label="Server" value={region} disabled={lookupLoading}
+              onChange={event => {
+                setRegion(event.target.value as RiotRegion);
+                setLookedUpName(null);
+                setLookupError(null);
+              }}>
+              {CUTOFF_REGIONS.map(r => <option key={r} value={r}>{r} · {REGION_LABELS[r]}</option>)}
+            </SelectField>
+            <Button type="submit" loading={lookupLoading}>{lookupLoading ? 'Looking up…' : 'Look up'}</Button>
+          </form>
+          {lookupError && <Alert tone="error" announce="assertive">{lookupError}</Alert>}
+          {lookedUpName && !lookupError && <p role="status">Loaded {lookedUpName}</p>}
         </section>
-
-        {/* Live cutoffs */}
-        <section className="mb-8 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-site-contrast/10 bg-site-surface/90 px-5 py-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-site-dim">
-              {region} Grandmaster cutoff
-            </p>
-            <p className="mt-2 text-3xl font-bold text-site-text">
-              {cutoffs.loading
-                ? '…'
-                : `${cutoffs.grandmaster ?? FALLBACK_GM_CUTOFF} LP`}
-            </p>
-            <p className="mt-1 text-xs text-site-dim">
-              {cutoffs.grandmaster != null
-                ? 'Live from LP cutoff tracker'
-                : 'Estimate until sync data is available'}
-            </p>
+        <section className={styles.setup}>
+          <h2>Climb setup</h2>
+          <div className={styles.path}>
+            <RankMark rank={currentRank} detail={currentLP + ' LP'} />
+            <span aria-hidden="true">→</span>
+            <RankMark rank={targetRank} detail="Target rank" />
           </div>
-          <div className="rounded-2xl border border-site-contrast/10 bg-site-surface/90 px-5 py-4">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-site-dim">
-              {region} Challenger cutoff
-            </p>
-            <p className="mt-2 text-3xl font-bold text-site-accent">
-              {cutoffs.loading
-                ? '…'
-                : `${cutoffs.challenger ?? FALLBACK_CHALLENGER_CUTOFF} LP`}
-            </p>
-            {cutoffs.updatedAt ? (
-              <p className="mt-1 text-xs text-site-dim">
-                Updated {new Date(cutoffs.updatedAt).toLocaleString()}
-              </p>
-            ) : (
-              <p className="mt-1 text-xs text-site-dim">
-                {cutoffs.challenger != null
-                  ? 'Live from LP cutoff tracker'
-                  : 'Estimate until sync data is available'}
-              </p>
-            )}
+          <div className={styles.fields}>
+            <RankSelect label="Current rank" value={currentRank} onChange={setCurrentRank} />
+            <NumberField label="Current LP" value={currentLP} onChange={setCurrentLP} min={0} max={lpMax} />
+            <RankSelect label="Target rank" value={targetRank} onChange={setTargetRank} />
+            <NumberField label="Winrate (%)" value={winrate} onChange={setWinrate} min={30} max={80} />
+            <NumberField label="LP per win" value={lpGain} onChange={setLpGain} min={5} max={50} />
+            <NumberField label="LP per loss" value={lpLoss} onChange={setLpLoss} min={5} max={50} />
+            <NumberField label="Days remaining" value={daysRemaining} onChange={setDaysRemaining} min={1} max={120} />
+            <div className={styles.expected}>Expected LP/game
+              <strong>{expectedLpPerGame(winrate, lpGain, lpLoss).toFixed(1)}</strong>
+            </div>
           </div>
+          <small>{isApexRank(currentRank) ? 'Master+ uses ladder LP.' : 'Each division spans 0–100 LP.'} Game length assumed at 35 minutes.</small>
+          <a className={styles.jump} href="#estimate">View estimate ↓</a>
         </section>
-
-        <div className="grid gap-8 lg:grid-cols-2">
-          {/* Inputs */}
-          <section className="rounded-[1.5rem] border border-site-contrast/10 bg-site-surface/95 p-5 sm:p-7">
-            <h2 className="mb-6 text-xl font-semibold text-site-text">Climb setup</h2>
-
-            <div className="mb-5">
-              <RankEmblem
-                tier={
-                  isApexRank(currentRank)
-                    ? currentRank.toUpperCase()
-                    : currentRank.split(' ')[0].toUpperCase()
-                }
-                rank={isApexRank(currentRank) ? 'I' : currentRank.split(' ')[1]}
-                leaguePoints={currentLP}
-              />
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2">
-              <SelectField
-                label="Current rank"
-                value={currentRank}
-                onChange={(v) => setCurrentRank(v as Rank)}
-                options={RANKS.map((r) => ({ value: r, label: r }))}
-              />
-              <NumberField
-                label="Current LP"
-                value={currentLP}
-                onChange={setCurrentLP}
-                min={0}
-                max={lpMax}
-                hint={
-                  isApexRank(currentRank)
-                    ? 'Master+ uses the live ladder LP'
-                    : '0–100 inside a division'
-                }
-              />
-              <SelectField
-                label="Target rank"
-                value={targetRank}
-                onChange={(v) => setTargetRank(v as Rank)}
-                options={RANKS.map((r) => ({ value: r, label: r }))}
-              />
-              <NumberField
-                label="Winrate"
-                value={winrate}
-                onChange={setWinrate}
-                min={30}
-                max={80}
-                suffix="%"
-              />
-              <NumberField
-                label="LP per win"
-                value={lpGain}
-                onChange={setLpGain}
-                min={5}
-                max={50}
-                hint="+LP when you win"
-              />
-              <NumberField
-                label="LP per loss"
-                value={lpLoss}
-                onChange={setLpLoss}
-                min={5}
-                max={50}
-                hint="−LP when you lose"
-              />
-              <NumberField
-                label="Days remaining"
-                value={daysRemaining}
-                onChange={setDaysRemaining}
-                min={1}
-                max={120}
-              />
-            </div>
-
-            <p className="mt-5 text-xs leading-relaxed text-site-dim">
-              Expected LP/game ≈ {expectedLpPerGame(winrate, lpGain, lpLoss).toFixed(1)}{' '}
-              with +{lpGain} / −{lpLoss}. Apex targets use {region} cutoffs
-              {cutoffs.challenger != null ? ` (Challenger ${cutoffs.challenger} LP)` : ''}.
-            </p>
-          </section>
-
-          {/* Results */}
-          <section className="space-y-4">
-            {result.error ? (
-              <div className="rounded-[1.5rem] border border-site-error/20 bg-site-error/8 p-8 text-center">
-                <p className="text-site-error-text">{result.error}</p>
-              </div>
+        <div className={styles.results} id="estimate" tabIndex={-1}>
+          <section className={styles.pace} role="status" aria-atomic="true">
+            <h2>Estimated pace</h2>
+            {apexLoading ? <p>Checking {region} targets…</p> : result.error ? (
+              <p className={styles.message}>{result.error}</p>
             ) : (
               <>
-                <div className="rounded-[1.5rem] border border-site-contrast/10 bg-gradient-to-br from-site-accent/10 to-site-surface p-8 text-center">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-site-dim">
-                    Estimated pace
-                  </p>
-                  <p className="font-display mt-2 text-5xl text-site-accent">
-                    {result.gamesPerDay?.average.toFixed(1)} games/day
-                  </p>
-                  <p className="mt-2 text-sm text-site-muted">
-                    Based on {daysRemaining} days, {winrate}% win rate and constant LP gains and losses
-                  </p>
-                </div>
-
-                <div className="rounded-[1.5rem] border border-site-contrast/10 bg-site-surface/95 p-6">
-                  <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-site-dim">
-                    Games required
-                  </h3>
-                  <div className="space-y-3">
-                    <div className="flex justify-between text-sm">
-                      <span className="text-site-muted">All wins</span>
-                      <span className="font-semibold text-site-positive">
-                        {result.games?.best} games
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-site-muted">At expected LP gain</span>
-                      <span className="text-xl font-bold text-site-text">
-                        {result.games?.average} games
-                      </span>
-                    </div>
-                    <div className="flex justify-between text-sm">
-                      <span className="text-site-muted">At 30% less LP per game</span>
-                      <span className="font-semibold text-site-muted">
-                        {result.games?.slower} games
-                      </span>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="rounded-[1.5rem] border border-site-contrast/10 bg-site-surface/95 p-6">
-                  <h3 className="mb-4 text-sm font-semibold uppercase tracking-[0.16em] text-site-dim">
-                    Summary
-                  </h3>
-                  <div className="space-y-3 text-sm">
-                    <div className="flex justify-between">
-                      <span className="text-site-muted">Server</span>
-                      <span className="text-site-text">
-                        {region} · {REGION_LABELS[region]}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-site-muted">LP needed</span>
-                      <span className="font-semibold text-site-accent">
-                        {result.lpNeeded} LP
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-site-muted">LP swings</span>
-                      <span className="text-site-text">
-                        +{lpGain} / −{lpLoss}
-                      </span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-site-muted">Wins (est.)</span>
-                      <span className="text-site-text">~{result.winsNeeded}</span>
-                    </div>
-                    <div className="flex justify-between">
-                      <span className="text-site-muted">Total time</span>
-                      <span className="text-site-text">
-                        {result.totalHours?.average.toFixed(1)} hours
-                      </span>
-                    </div>
-                    {result.gamesPerDay ? (
-                      <div className="flex justify-between">
-                        <span className="text-site-muted">Per day</span>
-                        <span className="text-site-text">
-                          {result.gamesPerDay.average.toFixed(1)} games ·{' '}
-                          {result.timePerDay?.average.toFixed(1)} h
-                        </span>
-                      </div>
-                    ) : null}
-                    {result.note ? (
-                      <p className="border-t border-site-contrast/10 pt-3 text-xs text-site-muted">
-                        {result.note}
-                        {result.usedFallbackCutoff
-                          ? ' (estimate — cutoff sync still catching up)'
-                          : ''}
-                      </p>
-                    ) : null}
-                  </div>
-                </div>
+                <p className={styles.value}>{result.gamesPerDay?.average.toFixed(1)} <span>games/day</span></p>
+                <p>Based on {daysRemaining} days, {winrate}% win rate and constant LP gains and losses</p>
               </>
             )}
-
-            <p className="text-center text-xs text-site-dim">
-              Cutoffs from{' '}
-              <Link href={`/lp-cutoff/${region.toLowerCase()}/challenger`} className="text-site-accent hover:underline">
-                LP cutoff tracker
-              </Link>
-              . Game length assumed at 35 minutes.
-            </p>
           </section>
+          {!apexLoading && !result.error && (
+            <section className={styles.summary}>
+              <h3>Games required</h3>
+              <dl>
+                <div><dt>All wins</dt><dd>{result.games?.best} games</dd></div>
+                <div className={styles.highlight}><dt>At expected LP gain</dt><dd>{result.games?.average} games</dd></div>
+                <div><dt>At 30% less LP per game</dt><dd>{result.games?.slower} games</dd></div>
+              </dl>
+              <h3>Summary</h3>
+              <dl>
+                <div><dt>Server</dt><dd>{region} · {REGION_LABELS[region]}</dd></div>
+                <div><dt>LP needed</dt><dd>{result.lpNeeded} LP</dd></div>
+                <div><dt>LP swings</dt><dd>+{lpGain} / −{lpLoss}</dd></div>
+                <div><dt>Wins (est.)</dt><dd>~{result.winsNeeded}</dd></div>
+                <div><dt>Total time</dt><dd>{result.totalHours?.average.toFixed(1)} hours</dd></div>
+                <div><dt>Per day</dt><dd>{result.gamesPerDay?.average.toFixed(1)} games · {result.timePerDay?.average.toFixed(1)} h</dd></div>
+              </dl>
+              {result.note && <small>{result.note}{result.usedFallbackCutoff && ' (estimate until the next cutoff update)'}</small>}
+            </section>
+          )}
         </div>
-      </main>
-
-    </div>
+        <section className={styles.targets} aria-label="Regional LP targets">
+          <div>
+            <h2>{region} LP targets</h2>
+            <p>From the <Link href={`/lp-cutoff/${region.toLowerCase()}/challenger`}>LP cutoff tracker</Link></p>
+            {cutoffs.updatedAt && <small>Updated {new Date(cutoffs.updatedAt).toLocaleString()}</small>}
+          </div>
+          {(['grandmaster', 'challenger'] as const).map(tier => (
+            <div key={tier}>
+              <Image src={getRankEmblemUrl(tier)} alt="" width={64} height={64} />
+              <div>
+                <p>{tier === 'grandmaster' ? 'Grandmaster' : 'Challenger'} · {cutoffs.loading ? 'Loading' : cutoffs[tier] == null ? 'Estimate' : 'Tracker'}</p>
+                <strong>{cutoffs.loading ? '…' : (cutoffs[tier] ?? (tier === 'grandmaster' ? FALLBACK_GM_CUTOFF : FALLBACK_CHALLENGER_CUTOFF)) + ' LP'}</strong>
+              </div>
+            </div>
+          ))}
+        </section>
+      </div>
+    </main>
   );
 }
