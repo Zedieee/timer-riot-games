@@ -88,11 +88,17 @@ export function SelectField({
   const ids = useFieldIds(id, hint, error, props['aria-describedby']);
   return (
     <FieldShell {...ids} label={label} hint={hint} error={error} required={required}>
-      <select {...props} id={ids.id} required={required}
-        className={[styles.control, styles.select, className].filter(Boolean).join(' ')}
-        aria-describedby={ids.describedBy} aria-invalid={error ? true : props['aria-invalid']}>
-        {children}
-      </select>
+      <div className={styles.selectWrap}>
+        <select {...props} id={ids.id} required={required}
+          className={[styles.control, styles.select, className].filter(Boolean).join(' ')}
+          aria-describedby={ids.describedBy} aria-invalid={error ? true : props['aria-invalid']}>
+          {children}
+        </select>
+        <svg className={styles.chevron} aria-hidden="true" width="16" height="16" viewBox="0 0 16 16">
+          <path d="m3.5 6 4.5 4.5L12.5 6" stroke="currentColor" strokeWidth="1.7"
+            strokeLinecap="round" strokeLinejoin="round" fill="none" />
+        </svg>
+      </div>
     </FieldShell>
   );
 }

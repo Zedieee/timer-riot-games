@@ -91,7 +91,83 @@
 }
 
 .control[aria-invalid="true"] { border-color: var(--color-error); }
-.select { appearance: auto; padding-inline-end: var(--space-2); }
+.selectWrap {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  align-items: center;
+}
+.select {
+  appearance: none;
+  cursor: pointer;
+  padding-inline-end: 2.25rem;
+  text-overflow: ellipsis;
+  border-radius: 10px;
+  background-image: linear-gradient(115deg, color-mix(in srgb, var(--color-game) 5%, transparent), transparent 70%);
+}
+.chevron {
+  position: absolute;
+  inset-inline-end: 11px;
+  color: var(--color-game);
+  pointer-events: none;
+  z-index: 2;
+}
+.select:disabled + .chevron { opacity: 0.55; }
+.select[aria-invalid="true"] + .chevron { color: var(--color-error); }
+.select:enabled:not([aria-invalid="true"]):is(:hover, :focus-visible, :open) {
+  border-color: var(--color-game);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--color-game) 10%, transparent);
+}
+.select:open + .chevron { transform: rotate(180deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .chevron { transition: transform var(--motion-feedback) var(--motion-ease-out); }
+  .select { transition: border-color var(--motion-feedback), box-shadow var(--motion-feedback); }
+}
+
+/* Keep the platform picker where custom option styling isn't supported. */
+@supports (appearance: base-select) and selector(select::picker(select)) {
+  .select, .select::picker(select) { appearance: base-select; }
+  .select { align-items: center; }
+  .select::picker-icon { display: none; }
+  .select::picker(select) {
+    margin-block: 5px;
+    max-block-size: min(45dvh, 320px);
+    max-inline-size: calc(100vw - 24px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-control-border) transparent;
+    padding: 5px;
+    border: 1px solid var(--color-control-border);
+    border-radius: 13px;
+    box-shadow: 0 12px 32px #090d1433;
+    background: var(--color-surface-raised);
+    color: var(--color-text);
+    font: inherit;
+  }
+  .select option {
+    min-height: var(--size-control);
+    padding: 7px 11px;
+    gap: 12px;
+    cursor: pointer;
+    border-radius: 8px;
+    white-space: normal;
+  }
+  .select option:disabled { cursor: not-allowed; color: var(--color-text-muted); }
+  .select option:checked {
+    background: color-mix(in srgb, var(--color-game) 12%, transparent);
+    color: var(--color-game);
+    font-weight: var(--weight-data);
+  }
+  .select option::checkmark { order: 1; margin-inline-start: auto; }
+  .select option:enabled:hover { background-color: color-mix(in srgb, var(--color-game) 18%, transparent); }
+  .select option:focus-visible { outline: 2px solid var(--color-focus); outline-offset: -2px; }
+}
+@media (forced-colors: active) {
+  .select, .select::picker(select) { appearance: auto; }
+  .select { appearance: auto; background-image: none; }
+  .chevron { display: none; }
+}
 .hint, .error { margin: 0; font-size: var(--text-small); line-height: var(--leading-body); }
 .hint { color: var(--color-text-muted); }
 .error { color: var(--color-error); font-weight: var(--weight-data); }

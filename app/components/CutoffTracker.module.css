@@ -164,13 +164,10 @@
   .emblem { position: absolute; top: 40px; right: var(--layout-gutter); width: 84px; }
 }
 @container (max-width: 520px) {
-  .filters { padding: var(--space-3); }
+  .filters { padding: var(--space-3); grid-template-columns: minmax(0,1fr); }
   .intro h1 { font-size: clamp(1.875rem,8.5cqw,2.375rem) !important; }
   .historyHead fieldset { flex: 1 1 100%; }
   .dates span:nth-child(2):not(:last-child), .dates span:nth-child(4) { display: none; }
   .caption { gap: var(--space-1); }
   .servers a { flex: 1 1 45%; justify-content: center; padding-inline: var(--space-1); }
-}
-@container (max-width: 315px) {
-  .filters { grid-template-columns: minmax(0,1fr); }
 }

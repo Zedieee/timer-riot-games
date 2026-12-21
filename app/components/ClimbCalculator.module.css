@@ -80,8 +80,8 @@
 @container (max-width: 540px) {
   .fields, .path { gap: var(--space-2); }
   .fields { grid-template-columns: minmax(0,1.55fr) minmax(0,1fr); }
-  .fields select, .importer select { padding-inline: 5px; }
-  .importer form { grid-template-columns: minmax(0,1fr) 85px; }
+  .fields select, .importer select { padding-inline-start: 9px; }
+  .importer form { grid-template-columns: minmax(0,1fr) 96px; }
   .importer form > :nth-child(n+3) { grid-column: 1/-1; }
   .targets { grid-template-columns: 1fr; }
   .mark img { width: 56px; }

@@ -1,6 +1,7 @@
 'use client';
 
-import { useEffect, useSyncExternalStore } from 'react';
+import { useEffect, useId, useSyncExternalStore } from 'react';
+import styles from './SiteTheme.module.css';
 import {
   parseThemePreference,
   SYSTEM_THEME_QUERY,
@@ -60,7 +61,23 @@ export function SiteThemeSync() {
   return null;
 }
 
-export function SiteThemeSelect() {
+const themes = [
+  {
+    value: 'light', label: 'Light theme',
+    icon: <><circle cx="12" cy="12" r="4" /><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5" /></>,
+  },
+  {
+    value: 'system', label: 'Use system theme',
+    icon: <><rect x="2.5" y="4" width="19" height="13" rx="2.5" /><path d="M12 17v3m-4 0h8" /></>,
+  },
+  {
+    value: 'dark', label: 'Dark theme',
+    icon: <path d="M20.8 14.4A9.2 9.2 0 0 1 9.6 3.2a9.1 9.1 0 1 0 11.2 11.2Z" />,
+  },
+] as const;
+
+export function SiteThemeSwitch() {
+  const name = useId();
   const preference = useSyncExternalStore(subscribe, currentPreference, serverPreference);
 
   function selectTheme(value: string) {
@@ -74,15 +91,18 @@ export function SiteThemeSelect() {
   }
 
   return (
-    <select
-      aria-label="Color theme"
-      className="rounded-lg border border-site-control bg-site-surface px-2 text-sm text-site-text focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-site-accent [min-height:var(--size-control)]"
-      value={preference}
-      onChange={(event) => selectTheme(event.target.value)}
-    >
-      <option value="system">Auto</option>
-      <option value="light">Light</option>
-      <option value="dark">Dark</option>
-    </select>
+    <fieldset className={styles.switch}>
+      <legend className="sr-only">Color theme</legend>
+      {themes.map(({ value, label, icon }) => (
+        <label key={value} title={label} data-mode={value}>
+          <input type="radio" name={name} value={value} checked={preference === value}
+            aria-label={label} onChange={() => selectTheme(value)} />
+          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24"
+            fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+            {icon}
+          </svg>
+        </label>
+      ))}
+    </fieldset>
   );
 }

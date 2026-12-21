@@ -3,7 +3,7 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
-import { SiteThemeSelect } from './SiteTheme';
+import { SiteThemeSwitch } from './SiteTheme';
 import StripeDonateToggle from './StripeDonateToggle';
 import PageViews from './PageViews';
 
@@ -240,9 +240,9 @@ function NavigationForPath({ pathname }: { pathname: string }) {
 
   return (
     <nav aria-label="Main navigation" className="sticky top-0 z-50 border-b border-site-contrast/10 bg-site-canvas/90 backdrop-blur-xl">
-      <div className="mx-auto max-w-7xl px-6 py-4 sm:px-8">
-        <div className="flex items-center justify-between gap-4">
-          <Link href="/" className="font-display shrink-0 text-[1.7rem] italic leading-none text-site-text">
+      <div className="mx-auto max-w-7xl px-3 py-4 min-[390px]:px-5 sm:px-8">
+        <div className="flex items-center justify-between gap-1 sm:gap-4">
+          <Link href="/" className="font-display text-[clamp(1.35rem,6.6vw,1.7rem)] italic leading-none text-site-text">
             End of Season
           </Link>
 
@@ -254,12 +254,12 @@ function NavigationForPath({ pathname }: { pathname: string }) {
             <PageViews slug="home" />
           </div>
 
-          <div className="flex shrink-0 items-center gap-2 sm:gap-3">
-            <SiteThemeSelect />
+          <div className="flex shrink-0 items-center gap-1 sm:gap-3">
+            <SiteThemeSwitch />
             <button
               type="button"
               onClick={() => setMobileOpen((value) => !value)}
-              className="text-site-text transition-colors hover:text-site-accent lg:hidden"
+              className="grid size-11 place-items-center text-site-text transition-colors hover:text-site-accent lg:hidden"
               aria-label="Toggle menu"
               aria-expanded={mobileOpen}
             >
