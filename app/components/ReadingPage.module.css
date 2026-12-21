@@ -1,0 +1,47 @@
+.page {
+  --layout-max: 1200px;
+  container-type: inline-size;
+  background: var(--color-canvas);
+  color: var(--color-text);
+}
+.reading { padding-block: var(--space-6) var(--space-12); overflow-wrap: anywhere; }
+.reading section {
+  display: grid;
+  grid-template-columns: minmax(0, .45fr) minmax(0, 1fr);
+  column-gap: var(--space-10);
+  border-bottom: 1px solid var(--color-border);
+  padding-block: var(--space-8);
+}
+.reading section > * { grid-column: 2; }
+.reading section > h2 {
+  grid-column: 1;
+  grid-row: 1;
+  font: 400 clamp(1.9rem,3cqw,2.4rem)/1.1 var(--type-heading);
+}
+.reading :is(p,li), .tips :is(p,li) { color: var(--color-text-muted); font-size: 1rem; line-height: 1.7; }
+.reading > p { max-width: 74ch; margin-block: var(--space-4); }
+.reading ul, .tips ul { list-style: disc; padding-left: var(--space-5); }
+.reading li::marker, .tips li::marker { color: var(--color-game); }
+.reading a, .tips a, .missing a { color: var(--color-game); text-decoration: underline; text-underline-offset: 4px; }
+.page a:focus-visible, .missing a:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 3px; }
+.tips { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: var(--space-5); padding-block: var(--space-8); }
+.tips section { padding: var(--space-5); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-panel); }
+.tips h2 { font: 400 2rem/1.1 var(--type-heading); margin-bottom: var(--space-4); }
+.missing {
+  display: grid;
+  place-content: center;
+  gap: var(--space-4);
+  text-align: center;
+  min-height: 100svh;
+  padding: var(--space-6);
+  color: var(--color-text);
+  background: radial-gradient(ellipse at top, var(--color-surface-raised),var(--color-canvas) 70%);
+}
+.missing h1 { font: 400 clamp(2.75rem,7vw,6rem)/1 var(--type-heading); }
+.missing nav { display: flex; justify-content: center; gap: var(--space-5); }
+.missing a { padding-block: var(--space-3); }
+@container (max-width: 900px) {
+  .tips { grid-template-columns: 1fr; }
+  .reading section { display: block; padding-block: var(--space-5); }
+  .reading section > h2 { margin-bottom: var(--space-4); }
+}

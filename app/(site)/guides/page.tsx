@@ -1,3 +1,4 @@
+import ReadingPage from '@/app/components/ReadingPage';
 import { RANKED_2026_REWARDS } from '@/lib/riot/ranked-rewards';
 import Link from 'next/link';
 import { InlineBannerAd } from '@/app/components/InContentAd';
@@ -13,31 +14,23 @@ export const metadata = pageMetadata({
 export default function GuidesPage() {
   return (
     <div className="flex-1 bg-site-canvas">
-
-      <main className="max-w-4xl mx-auto px-6 sm:px-8 py-16">
-        <h1 className="text-3xl sm:text-4xl font-bold text-site-text mb-8 tracking-tight">
-          Complete Ranked Season Planning Guide
-        </h1>
+      <ReadingPage kicker="League of Legends · Guides" title="Complete Ranked Season Planning Guide">
         <p className="text-site-muted text-[0.95rem] leading-relaxed mb-10">
-          This guide is written for League of Legends players who want to use{' '}
-          LoL Season Timer and the ranked calculators to build a realistic, healthy
-          plan to reach their target rank before the season ends. Instead of
-          generic advice, this walkthrough focuses on practical steps using the
-          tools available on this site.
+          This guide is written for League of Legends players who want to use LoL Season Timer and the ranked
+          calculators to build a realistic, healthy plan to reach their target rank before the season ends.
+          Instead of generic advice, this walkthrough focuses on practical steps using the tools available on
+          this site.
         </p>
 
         {/* In-content Ad - Guides */}
         <InlineBannerAd slot="2056946334" className="my-8" />
 
-        <div className="space-y-10">
-          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
-              1. Start With an Honest Baseline
-            </h2>
+        <section>
+          <h2>1. Start With an Honest Baseline</h2>
+          <div>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-4">
-              Before you open any calculator, you need a realistic picture of
-              where you are right now. Open your League client or a stats site
-              like OP.GG, U.GG, or Mobalytics and write down:
+              Before you open any calculator, you need a realistic picture of where you are right now. Open
+              your League client or a stats site like OP.GG, U.GG, or Mobalytics and write down:
             </p>
             <ul className="text-site-muted text-[0.95rem] leading-relaxed space-y-2 pl-6 list-disc">
               <li>Your current rank and division (for example, Silver I)</li>
@@ -46,76 +39,61 @@ export default function GuidesPage() {
               <li>How many days you can realistically play before season end</li>
             </ul>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mt-4">
-              The goal is not to impress anyone. If your recent winrate is 48%,
-              use 48%, not 55%. All the math and planning you do later depends on
-              these inputs being honest.
+              The goal is not to impress anyone. If your recent winrate is 48%, use 48%, not 55%. All the math
+              and planning you do later depends on these inputs being honest.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
-              2. Use the Rank Climb Calculator for Precise Planning
-            </h2>
+        <section>
+          <h2>2. Use the Rank Climb Calculator for Precise Planning</h2>
+          <div>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-4">
-              The{' '}
-              <span className="text-site-accent font-semibold">
-                Rank Climb Calculator
-              </span>{' '}
-              is designed for players who want a detailed breakdown of what it
-              takes to go from their current LP to a specific target rank before
-              the season ends.
+              The <span className="text-site-accent font-semibold">Rank Climb Calculator</span> is designed
+              for players who want a detailed breakdown of what it takes to go from their current LP to a
+              specific target rank before the season ends.
             </p>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">
               On the calculator page, fill in:
             </p>
             <ul className="text-site-muted text-[0.95rem] leading-relaxed space-y-2 pl-6 list-disc mb-4">
               <li>
-                <span className="font-semibold text-site-text">Current Rank</span> –
-                match this to your exact in‑client rank
+                <span className="font-semibold text-site-text">Current Rank</span> – match this to your exact
+                in‑client rank
               </li>
               <li>
-                <span className="font-semibold text-site-text">Current LP</span> –
-                drag the slider or type the exact number
+                <span className="font-semibold text-site-text">Current LP</span> – drag the slider or type the
+                exact number
               </li>
               <li>
-                <span className="font-semibold text-site-text">Target Rank</span> –
-                the rank you would be satisfied reaching this season
+                <span className="font-semibold text-site-text">Target Rank</span> – the rank you would be
+                satisfied reaching this season
               </li>
               <li>
-                <span className="font-semibold text-site-text">Winrate</span> – your
-                realistic recent winrate
+                <span className="font-semibold text-site-text">Winrate</span> – your realistic recent winrate
               </li>
               <li>
-                <span className="font-semibold text-site-text">Days Remaining</span>{' '}
-                – copy this directly from the main season countdown on the home
-                page
+                <span className="font-semibold text-site-text">Days Remaining</span> – copy this directly from
+                the main season countdown on the home page
               </li>
             </ul>
             <p className="text-site-muted text-[0.95rem] leading-relaxed">
-              As you adjust these values, the calculator updates automatically.
-              Pay special attention to the{' '}
-              <span className="font-semibold text-site-text">
-                Success Probability
-              </span>{' '}
-              and the{' '}
-              <span className="font-semibold text-site-text">
-                required games and hours per day
-              </span>
-              . If the tool tells you that you need 9 hours of ranked per day,
-              that is not a motivation problem; it is a planning problem. In that
-              case, you should either lower your target rank or extend your time
+              As you adjust these values, the calculator updates automatically. Pay special attention to the{' '}
+              <span className="font-semibold text-site-text">estimated pace</span> and the{' '}
+              <span className="font-semibold text-site-text">required games and hours per day</span>. If the
+              tool tells you that you need 9 hours of ranked per day, that is not a motivation problem; it is
+              a planning problem. In that case, you should either lower your target rank or extend your time
               horizon to the next split or season.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
-              3. Turn Numbers Into a Weekly Schedule
-            </h2>
+        <section>
+          <h2>3. Turn Numbers Into a Weekly Schedule</h2>
+          <div>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-4">
-              Once you know approximately how many games and hours you need, the
-              next step is to convert those numbers into a weekly routine you can
-              actually follow.
+              Once you know approximately how many games and hours you need, the next step is to convert those
+              numbers into a weekly routine you can actually follow.
             </p>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">
               A healthy end‑of‑season schedule usually has these properties:
@@ -123,117 +101,97 @@ export default function GuidesPage() {
             <ul className="text-site-muted text-[0.95rem] leading-relaxed space-y-2 pl-6 list-disc mb-4">
               <li>No more than 3–4 hours of ranked per day on average</li>
               <li>At least one full day off per week to reset mentally</li>
-              <li>
-                Clear start and end times so you are not “just queuing one more”
-                at 3 AM
-              </li>
+              <li>Clear start and end times so you are not “just queuing one more” at 3 AM</li>
             </ul>
             <p className="text-site-muted text-[0.95rem] leading-relaxed">
               Use the{' '}
               <Link href="/tools/rank-calculator" className="text-site-accent font-semibold hover:underline">
                 Rank Climb Calculator
               </Link>{' '}
-              to estimate how many games it would take to go from Gold IV to
-              Platinum IV with your current winrate, then decide how to distribute
-              those games across the remaining weeks. Combine that with the
-              countdown on the home page to avoid stacking all the pressure into
-              the last days of the season.
+              to estimate how many games it would take to go from Gold IV to Platinum IV with your current
+              winrate, then decide how to distribute those games across the remaining weeks. Combine that with
+              the countdown on the home page to avoid stacking all the pressure into the last days of the
+              season.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
-              4. Align Your Champion Pool With the Timer
-            </h2>
+        <section>
+          <h2>4. Align Your Champion Pool With the Timer</h2>
+          <div>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-4">
-              The closer you get to season end, the less sense it makes to spam
-              new champions or off‑roles. Your remaining time is limited, and the
-              season countdown on the homepage is a constant reminder of that.
-              Use it as a constraint to simplify your decisions instead of a
-              source of stress.
+              The closer you get to season end, the less sense it makes to spam new champions or off‑roles.
+              Your remaining time is limited, and the season countdown on the homepage is a constant reminder
+              of that. Use it as a constraint to simplify your decisions instead of a source of stress.
             </p>
             <ul className="text-site-muted text-[0.95rem] leading-relaxed space-y-2 pl-6 list-disc mb-4">
               <li>Lock in 2–3 main champions for your primary role</li>
               <li>Have 1–2 reliable backups for bad drafts or bans</li>
-              <li>
-                Avoid learning entirely new champions once there are only a few
-                weeks left
-              </li>
+              <li>Avoid learning entirely new champions once there are only a few weeks left</li>
             </ul>
             <p className="text-site-muted text-[0.95rem] leading-relaxed">
-              When the timer says you have 20 days left, you do not want to
-              spend 10 of them learning basic mechanics on a new pick. Stable
-              comfort champions plus a clear time budget usually outperform
+              When the timer says you have 20 days left, you do not want to spend 10 of them learning basic
+              mechanics on a new pick. Stable comfort champions plus a clear time budget usually outperform
               constant champ‑swapping, especially for players below Master.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
-              5. Use the Timer as a Tilt Management Tool
-            </h2>
+        <section>
+          <h2>5. Use the Timer as a Tilt Management Tool</h2>
+          <div>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-4">
-              Ironically, many players tilt the hardest when they look at the
-              season end date and feel &quot;behind schedule&quot;. Instead of using the
-              countdown as a source of panic, treat it as a guardrail.
+              Ironically, many players tilt the hardest when they look at the season end date and feel
+              &quot;behind schedule&quot;. Instead of using the countdown as a source of panic, treat it as a
+              guardrail.
             </p>
-            <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">
-              A few practical ideas:
-            </p>
+            <p className="text-site-muted text-[0.95rem] leading-relaxed mb-3">A few practical ideas:</p>
             <ul className="text-site-muted text-[0.95rem] leading-relaxed space-y-2 pl-6 list-disc mb-4">
               <li>
-                Decide in advance how many games you will play on a given day
-                (for example, 5) and stop when you reach that number, win or
-                lose.
+                Decide in advance how many games you will play on a given day (for example, 5) and stop when
+                you reach that number, win or lose.
               </li>
+              <li>After two consecutive losses, alt‑tab, check the timer, and take a 10–15 minute break.</li>
               <li>
-                After two consecutive losses, alt‑tab, check the timer, and take
-                a 10–15 minute break.
-              </li>
-              <li>
-                Use the days remaining as a reminder that playing while tilted is
-                the fastest way to waste your limited time.
+                Use the days remaining as a reminder that playing while tilted is the fastest way to waste
+                your limited time.
               </li>
             </ul>
             <p className="text-site-muted text-[0.95rem] leading-relaxed">
-              Competitive players think in terms of long‑term EV (expected
-              value). Protecting your mental state for the next 50–100 games is
-              more important than forcing one extra desperate session when you
-              are clearly not playing your best.
+              Competitive players think in terms of long‑term EV (expected value). Protecting your mental
+              state for the next 50–100 games is more important than forcing one extra desperate session when
+              you are clearly not playing your best.
             </p>
-          </section>
+          </div>
+        </section>
 
-          <section className="bg-site-surface border border-site-contrast/10 rounded-xl p-8">
-            <h2 className="text-2xl font-bold text-site-text mb-4 tracking-tight">
-              6. End‑of‑Season Checklist
-            </h2>
+        <section>
+          <h2>6. End‑of‑Season Checklist</h2>
+          <div>
             <p className="text-site-muted text-[0.95rem] leading-relaxed mb-4">
-              As the countdown approaches zero, use a simple checklist to make
-              sure you get the most value out of your grind:
+              As the countdown approaches zero, use a simple checklist to make sure you get the most value out
+              of your grind:
             </p>
             <ul className="text-site-muted text-[0.95rem] leading-relaxed space-y-2 pl-6 list-disc mb-4">
               <li>{RANKED_2026_REWARDS.eligibility}</li>
-              <li>{RANKED_2026_REWARDS.chromas} {RANKED_2026_REWARDS.annualPeak}</li>
               <li>
-                Avoid queueing when there are less than 30–45 minutes before the
-                official cutoff for your server
+                {RANKED_2026_REWARDS.chromas} {RANKED_2026_REWARDS.annualPeak}
               </li>
               <li>
-                Use the last days for focused, high‑quality games instead of
-                desperate spam
+                Avoid queueing when there are less than 30–45 minutes before the official cutoff for your
+                server
               </li>
+              <li>Use the last days for focused, high‑quality games instead of desperate spam</li>
             </ul>
             <p className="text-site-muted text-[0.95rem] leading-relaxed">
-              LoL Season Timer and the ranked tools are there to reduce guesswork
-              and anxiety. When you combine them with realistic expectations,
-              healthy routines, and a consistent champion pool, you give yourself
-              the best possible chance to finish the season at a rank you are
-              genuinely proud of.
+              LoL Season Timer and the ranked tools are there to reduce guesswork and anxiety. When you
+              combine them with realistic expectations, healthy routines, and a consistent champion pool, you
+              give yourself the best possible chance to finish the season at a rank you are genuinely proud
+              of.
             </p>
-          </section>
-        </div>
-      </main>
-
+          </div>
+        </section>
+      </ReadingPage>
     </div>
   );
 }
