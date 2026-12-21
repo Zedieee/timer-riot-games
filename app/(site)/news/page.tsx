@@ -1,3 +1,8 @@
+import { NewsCard, categoryLabels } from './NewsCard';
+import styles from './news.module.css';
+import layout from '@/app/design-system/legacy-layout.module.css';
+import PageMasthead from '@/app/components/PageMasthead';
+import { EmptyState } from '@/app/design-system/feedback';
 import SideRailAds from '@/app/components/SideRailAds';
 import InContentAd from '@/app/components/InContentAd';
 import { fetchSanity } from '@/lib/sanity/client';
@@ -12,27 +17,12 @@ import type { NewsCategory } from '@/lib/news/types';
 import { isSanityConfigured } from '@/sanity/env';
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import Image from 'next/image';
 import { absoluteUrl, INDEXABLE_ROBOTS } from '@/lib/seo/site';
 
 export const dynamic = 'force-dynamic';
 export const revalidate = 60;
 
 const ITEMS_PER_PAGE = 12;
-
-const categoryColors = {
-  riot: 'bg-site-accent',
-  esports: 'bg-site-info',
-  streamers: 'bg-purple-500',
-  patches: 'bg-emerald-500',
-};
-
-const categoryLabels = {
-  riot: 'Riot Games',
-  esports: 'Esports',
-  streamers: 'Streamers',
-  patches: 'Patches',
-};
 
 const validCategories: NewsCategory[] = ['riot', 'esports', 'streamers', 'patches'];
 
@@ -118,175 +108,49 @@ export default async function NewsPage({
       {prevPage && <link rel="prev" href={absoluteUrl(prevPage)} />}
       {nextPage && <link rel="next" href={absoluteUrl(nextPage)} />}
 
-      <div className="flex-1 bg-site-canvas">
+      <main className={styles.page}>
         <SideRailAds />
-
-        <main className="max-w-6xl mx-auto px-6 sm:px-8 py-16">
-          <div className="mb-12">
-            <h1 className="text-4xl font-bold text-site-text mb-4 tracking-tight">LoL News</h1>
-            <p className="text-site-muted text-lg">
-              Latest updates on Riot Games, esports, streamers, and game patches
-            </p>
-          </div>
-
-          <div className="flex flex-wrap gap-2 mb-10">
-            <Link
-              href="/news"
-              className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
-                !category
-                  ? 'border-transparent text-site-text underline decoration-site-accent decoration-2 underline-offset-8'
-                  : 'border-transparent text-site-muted hover:text-site-text'
-              }`}
-            >
-              All
-            </Link>
-            {validCategories.map((value) => (
-              <Link
-                key={value}
-                href={buildNewsPath(1, value)}
-                className={`px-4 py-2 rounded-full text-sm font-semibold border transition-colors ${
-                  category === value
-                    ? 'border-transparent text-site-text underline decoration-site-accent decoration-2 underline-offset-8'
-                    : 'border-transparent text-site-muted hover:text-site-text'
-                }`}
-              >
+        <PageMasthead kicker="League of Legends · Newsroom" title="LoL News">
+          Latest updates on Riot Games, esports, streamers, and game patches
+        </PageMasthead>
+        <div className={layout.container}>
+          <nav className={styles.filters} aria-label="News categories">
+            <Link href="/news" aria-current={!category ? 'page' : undefined}>All</Link>
+            {validCategories.map(value => (
+              <Link key={value} href={buildNewsPath(1, value)} aria-current={category === value ? 'page' : undefined}>
                 {categoryLabels[value]}
               </Link>
             ))}
-          </div>
-
+          </nav>
           {news.length === 0 ? (
-            <div className="bg-site-surface border border-site-contrast/10 rounded-xl p-12 text-center">
-              <p className="text-site-muted text-lg mb-4">No news available yet</p>
-              <p className="text-site-dim text-sm">
-                {isSanityConfigured()
-                  ? 'New articles will appear here after the daily news pipeline runs.'
-                  : 'Configure Sanity CMS env vars to enable the news blog.'}
-              </p>
-            </div>
+            <EmptyState title="No news available yet" description="Check back later for the latest updates."
+              action={category || currentPage > 1 ? <Link href="/news">Browse all news</Link> : undefined} />
           ) : (
-            <div className="grid gap-6 md:grid-cols-2">
-              {news.map((article) => (
-                <article
-                  key={article._id}
-                  className="bg-site-surface border border-site-contrast/10 rounded-xl overflow-hidden hover:border-site-contrast/10 transition-colors group"
-                >
-                  <Link href={`/news/${article.slug}`} className="block">
-                    <div className="aspect-video overflow-hidden relative bg-site-canvas">
-                      <Image
-                        src={article.heroImage.url}
-                        alt={article.heroImage.alt || article.title}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-300"
-                        sizes="(max-width: 768px) 100vw, 50vw"
-                      />
-                    </div>
-
-                    <div className="p-6">
-                      <div className="flex items-center gap-3 mb-3">
-                        <span
-                          className={`${categoryColors[article.category]} text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider`}
-                        >
-                          {categoryLabels[article.category]}
-                        </span>
-                        <span className="text-site-dim text-sm">
-                          {new Date(article.publishedAt).toLocaleDateString('en-US', {
-                            month: 'short',
-                            day: 'numeric',
-                            year: 'numeric',
-                          })}
-                        </span>
-                      </div>
-
-                      <h2 className="text-xl font-bold text-site-text mb-3 tracking-tight group-hover:text-site-accent transition-colors">
-                        {article.title}
-                      </h2>
-
-                      <p className="text-site-muted text-[0.9375rem] leading-relaxed mb-4 line-clamp-3">
-                        {article.excerpt}
-                      </p>
-
-                      <span className="text-site-accent text-sm font-semibold group-hover:text-site-text transition-colors">
-                        Read more →
-                      </span>
-                    </div>
-                  </Link>
-                </article>
+            <div className={styles.grid}>
+              {news.map((article, index) => (
+                <NewsCard key={article._id} article={article} lead={index === 0} />
               ))}
             </div>
           )}
-
           <InContentAd />
-
           {totalPages > 1 && (
-            <div className="mt-12">
-              <div className="flex items-center justify-center gap-2">
-                {currentPage > 1 ? (
-                  <Link
-                    href={buildNewsPath(currentPage - 1, category)}
-                    className="px-4 py-2 bg-site-surface border border-site-contrast/10 rounded-lg text-site-text hover:border-site-accent/70 hover:text-site-accent transition-colors"
-                    rel="prev"
-                  >
-                    ← Previous
-                  </Link>
-                ) : (
-                  <span className="px-4 py-2 bg-site-surface border border-[rgba(200,170,110,0.06)] rounded-lg text-site-dim cursor-not-allowed">
-                    ← Previous
-                  </span>
-                )}
-
-                <div className="flex items-center gap-2">
-                  {Array.from({ length: Math.min(5, totalPages) }, (_, i) => {
-                    let pageNum;
-                    if (totalPages <= 5) {
-                      pageNum = i + 1;
-                    } else if (currentPage <= 3) {
-                      pageNum = i + 1;
-                    } else if (currentPage >= totalPages - 2) {
-                      pageNum = totalPages - 4 + i;
-                    } else {
-                      pageNum = currentPage - 2 + i;
-                    }
-
-                    return (
-                      <Link
-                        key={pageNum}
-                        href={buildNewsPath(pageNum, category)}
-                        className={`px-4 py-2 rounded-lg border transition-colors ${
-                          pageNum === currentPage
-                            ? 'border-transparent text-site-text underline decoration-site-accent decoration-2 underline-offset-8'
-                            : 'border-transparent text-site-muted hover:text-site-text'
-                        }`}
-                      >
-                        {pageNum}
-                      </Link>
-                    );
-                  })}
-                </div>
-
-                {currentPage < totalPages ? (
-                  <Link
-                    href={buildNewsPath(currentPage + 1, category)}
-                    className="px-4 py-2 bg-site-surface border border-site-contrast/10 rounded-lg text-site-text hover:border-site-accent/70 hover:text-site-accent transition-colors"
-                    rel="next"
-                  >
-                    Next →
-                  </Link>
-                ) : (
-                  <span className="px-4 py-2 bg-site-surface border border-[rgba(200,170,110,0.06)] rounded-lg text-site-dim cursor-not-allowed">
-                    Next →
-                  </span>
-                )}
+            <nav className={styles.pages} aria-label="News pages">
+              {prevPage && <Link href={prevPage} rel="prev">← Previous</Link>}
+              <div>
+                {Array.from({ length: Math.min(5, totalPages) }, (_, index) => {
+                  const number = Math.max(1, Math.min(currentPage - 2, totalPages - 4)) + index;
+                  return (
+                    <Link key={number} href={buildNewsPath(number, category)}
+                      aria-current={currentPage === number ? 'page' : undefined}>{number}</Link>
+                  );
+                })}
               </div>
-
-              <p className="text-center text-site-dim text-sm mt-4">
-                Page {currentPage} of {totalPages} • {total} total articles
-              </p>
-            </div>
+              {nextPage && <Link href={nextPage} rel="next">Next →</Link>}
+              <p>Page {currentPage} of {totalPages} · {total} total articles</p>
+            </nav>
           )}
-        </main>
-
-      </div>
+        </div>
+      </main>
     </>
   );
 }

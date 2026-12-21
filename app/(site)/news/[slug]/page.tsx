@@ -1,3 +1,6 @@
+import { NewsCard, categoryLabels } from '../NewsCard';
+import styles from '../news.module.css';
+import layout from '@/app/design-system/legacy-layout.module.css';
 import { notFound } from 'next/navigation';
 import SideRailAds from '@/app/components/SideRailAds';
 import InContentAd from '@/app/components/InContentAd';
@@ -19,20 +22,6 @@ import { JsonLdScript } from '@/lib/seo/json-ld';
 
 export const revalidate = 60;
 export const dynamic = 'force-dynamic';
-
-const categoryColors = {
-  riot: 'bg-site-accent',
-  esports: 'bg-site-info',
-  streamers: 'bg-purple-500',
-  patches: 'bg-emerald-500',
-};
-
-const categoryLabels = {
-  riot: 'Riot Games',
-  esports: 'Esports',
-  streamers: 'Streamers',
-  patches: 'Patches',
-};
 
 async function getArticle(slug: string): Promise<SanityArticle | null> {
   if (!isSanityConfigured()) return null;
@@ -116,122 +105,46 @@ export default async function BlogArticlePage({ params }: { params: Promise<{ sl
   };
 
   return (
-    <div className="flex-1 bg-site-canvas">
+    <main className={styles.page}>
       <JsonLdScript data={articleJsonLd} />
       <ArticleViewTracker slug={slug} />
       <SideRailAds />
-
-      <article>
-        <div className="relative h-[42vh] min-h-[320px] max-h-[520px] overflow-hidden">
-          <Image
-            src={article.heroImage.url}
-            alt={article.heroImage.alt || article.title}
-            fill
-            priority
-            className="object-cover"
-            sizes="100vw"
-          />
-          <div className="absolute inset-0 bg-gradient-to-t from-site-canvas via-site-canvas/70 to-transparent" />
-          <div className="absolute bottom-0 left-0 right-0 max-w-4xl mx-auto px-6 sm:px-8 pb-10">
-            <span
-              className={`${categoryColors[article.category]} text-black text-xs font-bold px-3 py-1 rounded-full uppercase tracking-wider`}
-            >
-              {categoryLabels[article.category]}
-            </span>
-            <h1 className="text-3xl sm:text-5xl font-bold text-site-text mt-4 tracking-tight leading-tight">
-              {article.title}
-            </h1>
-          </div>
-        </div>
-
-        <div className="max-w-4xl mx-auto px-6 sm:px-8 py-10">
-          <Link
-            href="/news"
-            className="inline-flex items-center gap-2 text-site-accent hover:text-site-text transition-colors mb-8 text-sm font-semibold"
-          >
-            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
-            </svg>
-            Back to News
-          </Link>
-
-          <div className="flex flex-wrap items-center gap-3 text-site-dim text-sm mb-8 pb-8 border-b border-site-contrast/10">
+      <article className={layout.container}>
+        <header className={styles.intro}>
+          <Link href="/news">← Back to News</Link>
+          <div className={styles.byline}>
+            <span className={styles.category}>{categoryLabels[article.category]}</span>
             <time dateTime={article.publishedAt}>
               {new Date(article.publishedAt).toLocaleDateString('en-US', {
-                month: 'long',
-                day: 'numeric',
-                year: 'numeric',
+                month: 'long', day: 'numeric', year: 'numeric', timeZone: 'UTC',
               })}
             </time>
-            <span>•</span>
             <span>{readingTime} min read</span>
-            {article.sourceName && (
-              <>
-                <span>•</span>
-                <span>{article.sourceName}</span>
-              </>
-            )}
+            {article.sourceName && <span>{article.sourceName}</span>}
           </div>
-
-          <p className="text-xl text-site-muted leading-relaxed mb-12 font-medium">{article.excerpt}</p>
-
-          <div className="article-body">
-            <ArticlePortableText value={article.body} />
-          </div>
-
-          <InContentAd />
-
-          <div className="mt-12 pt-8 border-t border-site-contrast/10">
-            <a
-              href={article.sourceUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-site-accent hover:text-site-info transition-colors font-semibold"
-            >
-              Read original article at {article.sourceName || 'source'}
-              <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  strokeWidth={2}
-                  d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"
-                />
-              </svg>
-            </a>
-          </div>
-
-          {related.length > 0 && (
-            <section className="mt-16 pt-10 border-t border-site-contrast/10">
-              <h2 className="text-2xl font-bold text-site-text mb-6">Related Articles</h2>
-              <div className="grid gap-6 md:grid-cols-3">
-                {related.map((item) => (
-                  <Link
-                    key={item._id}
-                    href={`/news/${item.slug}`}
-                    className="group bg-site-surface border border-site-contrast/10 rounded-xl overflow-hidden hover:border-site-contrast/10 transition-colors"
-                  >
-                    <div className="aspect-video relative">
-                      <Image
-                        src={item.heroImage.url}
-                        alt={item.heroImage.alt || item.title}
-                        fill
-                        className="object-cover"
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                      />
-                    </div>
-                    <div className="p-4">
-                      <h3 className="text-site-text font-semibold group-hover:text-site-accent transition-colors line-clamp-2">
-                        {item.title}
-                      </h3>
-                    </div>
-                  </Link>
-                ))}
-              </div>
-            </section>
-          )}
+          <h1>{article.title}</h1>
+          <p>{article.excerpt}</p>
+        </header>
+        <div className={styles.image}>
+          <Image src={article.heroImage.url} alt={article.heroImage.alt || article.title}
+            fill loading="eager" sizes="(max-width: 1024px) 100vw, 960px" />
         </div>
+        <div className={styles.reading}>
+          <div className="article-body"><ArticlePortableText value={article.body} /></div>
+          <InContentAd />
+          <a href={article.sourceUrl} target="_blank" rel="noopener noreferrer">
+            Read original article at {article.sourceName || 'source'} ↗
+          </a>
+        </div>
+        {related.length > 0 && (
+          <section className={styles.related}>
+            <h2>Related Articles</h2>
+            <div className={styles.grid}>
+              {related.map(item => <NewsCard key={item._id} article={item} related />)}
+            </div>
+          </section>
+        )}
       </article>
-
-    </div>
+    </main>
   );
 }
