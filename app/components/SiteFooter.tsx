@@ -2,11 +2,20 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useSyncExternalStore } from 'react';
 import SupportButton from './SupportButton';
 import StripeBuyButton from './StripeBuyButton';
 
+// The server may see a different path from the browser on the public domain.
+// Keep the shared footer stable until React has hydrated it. Next handles route updates.
+const subscribe = () => () => {};
+const onClient = () => true;
+const onServer = () => false;
+
 export default function SiteFooter({ year }: { year: number }) {
-  const isHome = usePathname() === '/';
+  const pathname = usePathname();
+  const hydrated = useSyncExternalStore(subscribe, onClient, onServer);
+  const isHome = hydrated && pathname === '/';
   return (
     <footer className="mt-8 border-t border-site-contrast/10 px-6 py-8 text-center text-xs text-site-muted">
       <div className="mb-4 flex flex-wrap items-center justify-center gap-3">
