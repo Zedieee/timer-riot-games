@@ -1,0 +1,235 @@
+.chart {
+  --accent: var(--color-game);
+  font-variant-numeric: tabular-nums;
+}
+.stats,
+.chart footer,
+.keys {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.chart button {
+  min-height: 44px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.chart :focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 3px;
+}
+.stats,
+.keys {
+  color: var(--color-text-muted);
+  font-size: 14px;
+}
+.stats {
+  margin: 26px 0 30px;
+  gap: 32px;
+}
+.stats div:first-child {
+  margin-right: auto;
+}
+.stats strong {
+  font-size: 34px;
+  color: var(--accent);
+  font-weight: 600;
+  letter-spacing: -1px;
+}
+.stats b {
+  color: var(--accent);
+  font-weight: 500;
+  display: inline-block;
+  margin-inline-start: 12px;
+}
+.stats span {
+  display: block;
+  color: var(--color-text);
+  font-size: 18px;
+}
+.wrap {
+  padding: 0 54px 40px 4px;
+}
+.plot {
+  position: relative;
+  cursor: crosshair;
+  touch-action: pan-y;
+  color: var(--accent);
+  font-size: 12px;
+  user-select: none;
+}
+.plot * {
+  pointer-events: none;
+}
+.grid,
+.price,
+.vertical,
+.dot,
+.date,
+.boundary,
+.gap,
+.layer,
+.tip {
+  position: absolute;
+}
+.grid,
+.price {
+  width: 100%;
+  border-top: 1px solid var(--color-border);
+}
+.grid,
+.date,
+.gap {
+  color: var(--color-text-muted);
+}
+.grid span,
+.date span,
+.price span {
+  position: absolute;
+  white-space: nowrap;
+}
+.grid span {
+  transform: translateY(-55%);
+}
+.grid span {
+  left: calc(100% + 10px);
+  right: auto;
+}
+.date span {
+  top: calc(100% + 10px);
+}
+.date {
+  border-left: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
+}
+.layer {
+  inset: 0;
+}
+.gap {
+  background: color-mix(in srgb, var(--color-text-muted) 6%, transparent);
+  height: 100%;
+  display: grid;
+  place-items: center;
+}
+.boundary,
+.vertical {
+  height: 100%;
+  border-left: 1px dashed var(--color-text-muted);
+  opacity: 0.65;
+}
+.price {
+  border-top: 1px dashed color-mix(in srgb, var(--accent) 58%, transparent);
+}
+.price span {
+  top: 0;
+  left: calc(100% + 4px);
+  transform: translateY(-50%);
+  border-radius: 5px;
+  padding: 4px 7px;
+  background: var(--accent);
+  color: var(--color-on-game);
+  font-weight: 600;
+}
+.dot {
+  width: 11px;
+  height: 11px;
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: currentColor;
+  border: 2px solid var(--color-surface);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.tip {
+  background: var(--color-surface-raised);
+  border: 1px solid var(--color-control-border);
+  border-radius: 10px;
+  width: min(156px, 100%);
+  padding: 9px 12px;
+  line-height: 17px;
+  box-shadow: 0 8px 22px #0003;
+  color: var(--color-text-muted);
+}
+.tip strong {
+  display: block;
+  font-size: 19px;
+  color: var(--accent);
+  line-height: 28px;
+}
+.chart footer {
+  margin-top: 12px;
+  border-top: 1px solid var(--color-border);
+  padding-top: 12px;
+}
+.keys {
+  gap: 18px;
+}
+.keys span:before {
+  display: inline-block;
+  content: '';
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--accent);
+  margin-right: 7px;
+  vertical-align: middle;
+}
+.keys .dim:before {
+  opacity: 0.62;
+}
+.chart footer button {
+  color: var(--accent);
+  padding: 0 6px;
+}
+.chart footer button:hover {
+  text-decoration: underline;
+}
+@media (prefers-reduced-motion: reduce) {
+  .replay {
+    display: none;
+  }
+}
+@media (max-width: 650px) {
+  .stats,
+  .keys {
+    font-size: 12px;
+  }
+  .stats {
+    gap: 12px;
+    margin: 16px 0 24px;
+  }
+  .stats strong {
+    font-size: 24px;
+  }
+  .stats b {
+    margin-inline-start: 6px;
+  }
+  .stats span {
+    font-size: 16px;
+  }
+  .keys {
+    gap: 10px;
+  }
+  .chart footer {
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .chart footer div:last-child {
+    margin-left: auto;
+  }
+
+  .plot {
+    font-size: 11px;
+  }
+  .tip {
+    font-size: 12px;
+  }
+}
+@media (max-width: 370px) {
+  .stats b {
+    display: none;
+  }
+  .keys {
+    font-size: 11px;
+  }
+}

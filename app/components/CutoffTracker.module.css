@@ -66,14 +66,14 @@
 .metrics dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-1); overflow-wrap: anywhere; }
 .metrics [data-emphasis="true"] dd { color: var(--color-game); }
 .metrics dd small:only-child { font-weight: 400; line-height: 1.4; }
-.capture, .caption, .historyHead, .paging {
+.capture, .historyHead, .paging {
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: var(--space-2);
 }
-.capture, .history p, .caption, .source, .table {
+.capture, .history p, .source, .table {
   color: var(--color-text-muted);
   font-size: var(--text-label);
   line-height: var(--leading-body);
@@ -84,42 +84,6 @@
 .historyHead { gap: var(--space-4); }
 .historyHead fieldset { flex: 0 1 200px; }
 .historyHead p { margin-top: var(--space-1); }
-.caption {
-  margin-block: var(--space-4) var(--space-6);
-  font-variant-numeric: tabular-nums;
-}
-.caption > :first-child { color: var(--color-text); font-weight: var(--weight-data); }
-.graph { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--space-3); margin-bottom: var(--space-3); }
-.axis, .dates {
-  display: flex;
-  justify-content: space-between;
-  color: var(--color-text-muted);
-  font-size: var(--text-small);
-  font-variant-numeric: tabular-nums;
-}
-.axis { flex-direction: column; text-align: right; margin-block: -.7em; }
-.dates { grid-column: 2; }
-.plot {
-  position: relative;
-  block-size: clamp(160px, 20cqw, 265px);
-  background: repeating-linear-gradient(to bottom,var(--color-border) 0 1px,transparent 1px 25%);
-  border-bottom: 1px solid var(--color-border);
-  touch-action: pan-y;
-  cursor: crosshair;
-}
-.plot svg, .scrub { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.scrub { opacity: 0; margin: 0; pointer-events: none; }
-.plot:focus-within { outline: 2px solid var(--color-focus); outline-offset: 5px; }
-.marker {
-  position: absolute;
-  width: 11px;
-  height: 11px;
-  translate: -50% -50%;
-  border-radius: 50%;
-  border: 2px solid var(--color-surface);
-  background: var(--color-game);
-  box-shadow: 0 0 0 4px color-mix(in srgb,var(--color-game) 25%, transparent);
-}
 .table { margin-top: var(--space-3); }
 .table table { width: 100%; font-variant-numeric: tabular-nums; }
 .table caption { text-align: left; padding-bottom: var(--space-3); }
@@ -167,7 +131,5 @@
   .filters { padding: var(--space-3); grid-template-columns: minmax(0,1fr); }
   .intro h1 { font-size: clamp(1.875rem,8.5cqw,2.375rem) !important; }
   .historyHead fieldset { flex: 1 1 100%; }
-  .dates span:nth-child(2):not(:last-child), .dates span:nth-child(4) { display: none; }
-  .caption { gap: var(--space-1); }
   .servers a { flex: 1 1 45%; justify-content: center; padding-inline: var(--space-1); }
 }
